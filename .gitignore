@@ -1,0 +1,47 @@
+# Personal/source material and generated work products
+/private/
+*.pdf
+*.PDF
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.tmp
+*.temp
+*.lock
+*.backup.json
+*.ocr-cache*
+*.cache
+*.pyc
+__pycache__/
+
+# Archives may contain generated banks or copyrighted source crops.
+*.zip
+!app/sample.zip
+
+# Local environments and credentials
+.venv/
+venv/
+env/
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+
+# Local-only handoff artifacts and editor/OS files
+/CBT-Study-local-transfer*.zip
+/.local-transfer/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+

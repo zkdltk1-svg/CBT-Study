@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "date": "2026-11-25",
+  "phase": "first_sitting_complete_remaining_book_pending",
+  "full_book_complete": false,
+  "source_inventory": "private/banks/2025-02-07-full/source-inventory.json",
+  "rules": "BANK-RULES.md",
+  "completed": [
+    {
+      "date": "2025-02-07",
+      "year": 2025,
+      "round": 1,
+      "files": [
+        "210002.jpg",
+        "210027.jpg"
+      ],
+      "source_pages": 26,
+      "questions": 80,
+      "verified": 80,
+      "failed": 0,
+      "zip": "private/banks/2025-02-07-full/Fire-Electric-20250207-full.zip",
+      "sha256": "24f1b24fa856de3b7ed8dac3452a6d6b19876bc57ebd0eb367fea8d5865cd17d",
+      "manifest": "private/banks/2025-02-07-full/review-coordinates.json",
+      "app_report": "private/banks/2025-02-07-full/app-verification.json"
+    }
+  ],
+  "pilot": {
+    "files": [
+      "210002.jpg",
+      "210016.jpg"
+    ],
+    "questions": 46,
+    "extra_boundary": "210017.jpg left upper: question 46 explanation",
+    "verified": 46
+  },
+  "next_batch": {
+    "first_file": "210028.jpg",
+    "max_pages": 15,
+    "expected_date": "Verify the printed date and sitting in the source before extraction; do not infer from filenames.",
+    "instructions": "Read saved manifest; do not reanalyze the completed 80 questions. Review next 10-20 source JPGs, record exact boxes and printed answers. Crop from original resolution PNG. Do not copy previous answer sequences. Reuse build packaging schema, not prior page geometry."
+  },
+  "remaining": {
+    "all_other_sittings": "unverified",
+    "theory_and_front_matter": "not question-bank content; classification only",
+    "other_books": "unprocessed"
+  },
+  "commands": {
+    "pilot_build": ".venv/Scripts/python.exe private/work/direct-bank/build.py",
+    "full_build": ".venv/Scripts/python.exe private/work/direct-bank/build.py --full",
+    "full_app_test": ".venv/Scripts/python.exe private/work/direct-bank/verify_app.py --full",
+    "verification": "Read BANK-VERIFICATION.md and compare output with source before updating completion state."
+  },
+  "state_safety": "Do not mark full_book_complete true until all required sittings are source reviewed, cropped and app verified. Packaging alone is not approval."
+}

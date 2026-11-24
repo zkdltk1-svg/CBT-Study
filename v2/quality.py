@@ -1,0 +1,58 @@
+"""Evidence scores are provisional indicators, never measured accuracy."""
+import collections
+from bank import checks
+
+CRITICAL={'answer-conflict','answer-unconfirmed','boundary-unverified','choice-missing',
+          'metadata-unconfirmed','continuation-unconfirmed','solution-missing','duplicate-identity',
+          'geometry-invalid','subquestions-unconfirmed','points-unconfirmed'}
+
+
+def validate(q):
+    p=q.get('provenance',{});issues=[]
+    evidence=p.get('answerEvidence',[])
+    values={e['value'] for e in evidence}
+    if len(values)>1:issues.append('answer-conflict')
+    if q['type']=='choice' and (not evidence or q['answer']['kind']=='unknown'):issues.append('answer-unconfirmed')
+    if not p.get('boundaryVerified'):issues.append('boundary-unverified')
+    if not q['solutions']:issues.append('solution-missing')
+    if q['type']=='choice' and p.get('choicesObserved')!=q['options']:issues.append('choice-missing')
+    if not all(q.get(k) for k in ('year','round','subject','certificate')):issues.append('metadata-unconfirmed')
+    if p.get('continuationPossible'):issues.append('continuation-unconfirmed')
+    if q['type']!='choice':
+        if not q.get('subquestions'):issues.append('subquestions-unconfirmed')
+        if q.get('points') is None:issues.append('points-unconfirmed')
+    legacy=checks(q)
+    if any('잘린' in r or '노출' in r for r in legacy):issues.append('geometry-invalid')
+    scores=dict(region=.98 if p.get('boundaryVerified') else .4,
+                choices=1 if q['type']!='choice' or p.get('choicesObserved')==q['options'] else 0,
+                answer=.8 if len(values)==1 else 0,
+                explanation=.8 if q['solutions'] else 0,
+                metadata=.8 if not any(k=='metadata-unconfirmed' for k in issues) else 0,
+                imageIntegrity=0 if 'geometry-invalid' in issues else .5)
+    # A single OCR agreement is not independent source verification.
+    if q['type']=='choice' and not p.get('answerVerified'):issues.append('answer-unconfirmed')
+    issues=sorted(set(issues+q.get('sequenceIssues',[])))
+    grade='D' if any(k in issues for k in ('answer-conflict','geometry-invalid','duplicate-identity')) else 'C' if any(k in CRITICAL for k in issues) else 'B' if issues or legacy else 'A'
+    q['validation']=dict(grade=grade,issues=issues,scores=scores,provisional=True,
+                          reasons=legacy,ruleVersion=p.get('profileVersion'),accuracyMeasured=False)
+    q['status']='ready' if grade=='A' and not legacy else 'review'
+    q['reasons']=issues+legacy
+    return q['validation']
+
+
+def validate_book(questions):
+    groups=collections.defaultdict(list)
+    for q in questions:groups[tuple(q.get(k) for k in ('certificate','year','round','subject'))].append(q)
+    findings=[]
+    for key,qs in groups.items():
+        nums=collections.Counter(q['number'] for q in qs)
+        for q in qs:
+            q['sequenceIssues']=[]
+            if nums[q['number']]>1 and all(key):q['sequenceIssues'].append('duplicate-identity')
+            validate(q)
+        missing=sorted(set(range(min(nums),max(nums)+1))-set(nums)) if nums else []
+        if missing:findings.append(dict(type='number-gaps',metadata=key,numbers=missing))
+    # Never infer whole-book expected count from extraction count.
+    return dict(findings=findings,expectedQuestionCount=None,coverageVerified=False,
+                extracted=len(questions),approved=sum(q['status']=='ready' for q in questions),
+                held=sum(q['status']!='ready' for q in questions))

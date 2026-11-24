@@ -1,0 +1,43 @@
+// Run the production controllers with a small in-memory DOM/storage adapter.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {webcrypto} from 'node:crypto';
+class Element {
+ constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.validity={valid:true};this.value='';this.textContent=''}
+ append(...items){this.children.push(...items)}
+ replaceChildren(...items){this.children=items}
+ click(){if(!this.disabled)return this.onclick?.()}
+}
+const nodes=new Map(),get=key=>{if(!nodes.has(key))nodes.set(key,new Element('div'));return nodes.get(key)};
+const document={querySelector:get,createElement:t=>new Element(t),addEventListener(){}};
+let disk=new Map(),fail=false,downloads=[],dialogs=[];
+class Reader{async readAsDataURL(b){this.result='data:'+b.type+';base64,'+Buffer.from(await b.arrayBuffer()).toString('base64');this.onload()}}
+const ctx=vm.createContext({document,TextDecoder,TextEncoder,Blob,FileReader:Reader,fetch,structuredClone,crypto:webcrypto,console,navigator:{},confirm:msg=>{dialogs.push(msg);return true},setInterval(){},setTimeout(){},URL,Date,bridge:{
+ load:()=>new Map(structuredClone([...disk])),
+ save(items){if(fail)throw new DOMException('full','QuotaExceededError');for(const [k,v] of items)disk.set(k,structuredClone(v))},
+ download:(name,b)=>downloads.push(b)
+}});
+const exec=s=>vm.runInContext(s,ctx);
+for(const f of ['archive.js','exam-rules.js','app.js']){
+ let source=fs.readFileSync('app/'+f,'utf8');if(f==='app.js')source=source.slice(0,source.lastIndexOf('run(async()=>{await openDB()'));exec(source)
+}
+exec('commit=async items=>{bridge.save(items);for(let [k,v] of items)records.set(k,v)};download=(name,b)=>bridge.download(name,b);home()');
+function walk(n){return [n,...n.children.flatMap(walk)]}
+const tree=()=>walk(get('#view'));
+async function click(t){let n=tree().find(n=>n.tagName==='BUTTON'&&n.textContent===t);assert.ok(n,t);await n.click();await exec('queue')}
+async function load(path){ctx.file=new Blob([fs.readFileSync(path)]);await exec('loadZip(file)')}
+await load('app/sample.zip');await load('app/sample.zip');assert.equal(exec("all('b:').length"),1);assert.match(dialogs.at(-1),/중복 1/);
+await click('학습 시작');await click('1번');await click('정답 확인');assert.equal(exec("active().results['demo-1']"),'오답');await click('북마크');await click('다음 →');await click('3번');await click('정답 확인');await click('다음 →');await click('원문 답안 확인');await click('자기 채점 · 정답');await click('제출하기');
+assert.equal(exec("active().results['demo-3']"),'정답');exec('home()');
+tree().find(n=>n.tagName==='SELECT'&&n.children.some(c=>c.value==='wrong')).value='wrong';await click('학습 시작');assert.equal(exec('active().ids.length'),1);assert.equal(exec('active().ids[0]'),'demo-1');
+exec('home()');await click('모의시험 시작');assert.equal(exec('active().ids.length'),2);await click('2번');await click('다음 →');assert.ok(!tree().some(n=>/정답 및 해설/.test(n.textContent)));exec("records=bridge.load();current=records.get('active');show()");assert.equal(exec('active().index'),1);assert.equal(exec("active().answers['demo-1']"),2);
+await exec('change(s=>s.deadline=Date.now()-1)');await exec('clock()');assert.ok(exec('active().done'));assert.equal(exec("active().results['demo-2']"),'미응답');
+await exec('backup(true)');let saved=downloads.at(-1);disk.clear();exec('records=bridge.load();home()');ctx.saved=saved;await exec('restore(saved)');assert.equal(exec("all('s:').length"),3);await exec('restore(saved)');assert.equal(exec("all('s:').length"),3);
+ctx.bad=new Blob(['{"format":1,"sha256":"x","payload":"[]"}']);await assert.rejects(exec('restore(bad)'));
+let broken=Buffer.from(fs.readFileSync('app/sample.zip'));broken[150]^=1;ctx.bad=new Blob([broken]);await assert.rejects(exec('readBank(bad)'));
+fail=true;await assert.rejects(exec('commit([["last",999]])'));assert.notEqual(exec("records.get('last')"),999);fail=false;
+let prior=exec("all('b:')[0]");let updated=structuredClone(prior);updated.version++;updated.questions[0].answer.ids=[1];updated.questions[0].rev++;ctx.up=updated;await exec('merge([[bankKey(up),up]])');assert.equal(exec("all('s:').find(s=>s.mode==='exam').results['demo-1']"),'정답');assert.equal(exec("all('s:').find(s=>s.mode==='exam').snapshot['demo-1'].answer.ids[0]"),2);
+ctx.conflict={...updated,title:'충돌'};await assert.rejects(exec('merge([[bankKey(conflict),conflict]])'));
+for(const f of ['private/work/choice.zip','private/work/written.zip'])if(fs.existsSync(f))await load(f);
+console.log('PASS ZIP/hash, duplicate, study, self-grade, wrong review, bookmark, exam concealment, resume, expiration, blank, full backup, restore, conflicts, quota adapter, historical snapshots.');

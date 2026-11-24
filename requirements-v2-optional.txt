@@ -1,0 +1,4 @@
+# Optional: core converter remains usable offline without these packages.
+PyMuPDF==2.1
+opencv-python-headless==5.1.0.95
+psutil==7.2.2
