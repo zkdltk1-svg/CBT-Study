@@ -36,8 +36,10 @@
   "next_batch": {
     "first_file": "210028.jpg",
     "max_pages": 15,
-    "expected_date": "Verify the printed date and sitting in the source before extraction; do not infer from filenames.",
-    "instructions": "Read saved manifest; do not reanalyze the completed 80 questions. Review next 10-20 source JPGs, record exact boxes and printed answers. Crop from original resolution PNG. Do not copy previous answer sequences. Reuse build packaging schema, not prior page geometry."
+    "expected_date": "Confirmed from printed heading: 2025-05-21, second written sitting; no question extraction or verification has started.",
+    "instructions": "Read saved manifest; do not reanalyze the completed 80 questions. Review next 10-20 source JPGs, record exact boxes and printed answers. Crop from original resolution PNG. Do not copy previous answer sequences. Reuse build packaging schema, not prior page geometry.",
+    "confirmed_subject": "소방원론 (first subject only; verify subsequent headings in the source)",
+    "state": "identified_only_not_extracted_or_verified"
   },
   "remaining": {
     "all_other_sittings": "unverified",

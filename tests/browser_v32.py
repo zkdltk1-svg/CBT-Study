@@ -1,5 +1,6 @@
 """Use an isolated browser profile for the source-reviewed compatibility ZIP."""
 import base64
+import argparse
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -7,9 +8,9 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def main():
+def main(report=None):
     sample=ROOT/'private/v3/v32-reviewed-compatibility-sample.zip'
-    out=ROOT/'private/v3/v32-browser-result.json'
+    out=Path(report) if report else ROOT/'private/v3/v32-browser-result.json'
     if out.exists(): raise ValueError('browser report already exists')
     errors=[]
     with sync_playwright() as pw:
@@ -31,7 +32,7 @@ def main():
             page.locator('img[alt="원문 해설"]').first.wait_for(state='visible')
             page.locator('img[alt="원문 해설"]').first.evaluate('(im)=>im.decode()')
             explanation_loaded=page.locator('img[alt="원문 해설"]').first.evaluate('(im)=>im.complete && im.naturalWidth>0')
-            page.screenshot(path=str(ROOT/'private/v3/v32-browser-test.png'),full_page=True)
+            page.screenshot(path=str(out.with_suffix('.png')),full_page=True)
             for _ in range(3): page.get_by_role('button',name='다음 →',exact=True).click()
             page.get_by_role('button',name='2번',exact=True).click()
             page.get_by_role('button',name='정답 확인',exact=True).click()
@@ -49,4 +50,6 @@ def main():
     print(json.dumps(output,ensure_ascii=False))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--report')
+    main(parser.parse_args().report)

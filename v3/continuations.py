@@ -71,6 +71,18 @@ def inspect(source,markers,results,out):
         pil=Image.fromarray(cv2.cvtColor(image,cv2.COLOR_BGR2RGB)); info=layout(pil);pil.close()
         if info['columns']!=2:
             errors['ambiguous-column-layout']+=1
+            # A no-question full-page explanation can supply a review candidate;
+            # this does not infer that it belongs to the pending question.
+            if not page['regions'] and not page['numbers']:
+                gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY);h,w=gray.shape
+                labels=[m for m in template_hits(gray,read_gray(markers/'explanation.png'),.75)
+                        if .08<m['box'][1]/h<.94]
+                answers=leading_answer_candidates(image,markers,0,1,.08,.94)
+                if len(labels)==1 and len(answers)==1:
+                    y0=labels[0]['box'][1]/h
+                    slots.append(dict(page=page['index'],col='full',leading=dict(area=[0,y0,1,.94],answers=answers),questions=[]))
+                    errors['full-page-explanation-candidate']+=1
+                    continue
             # Never infer two-column ownership on a page that did not pass layout detection.
             slots.append(dict(page=page['index'],col=None,leading=dict(area=None,answers=[]),questions=[]))
             continue
