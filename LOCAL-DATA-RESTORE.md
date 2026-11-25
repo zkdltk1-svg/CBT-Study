@@ -2,6 +2,8 @@
 
 GitHub 저장소에는 저작권 자료, 생성 은행, OCR 캐시 및 작업 데이터가 없습니다. 별도로 전달한 `CBT-Study-local-transfer-2026-11-25.zip`은 민감/저작권 데이터가 포함될 수 있는 로컬 전용 파일이며 GitHub에 올리지 마세요.
 
+예외로 GitHub에는 재실행 테스트 로그와 선택된 V3 평가 JSON만 담은 `artifacts/CBT-Study-test-results-2026-11-25.zip`이 있습니다. SHA-256: `5578ff8d8ccde751307e707bedc52368da1c523149e0cee8bf5710a7f3250b64`. 여기에는 private 폴더 전체, 원본 이미지, 문제은행 ZIP, OCR 캐시가 없습니다.
+
 최종 이전 ZIP SHA-256: `7d289270bc85214863bac9c02332c3ffcf0770c02136db4f172d05e08031f673` (88,386,803 bytes).
 
 ## 복원

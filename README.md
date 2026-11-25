@@ -77,6 +77,8 @@ certificate,year,round,subject,number,kind,ids,page
 
 [검증 기록](VERIFICATION.md)에 실제 교재 표본, 실행한 검사 및 아직 확인하지 못한 항목을 기록했습니다.
 
+이번 업로드의 테스트 로그와 검토용 JSON 증거는 [결과 ZIP](artifacts/CBT-Study-test-results-2026-11-25.zip)에 있습니다. 이 묶음은 private 폴더 전체가 아니며 교재 원본, 문제은행 ZIP, 이미지, OCR 캐시는 포함하지 않습니다. 전체 개발 상태와 재개 범위는 V3.6 보고서를 참조하세요.
+
 ## 개발 재개 (Windows)
 
 이 저장소는 정적 PWA와 Python 변환기/분석 도구로 구성되며 npm 빌드 단계는 없습니다. Python 3.11 이상(Tcl/Tk 포함)과 Node.js 20 이상이 필요합니다. Node는 앱 컨트롤러 회귀 검사에만 사용합니다. 현재 검증 호스트는 Python 3.12.10과 Node.js 24.22.3입니다.

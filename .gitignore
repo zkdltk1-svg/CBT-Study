@@ -24,6 +24,7 @@ __pycache__/
 # Archives may contain generated banks or copyrighted source crops.
 *.zip
 !app/sample.zip
+!/artifacts/CBT-Study-test-results-2026-11-25.zip
 
 # Local environments and credentials
 .venv/
