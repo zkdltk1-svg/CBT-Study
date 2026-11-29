@@ -182,11 +182,50 @@ button.danger{
 button:disabled{opacity:.48;cursor:not-allowed}
 
 /* Bank library list */
+.bank-toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+.bank-filter-pills{
+  display:flex;
+  gap:6px;
+}
+.bank-filter-pills button{
+  margin:0;
+  padding:6px 12px;
+  min-height:36px;
+  font-size:13px;
+}
+.bank-toolbar input[type="search"]{
+  flex:1;
+  min-width:180px;
+  margin:0;
+  min-height:38px;
+  font-size:13.5px;
+}
 .bank-list{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
   gap:10px;
   margin-bottom:14px;
+  max-height:300px;
+  overflow-y:auto;
+  padding-right:2px;
+}
+.self-grade-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.self-grade-row button{
+  min-height:44px;
+  flex:1;
+  min-width:150px;
 }
 .bank-list button{
   margin:0;

@@ -296,3 +296,71 @@ assert.equal(exec('selected'),'');
 assert.ok(tree().some(n => n.textContent === '교재에서 변환한 ZIP을 가져오거나 예제 3문항으로 시작하세요.'));
 assert.ok(!inBankActions());
 console.log('PASS bank deletion cancellation, version and session scoping, and empty state.');
+
+// Bank discovery and study self-grading through their rendered controls.
+ctx.choiceUiZip = await makeSyntheticZip({...writtenMulti, title:'Alpha Choice Bank'}, {
+ 'images/w1.png':samplePngBytes,
+ 'images/w1e.png':samplePngBytes
+});
+ctx.practicalUiZip = practicalZip;
+await exec('loadZips([choiceUiZip,practicalUiZip])');
+await load('app/sample.zip');
+const hasClass = (node, name) => (node.className || '').split(/\s+/).includes(name);
+const toolbar = () => tree().find(node => hasClass(node,'bank-toolbar'));
+const listedBanks = () => {
+ const list = tree().find(node => hasClass(node,'bank-list'));
+ assert.ok(list);
+ return walk(list).filter(node => node.tagName === 'BUTTON').map(node => node.textContent).sort();
+};
+const filterBanks = async label => {
+ const bar = toolbar();
+ assert.ok(bar);
+ const control = walk(bar).find(node => node.tagName === 'BUTTON' && node.textContent === label);
+ assert.ok(control,label);
+ await control.click();
+ await exec('queue');
+};
+const searchBanks = async query => {
+ const search = walk(toolbar()).find(node => node.tagName === 'INPUT' && node.type === 'search');
+ assert.ok(search);
+ assert.match(search.placeholder,/문제은행 검색/);
+ search.value = query;
+ await search.oninput({target:search,currentTarget:search});
+ await exec('queue');
+};
+const uiChoice = 'Alpha Choice Bank · 1문항';
+const uiPractical = practicalMulti.title + ' · 1문항';
+const uiSample = prior.title + ' · 3문항';
+await filterBanks('전체');
+assert.deepEqual(listedBanks(),[uiChoice,uiPractical,uiSample].sort());
+const bankSection = tree().find(node => node.children.includes(toolbar()));
+assert.ok(bankSection.children.indexOf(toolbar()) < bankSection.children.findIndex(node => hasClass(node,'bank-list')));
+await filterBanks('실기');
+assert.deepEqual(listedBanks(),[uiPractical,uiSample].sort());
+await filterBanks('전체');
+await searchBanks('aLpHa cHoIcE');
+assert.deepEqual(listedBanks(),[uiChoice]);
+await searchBanks('no matching bank');
+assert.deepEqual(listedBanks(),[]);
+await searchBanks('');
+assert.deepEqual(listedBanks(),[uiChoice,uiPractical,uiSample].sort());
+
+await click(uiPractical);
+await click('학습 시작');
+const gradeRow = () => tree().find(node => hasClass(node,'self-grade-row'));
+assert.equal(gradeRow(),undefined);
+await click('원문 답안 확인');
+assert.ok(gradeRow());
+assert.deepEqual(
+ walk(gradeRow()).filter(node => node.tagName === 'BUTTON').map(node => node.textContent),
+ ['자기 채점 · 정답','자기 채점 · 오답']
+);
+await click('자기 채점 · 정답');
+assert.equal(exec("active().results['mp-1']"),'정답');
+assert.ok(walk(gradeRow()).some(node => node.textContent === '자기 채점 · 정답' && hasClass(node,'selected')));
+await click('자기 채점 · 오답');
+assert.equal(exec("active().results['mp-1']"),'오답');
+exec('home()');
+await filterBanks('필기');
+assert.deepEqual(listedBanks(),[uiChoice],'필기 should contain choice-only banks');
+console.log('PASS bank type filters, title search, and practical study self-grade controls.');
