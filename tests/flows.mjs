@@ -98,3 +98,112 @@ assert.equal(exec("active().results['prac-1']"),'정답');
 await click('자기 채점 · 오답');
 assert.equal(exec("active().results['prac-1']"),'오답');
 console.log('PASS source-bound practical self-grade audit and post-exam self-grading.');
+
+// Synthetic multi-ZIP import, duplicate progress preservation, bad ZIP feedback, and written vs practical separation.
+async function makeSyntheticZip(bankObj,pngBytesByPath){
+ const enc=new TextEncoder();
+ const meta=Buffer.from(JSON.stringify(bankObj),'utf8');
+ const metaHash=Buffer.from(Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256',meta)),v=>v.toString(16).padStart(2,'0')).join(''),'utf8');
+ const entries=[['bank.json',meta],['bank.sha256',metaHash],...Object.entries(pngBytesByPath).map(([k,v])=>[k,Buffer.from(v)])];
+ const parts=[];let offset=0;
+ for(const [name,data] of entries){
+  const nameBuf=Buffer.from(name,'utf8');
+  const hdr=Buffer.alloc(30+nameBuf.length);
+  hdr.writeUInt32LE(0x04034b50,0);
+  hdr.writeUInt32LE(data.length,18);
+  hdr.writeUInt32LE(data.length,22);
+  hdr.writeUInt16LE(nameBuf.length,26);
+  nameBuf.copy(hdr,30);
+  parts.push(hdr,data);
+  offset+=hdr.length+data.length;
+ }
+ const eocd=Buffer.alloc(22);
+ eocd.writeUInt32LE(0x06054b50,0);
+ eocd.writeUInt16LE(entries.length,8);
+ eocd.writeUInt16LE(entries.length,10);
+ eocd.writeUInt32LE(offset,16);
+ parts.push(eocd);
+ return new Blob([Buffer.concat(parts)]);
+}
+const samplePngBytes=Buffer.from(prior.images[prior.questions[0].images[0]].split(',')[1],'base64');
+const samplePngHash=Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256',samplePngBytes)),v=>v.toString(16).padStart(2,'0')).join('');
+const writtenMulti={
+ format:1,id:'multi-written',version:1,title:'다중 ZIP 필기',
+ hashes:{'images/w1.png':samplePngHash,'images/w1e.png':samplePngHash},
+ questions:[{
+  id:'mw-1',number:1,year:2025,round:1,subject:'소방원론',page:1,bookPage:1,
+  type:'choice',status:'ready',options:[1,2,3,4],
+  images:['images/w1.png'],explanations:['images/w1e.png'],
+  answer:{kind:'single',ids:[2],page:1},rev:1,text:'필기 합성 문항'
+ }]
+};
+const practicalMulti={
+ format:1,id:'multi-practical',version:1,title:'다중 ZIP 실기',
+ hashes:{'images/p1.png':samplePngHash,'images/p1e.png':samplePngHash},
+ questions:[{
+  id:'mp-1',number:1,year:2025,round:1,subject:'소방시설의 설계 및 시공',page:2,bookPage:2,
+  type:'written',status:'ready',options:[],
+  images:['images/p1.png'],explanations:['images/p1e.png'],
+  answer:{kind:'self',ids:[],page:2},rev:1,text:'실기 합성 문항'
+ }]
+};
+const writtenZip=await makeSyntheticZip(writtenMulti,{'images/w1.png':samplePngBytes,'images/w1e.png':samplePngBytes});
+const practicalZip=await makeSyntheticZip(practicalMulti,{'images/p1.png':samplePngBytes,'images/p1e.png':samplePngBytes});
+
+ctx.multiZips=[writtenZip,practicalZip];
+await exec('loadZips(multiZips)');
+assert.equal(exec("banks().some(b=>b.id==='multi-written')"),true);
+assert.equal(exec("banks().some(b=>b.id==='multi-practical')"),true);
+
+// Duplicate re-import must preserve stored progress and notes.
+exec("selected='multi-written';home()");
+await click('학습 시작');
+await click('2번');
+await click('정답 확인');
+assert.equal(exec("active().results['mw-1']"),'정답');
+await click('북마크');
+exec('home()');
+const sessionsBefore=exec("all('s:').length");
+const noteBefore=exec("records.get(noteKey('multi-written','mw-1'))");
+ctx.dupZips=[writtenZip];
+await exec('loadZips(dupZips)');
+assert.match(dialogs.at(-1),/중복 1/);
+assert.equal(exec("all('s:').length"),sessionsBefore);
+assert.deepEqual(exec("records.get(noteKey('multi-written','mw-1'))"),noteBefore);
+
+// Bad ZIP through run()/loadZips reports failure status without losing existing banks or progress.
+const banksBeforeBad=exec("banks().length");
+let corruptMulti=Buffer.from(await practicalZip.arrayBuffer());
+corruptMulti[20]^=1;
+ctx.badZip=new Blob([corruptMulti]);
+await exec('run(()=>loadZips([badZip]))');
+assert.match(get('#status').textContent,/처리 실패/);
+assert.equal(exec("banks().length"),banksBeforeBad);
+assert.deepEqual(exec("records.get(noteKey('multi-written','mw-1'))"),noteBefore);
+
+// Written choice vs practical self-grade retain distinct behavior when both banks coexist.
+exec("selected='multi-written';home()");
+await click('학습 시작');
+assert.ok(!tree().some(n=>n.tagName==='BUTTON'&&/^자기 채점/.test(n.textContent)));
+await click('1번');
+await click('정답 확인');
+assert.equal(exec("active().results['mw-1']"),'오답');
+assert.ok(!tree().some(n=>n.tagName==='BUTTON'&&/^자기 채점/.test(n.textContent)));
+
+exec("selected='multi-practical';home()");
+await click('학습 시작');
+await click('원문 답안 확인');
+assert.equal(exec("active().results['mp-1']"),'채점 제외');
+await click('자기 채점 · 정답');
+assert.equal(exec("active().results['mp-1']"),'정답');
+exec("selected='multi-practical';home()");
+await click('모의시험 시작');
+const textarea=tree().find(n=>n.tagName==='TEXTAREA');
+assert.ok(textarea);
+await exec("change(t=>t.answers['mp-1']='합성 서술 답안')");
+assert.ok(!tree().some(n=>/정답 및 해설/.test(n.textContent)));
+await click('제출하기');
+assert.equal(exec("active().results['mp-1']"),'채점 제외');
+await click('자기 채점 · 오답');
+assert.equal(exec("active().results['mp-1']"),'오답');
+console.log('PASS multi-ZIP import, duplicate progress preservation, bad ZIP status, and written vs practical behavior.');
