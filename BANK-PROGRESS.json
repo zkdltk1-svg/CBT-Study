@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "date": "2026-11-25",
+  "date": "2026-11-29",
   "phase": "first_sitting_complete_remaining_book_pending",
   "full_book_complete": false,
   "source_inventory": "private/banks/2025-02-07-full/source-inventory.json",
@@ -19,7 +19,9 @@
       "verified": 80,
       "failed": 0,
       "zip": "private/banks/2025-02-07-full/Fire-Electric-20250207-full.zip",
-      "sha256": "24f1b24fa856de3b7ed8dac3452a6d6b19876bc57ebd0eb367fea8d5865cd17d",
+      "sha256": "1cdd903cc8d14dbc73bd841cbe58fd8ca6a7f8aa51c9e7baabb8f35a4c9783c7",
+      "prior_verified_sha256": "24f1b24fa856de3b7ed8dac3452a6d6b19876bc57ebd0eb367fea8d5865cd17d",
+      "sha256_note": "Repackaged 2026-11-25 01:24 with identical 80 questions / 185 PNGs (34,269,256 bytes); verified against original JPGs in v3/reviewed_bank_registry.json.",
       "manifest": "private/banks/2025-02-07-full/review-coordinates.json",
       "app_report": "private/banks/2025-02-07-full/app-verification.json"
     }
@@ -36,11 +38,10 @@
   "next_batch": {
     "first_file": "210028.jpg",
     "max_pages": 15,
-    "expected_date": "Confirmed from printed heading: 2025-05-21, second written sitting; no question extraction or verification has started.",
-    "instructions": "Read saved manifest; do not reanalyze the completed 80 questions. Review next 10-20 source JPGs, record exact boxes and printed answers. Crop from original resolution PNG. Do not copy previous answer sequences. Reuse build packaging schema, not prior page geometry.",
+    "expected_date": "Confirmed from printed heading: 2025-05-21, second written sitting; direct-craft track did not start here, and 2025 round 2 was subsequently completed (80/80) under v3_reviewed_track.",
+    "instructions": "Read saved manifest; do not reanalyze completed questions. Active V3 review resume point is tracked under v3_reviewed_track.resume.",
     "confirmed_subject": "소방원론 (first subject only; verify subsequent headings in the source)",
-    "state": "2024_round3_first_40_reviewed_app_verified",
-    "resume": "2024 round 3: continue at question 41 using private/v3/v43-2024r3-review/ownership-reviewed38.json and private/v3/v43-2024-r3-review-first40.json."
+    "state": "superseded_by_v3_reviewed_track_for_2025_round2"
   },
   "remaining": {
     "all_other_sittings": "unverified",
@@ -55,9 +56,12 @@
   },
   "state_safety": "Do not mark full_book_complete true until all required sittings are source reviewed, cropped and app verified. Packaging alone is not approval.",
   "v3_reviewed_track": {
-    "updated": "2026-11-27",
+    "updated": "2026-11-29",
     "automatic_approved": 0,
     "source_reviewed_app_verified_total": 680,
+    "state": "2024_round3_first_40_reviewed_app_verified",
+    "resume": "2024 round 3: continue at question 41 using private/v3/v43-2024r3-review/ownership-reviewed38.json and private/v3/v43-2024-r3-review-first40.json.",
+    "registry": "v3/reviewed_bank_registry.json",
     "note": "Directly crafted 2025 first sitting is a separate track. V3 banks retain prior bank and question IDs. Expected total excludes front theory and index.",
     "sittings": [
       {
@@ -137,12 +141,24 @@
         "upgrade": "private/v3/v43-2024-r3-first40-v2-upgrade.json"
       }
     ],
+    "independent_pilot_registry_entries": [
+      {
+        "year": 2019,
+        "round": 1,
+        "questions": 5,
+        "numbers": [14, 35, 43, 61, 72],
+        "bank": "private/v3/release-pilot-independent-2019r1/2019-round1-pilot-reference.zip",
+        "sha256": "9a9365c0ad0ac7593230b32df27e8a3882954732b8c39f64a54967a82fab4086",
+        "note": "Independent 5-question release-rule pilot registered in v3/reviewed_bank_registry.json; excluded from the 680 app-verified sitting total."
+      }
+    ],
     "whole_book_candidate_survey": "private/v3/v43-book-candidates",
     "exam_catalog": "private/v3/v43d-book-catalog.json",
     "full_book_complete": false,
     "exam_inventory": "V4.3-EXAM-INVENTORY.md",
     "sitting_count": 21,
     "expected_exam_questions": 1680,
-    "candidate_extraction": "private/v3/v43-book-extractions"
+    "candidate_extraction": "private/v3/v43-book-extractions",
+    "latest_candidate_batch": "private/v3/additional-audit-20261128/batch-checked"
   }
 }
