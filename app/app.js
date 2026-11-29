@@ -51,7 +51,8 @@ function home(){
  let count=number(panel,'최대 문항 수',Math.max(1,qs.length)),minutes=number(panel,'시험 시간(분)',30);
  preset.onchange=()=>{let r=examRules.find(r=>r.id===preset.value);if(r){count.value=r.count;minutes.value=r.minutes}};
  async function start(mode){
- let arr=qs.filter(q=>[q.number,q.text,...(q.tags||[])].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())&&Object.keys(opts).every(k=>!opts[k].value||String(q[k])===opts[k].value)&& (mode==='study'||q.type==='choice'&&!['none','unknown'].includes(q.answer.kind)));
+ const hasChoice=qs.some(q=>q.type==='choice'&&!['none','unknown'].includes(q.answer.kind));
+ let arr=qs.filter(q=>[q.number,q.text,...(q.tags||[])].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())&&Object.keys(opts).every(k=>!opts[k].value||String(q[k])===opts[k].value)&& (mode==='study'||(hasChoice?q.type==='choice'&&!['none','unknown'].includes(q.answer.kind):q.answer.kind==='self')));
  arr=arr.filter(q=>{let h=history(bank.id,q.id),n=records.get(noteKey(bank.id,q.id))||{};return subset.value==='all'||(subset.value==='wrong'&&h[0]==='오답')||(subset.value==='blank'&&h[0]==='미응답')||n[subset.value]===true});
  if(order.value==='random')for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
  if(order.value==='errors'){let errors=q=>history(bank.id,q.id).filter(r=>r==='오답').length;arr.sort((a,b)=>errors(b)-errors(a))}
@@ -114,7 +115,7 @@ function show(){
  else{let entry=E('textarea');entry.placeholder='풀이 또는 답안 입력';entry.value=s.answers[id]||'';entry.disabled=locked;buttons.append(entry);entry.oninput=()=>{let value=entry.value;run(async()=>{let t=structuredClone(records.get(sessionKey(s)));if(t.done||t.results[id])return;t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})}}
  if(s.mode==='study'&&!locked)panel.append(button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{if(q.type==='choice')insist(s.answers[id]!==undefined,'답을 먼저 선택하세요.');await change(t=>t.results[id]=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외')},'primary'));
  if(revealed){let exp=section(panel,s.results[id]+' · 정답 및 해설');exp.append(E('p','출처 PDF '+q.answer.page+'쪽 · '+({single:q.answer.ids.join(', ')+'번',multiple:q.answer.ids.join(', ')+'번 인정',all:'모두 정답',none:'정답 없음',self:'원문 답안으로 자기 채점'}[q.answer.kind]||'미확정')));
- for(let path of q.explanations)picture(exp,b,path,'원문 해설');if(q.type!=='choice'&&!s.done)for(let result of ['정답','오답'])exp.append(button('자기 채점 · '+result,()=>change(t=>t.results[id]=result)))}
+ for(let path of q.explanations)picture(exp,b,path,'원문 해설');if(q.type!=='choice')for(let result of ['정답','오답'])exp.append(button('자기 채점 · '+result,()=>change(t=>t.results[id]=result),s.results[id]===result?'selected':''))}
  let nav=async i=>{await clock();await change(t=>t.index=Math.max(0,Math.min(t.ids.length-1,i)))};
  panel.append(button('← 이전',()=>nav(s.index-1)),button('다음 →',()=>nav(s.index+1)));
  if(!s.done){let timer=E('strong');timer.id='timer';side.append(timer,E('p'));}for(let [i,qid] of s.ids.entries())side.append(button((i+1)+(s.marked[qid]?' ⚑':'')+' '+(s.done?s.results[qid]:s.answers[qid]!==undefined?'응답':'미응답'),()=>nav(i),i===s.index?'selected':''));

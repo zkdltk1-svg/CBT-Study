@@ -39,7 +39,10 @@ def _glyph(mask):
 def digit_templates(font_paths=()):
     """Build glyph references from PIL's default font and optional local fonts."""
     fonts = [ImageFont.load_default(size=56)]
-    fonts.extend(ImageFont.truetype(path, 56) for path in font_paths)
+    if not font_paths:
+        font_paths = [p for p in (Path('C:/Windows/Fonts/malgunbd.ttf'), Path('C:/Windows/Fonts/arialbd.ttf'))
+                      if p.exists()]
+    fonts.extend(ImageFont.truetype(str(path), 56) for path in font_paths)
     templates = []
     for font in fonts:
         for digit in range(10):
@@ -91,7 +94,14 @@ def _pills(mask, gray, kind):
         if x > 190 or not (25 <= w <= 180 and 9 <= h <= 46 and 1.8 <= w / h <= 9):
             continue
         interior = gray[y + h//4:y + 3*h//4, x + w//8:x + 7*w//8]
-        if area >= .45 * w * h and (interior > 190).mean() >= .012:
+        fill = area / (w * h)
+        solid = fill >= .45 and (interior > 190).mean() >= .012
+        outlined = (.12 <= fill < .45 and (interior > 190).mean() >= .35 and
+                    mask[y:y + 3, x + w//4:x + 3*w//4].mean() >= .5 and
+                    mask[y + h - 3:y + h, x + w//4:x + 3*w//4].mean() >= .5 and
+                    mask[y + h//4:y + 3*h//4, x:x + 3].any() and
+                    mask[y + h//4:y + 3*h//4, x + w - 3:x + w].any())
+        if solid or outlined:
             yield Mark(kind, (x, y, x + w, y + h))
 
 

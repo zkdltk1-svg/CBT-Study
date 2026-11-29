@@ -7,7 +7,9 @@ function auditAllowsStudy(q){
  if(a===undefined)return !q.provenance?.reviewPolicy; // Previously reviewed format-1 banks remain compatible.
  if(!plain(a)||a.schema!==1||a.automaticApproval!==false||!/^([0-9a-f]{64})$/.test(a.fingerprint)||a.reviewFingerprint!==a.fingerprint)return false;
  if(a.sourceCompared!==true||a.boundariesChecked!==true||a.answerOwnershipChecked!==true||typeof a.reviewer!=='string'||!a.reviewer.trim())return false;
- if(q.answer?.kind!=='single'||q.answer.ids.length!==1||q.answer.ids[0]!==a.reviewedAnswer)return false;
+ const isSelf=q.type!=='choice'&&q.answer?.kind==='self';
+ if(isSelf){if(q.answer.ids.length!==0||a.reviewedAnswer!=='self'||a.requiredExplanation!==true)return false;}
+ else if(q.answer?.kind!=='single'||q.answer.ids.length!==1||q.answer.ids[0]!==a.reviewedAnswer)return false;
  if(!q.images?.length||typeof a.requiredExplanation!=='boolean'||(a.requiredExplanation&&!q.explanations?.length)||(!a.requiredExplanation&&!a.explanationAbsenceEvidence))return false;
  if(JSON.stringify(q.images)!==JSON.stringify(a.images)||JSON.stringify(q.explanations)!==JSON.stringify(a.explanations))return false;
  if(!plain(a.sourceHashes)||!Object.keys(a.sourceHashes).length||!plain(a.imageHashes)||![...q.images,...q.explanations].every(p=>/^[0-9a-f]{64}$/.test(a.imageHashes[p])))return false;

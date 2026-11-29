@@ -65,3 +65,36 @@ exec("aq.sourceReviewAudit.requiredExplanation=false;aq.sourceReviewAudit.explan
 exec('checkBank(audited)');assert.equal(exec('grade(aq,2)'),'정답');
 exec('delete aq.sourceReviewAudit');assert.throws(()=>exec('checkBank(audited)'));assert.equal(exec('studyEligible(aq)'),false);
 console.log('PASS source-bound review, unresolved grading exclusion, image requirement, explicit absence and legacy compatibility.');
+
+// Synthetic source-bound practical (written/calculation self-grade) review + post-exam self-grading.
+ctx.practical=structuredClone(prior);
+exec(`practical.id='demo-practical';practical.title='실기 합성 시험';
+ practical.questions=practical.questions.slice(2,3);const pq=practical.questions[0];
+ pq.id='prac-1';pq.type='written';pq.options=[];pq.answer={kind:'self',ids:[],page:1};pq.status='ready';
+ pq.provenance={reviewPolicy:'source-bound-v1'};
+ pq.sourceReviewAudit={schema:1,fingerprint:'c'.repeat(64),reviewFingerprint:'c'.repeat(64),
+ automaticApproval:false,reviewedAnswer:'self',requiredExplanation:true,sourceCompared:true,
+ boundariesChecked:true,answerOwnershipChecked:true,reviewer:'SYNTHETIC TEST ONLY',
+ sourceHashes:{'source.jpg':'d'.repeat(64)},imageHashes:practical.hashes,
+ images:pq.images,explanations:pq.explanations,answerAudit:{acceptedValue:'self'},
+ qualityWarnings:[],continuationWarnings:[],artifactWarnings:[],
+ warningCodes:[],resolutions:[]};`);
+exec('checkBank(practical)');assert.equal(exec('studyEligible(pq)'),true);
+exec('pq.sourceReviewAudit.requiredExplanation=false');assert.throws(()=>exec('checkBank(practical)'));
+exec("pq.sourceReviewAudit.requiredExplanation=true;pq.sourceReviewAudit.reviewedAnswer=1");assert.throws(()=>exec('checkBank(practical)'));
+exec("pq.sourceReviewAudit.reviewedAnswer='self';pq.answer.ids=[1]");assert.throws(()=>exec('checkBank(practical)'));
+exec("pq.answer.ids=[];pq.explanations=[]");assert.throws(()=>exec('checkBank(practical)'));
+exec("pq.explanations=pq.sourceReviewAudit.explanations.slice()");
+exec('checkBank(practical)');
+await exec('merge([[bankKey(practical),practical]])');
+exec("selected=practical.id;home()");
+await click('모의시험 시작');
+assert.ok(!tree().some(n=>/정답 및 해설/.test(n.textContent)));
+await click('제출하기');
+assert.ok(exec('active().done'));
+assert.equal(exec("active().results['prac-1']"),'미응답');
+await click('자기 채점 · 정답');
+assert.equal(exec("active().results['prac-1']"),'정답');
+await click('자기 채점 · 오답');
+assert.equal(exec("active().results['prac-1']"),'오답');
+console.log('PASS source-bound practical self-grade audit and post-exam self-grading.');
