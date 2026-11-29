@@ -26,10 +26,18 @@ def export(source, ownership, review, output, year, version=1, exam_round=None):
     index = {(r['page'], r['number']): r for r in records}
     legacy_round = 1 if year == 2021 else 4
     exam_round = legacy_round if exam_round is None else exam_round
-    if not 1 <= exam_round <= 9:
-        raise ValueError('invalid exam round')
-    seed = (f'cbt-v38-reviewed-{year}' if exam_round == legacy_round
-            else f'cbt-v38-reviewed-{year}-round-{exam_round}')
+    if isinstance(exam_round, int):
+        if not 1 <= exam_round <= 9:
+            raise ValueError('invalid exam round')
+        round_label = f'{exam_round}회'
+        seed = (f'cbt-v38-reviewed-{year}' if exam_round == legacy_round
+                else f'cbt-v38-reviewed-{year}-round-{exam_round}')
+    else:
+        round_text = str(exam_round).strip()
+        if not round_text:
+            raise ValueError('invalid exam round')
+        round_label = round_text
+        seed = f"cbt-v38-reviewed-{year}-round-{round_text.replace(' ', '-')}"
     bank_id = str(uuid.uuid5(uuid.NAMESPACE_URL, seed))
     if version < 1:
         raise ValueError('version must be positive')
@@ -39,9 +47,13 @@ def export(source, ownership, review, output, year, version=1, exam_round=None):
     for decision in decisions:
         if not decision['exam'].startswith(str(year)) or decision['status'] != 'REVIEWED_PASS':
             continue
-        match = re.search(r'\bround\s+(\d+)\b', decision['exam'], re.IGNORECASE)
-        if (match and int(match.group(1)) != exam_round) or (not match and exam_round != legacy_round):
-            continue
+        if isinstance(exam_round, int):
+            match = re.search(r'\bround\s+(\d+)\b', decision['exam'], re.IGNORECASE)
+            if (match and int(match.group(1)) != exam_round) or (not match and exam_round != legacy_round):
+                continue
+        else:
+            if f'round {round_label}'.lower() not in decision['exam'].lower():
+                continue
         if decision['full_crop_validation'] != 'completed':
             raise ValueError('incomplete review')
         key = decision['page'], decision['number']
@@ -83,7 +95,7 @@ def export(source, ownership, review, output, year, version=1, exam_round=None):
                                    sourceSha256=digest(blob), page=region['page'], pixelBox=pixels))
         answer_page = q['answer_region'][0]['page']
         bank['questions'].append(dict(id=item_id, rev=1, number=q['number'], certificate='소방설비기사(전기)',
-            year=year, round=f'{exam_round}회', subject=decision['subject'], page=q['page'],
+            year=year, round=round_label, subject=decision['subject'], page=q['page'],
             bookPage='', type='choice', options=[1, 2, 3, 4], text='', tags=[], status='ready', reasons=[],
             answer=dict(kind='single', ids=[decision['printed_answer']], page=answer_page),
             images=refs['images'], explanations=refs['explanations'],

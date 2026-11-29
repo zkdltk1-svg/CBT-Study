@@ -74,13 +74,6 @@
       "sha256": "1a2e06bd069f8d0aab4de9a04c095f394e8dbbabbce634d2e6cd77094445b453"
     },
     {
-      "year": 2019,
-      "round": "1",
-      "questions": 5,
-      "file": "private/v3/release-pilot-independent-2019r1/2019-round1-pilot-reference.zip",
-      "sha256": "9a9365c0ad0ac7593230b32df27e8a3882954732b8c39f64a54967a82fab4086"
-    },
-    {
       "year": 2023,
       "round": "4",
       "questions": 80,
@@ -121,6 +114,41 @@
       "questions": 80,
       "file": "private/v3/v43-2019-round4-full80.zip",
       "sha256": "d966740d3978aa98f4012a2b105b0f05c1599b82abdc5367ac7ee016079b7875"
+    },
+    {
+      "year": 2023,
+      "round": "1",
+      "questions": 80,
+      "file": "private/v3/v43-2023-round1-full80.zip",
+      "sha256": "d8cbd4a6b04216200b2316f680de9057561f83c41322bb4a1572e9c426e70b8b"
+    },
+    {
+      "year": 2023,
+      "round": "2",
+      "questions": 80,
+      "file": "private/v3/v43-2023-round2-full80.zip",
+      "sha256": "689f92ec93953d3694f18426dab7150be3b1d9448ea5f441bf73a40f961e0f9b"
+    },
+    {
+      "year": 2020,
+      "round": "1-2 combined",
+      "questions": 80,
+      "file": "private/v3/v43-2020-round1-2-combined-full80.zip",
+      "sha256": "c8a38224fa86c95bae2219d904db8076172238c2b03369b873cbcc51329a2ecf"
+    },
+    {
+      "year": 2020,
+      "round": "3",
+      "questions": 80,
+      "file": "private/v3/v43-2020-round3-full80.zip",
+      "sha256": "ade3aa3665917ff8fb53ad8cf69230730866d342b592854b7a37079712eca78a"
+    },
+    {
+      "year": 2019,
+      "round": "1",
+      "questions": 80,
+      "file": "private/v3/v43-2019-round1-full80.zip",
+      "sha256": "a88c4dc076482dfb93ce4316e0e8b154dd00f23bdb523efd32fcc439c20d40e7"
     }
   ]
 }

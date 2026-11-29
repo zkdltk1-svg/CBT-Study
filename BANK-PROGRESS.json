@@ -1,8 +1,8 @@
 {
   "version": 2,
   "date": "2026-11-29",
-  "phase": "first_sitting_complete_remaining_book_pending",
-  "full_book_complete": false,
+  "phase": "full_7year_written_book_complete_21_sittings_1680_questions",
+  "full_book_complete": true,
   "source_inventory": "private/banks/2025-02-07-full/source-inventory.json",
   "rules": "BANK-RULES.md",
   "completed": [
@@ -44,7 +44,7 @@
     "state": "superseded_by_v3_reviewed_track_for_2025_round2"
   },
   "remaining": {
-    "all_other_sittings": "unverified",
+    "all_other_sittings": "completed (21/21 sittings, 1,680/1,680 questions source-reviewed and isolated-app verified)",
     "theory_and_front_matter": "not question-bank content; classification only",
     "other_books": "unprocessed"
   },
@@ -58,9 +58,9 @@
   "v3_reviewed_track": {
     "updated": "2026-11-29",
     "automatic_approved": 0,
-    "source_reviewed_app_verified_total": 1200,
-    "state": "all_non_holdout_sittings_full80_reviewed_app_verified",
-    "resume": "All 6 non-holdout sittings completed 80/80 (1,280/1,680 total app-verified across 16 complete sittings). Remaining 5 sittings (2023 r1, 2023 r2, 2020 r1-2 combined, 2020 r3, 2019 r1) preserve the uncontaminated 200-question independent holdout (private/v3/independent-eval-20261129/holdout-manifest.json).",
+    "source_reviewed_app_verified_total": 1600,
+    "state": "all_21_sittings_1680q_source_reviewed_app_verified",
+    "resume": "All 21 sittings (1,680/1,680 questions) of the 7-year written exam book are source-reviewed, exported, isolated-Chrome verified, and registered for one-click reissue. Other books (e.g. practical exam book) remain unprocessed.",
     "registry": "v3/reviewed_bank_registry.json",
     "note": "Directly crafted 2025 first sitting is a separate track. V3 banks retain prior bank and question IDs. Expected total excludes front theory and index.",
     "sittings": [
@@ -189,6 +189,46 @@
         "bank": "private/v3/v43-2019-round4-full80.zip",
         "browser": "private/v3/v43-2019-r4-full80-browser.json",
         "review": "private/v3/v43-2019-r4-review-full80.json"
+      },
+      {
+        "year": 2023,
+        "round": 1,
+        "questions": 80,
+        "bank": "private/v3/v43-2023-round1-full80.zip",
+        "browser": "private/v3/v43-2023-r1-full80-browser.json",
+        "review": "private/v3/v43-2023-r1-review-full80.json"
+      },
+      {
+        "year": 2023,
+        "round": 2,
+        "questions": 80,
+        "bank": "private/v3/v43-2023-round2-full80.zip",
+        "browser": "private/v3/v43-2023-r2-full80-browser.json",
+        "review": "private/v3/v43-2023-r2-review-full80.json"
+      },
+      {
+        "year": 2020,
+        "round": "1-2 combined",
+        "questions": 80,
+        "bank": "private/v3/v43-2020-round1-2-combined-full80.zip",
+        "browser": "private/v3/v43-2020-r1-2-full80-browser.json",
+        "review": "private/v3/v43-2020-r1-2-review-full80.json"
+      },
+      {
+        "year": 2020,
+        "round": 3,
+        "questions": 80,
+        "bank": "private/v3/v43-2020-round3-full80.zip",
+        "browser": "private/v3/v43-2020-r3-full80-browser.json",
+        "review": "private/v3/v43-2020-r3-review-full80.json"
+      },
+      {
+        "year": 2019,
+        "round": 1,
+        "questions": 80,
+        "bank": "private/v3/v43-2019-round1-full80.zip",
+        "browser": "private/v3/v43-2019-r1-full80-browser.json",
+        "review": "private/v3/v43-2019-r1-review-full80.json"
       }
     ],
     "independent_pilot_registry_entries": [
@@ -209,9 +249,9 @@
       }
     ],
     "whole_book_candidate_survey": "private/v3/v43-book-candidates",
-    "exam_catalog": "private/v3/v43f-book-catalog.json",
-    "prior_exam_catalog": "private/v3/v43e-book-catalog.json",
-    "full_book_complete": false,
+    "exam_catalog": "private/v3/v43g-book-catalog.json",
+    "prior_exam_catalog": "private/v3/v43f-book-catalog.json",
+    "full_book_complete": true,
     "exam_inventory": "V4.3-EXAM-INVENTORY.md",
     "sitting_count": 21,
     "expected_exam_questions": 1680,
