@@ -207,3 +207,24 @@ assert.equal(exec("active().results['mp-1']"),'채점 제외');
 await click('자기 채점 · 오답');
 assert.equal(exec("active().results['mp-1']"),'오답');
 console.log('PASS multi-ZIP import, duplicate progress preservation, bad ZIP status, and written vs practical behavior.');
+
+// A new bank selected twice is counted once, even before it exists in storage.
+const repeatedBank={...writtenMulti,id:'batch-duplicate'};
+const repeatedZip=await makeSyntheticZip(repeatedBank,{'images/w1.png':samplePngBytes,'images/w1e.png':samplePngBytes});
+ctx.repeatedZip=repeatedZip;
+await exec('loadZips([repeatedZip,repeatedZip])');
+const duplicateSummary=dialogs.at(-1);
+
+// A damaged file at the front of a batch must leave the valid file importable.
+const validBank={...writtenMulti,id:'batch-valid'};
+ctx.validZip=await makeSyntheticZip(validBank,{'images/w1.png':samplePngBytes,'images/w1e.png':samplePngBytes});
+ctx.badZip.name='damaged.zip';
+await exec('run(()=>loadZips([badZip,validZip]))');
+const batchStatus=get('#status').textContent;
+const validImported=exec("banks().some(b=>b.id==='batch-valid')");
+assert.deepEqual(
+ [duplicateSummary.split('\n')[0],validImported,/damaged\.zip/.test(batchStatus)],
+ ['추가 1 · 중복 1 · 충돌 0',true,true]
+);
+assert.match(batchStatus,/처리 실패/);
+assert.deepEqual(exec("records.get(noteKey('multi-written','mw-1'))"),noteBefore);

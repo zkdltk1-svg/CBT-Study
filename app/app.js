@@ -99,17 +99,38 @@ function home(){
 }
 function pick(accept,handler,multiple=false){let f=E('input');f.type='file';f.accept=accept;if(multiple)f.multiple=true;f.onchange=()=>f.files.length&&run(()=>multiple?handler([...f.files]):handler(f.files[0]));f.click()}
 async function loadZip(file){let b=await readBank(file);await merge([[bankKey(b),b]]);selected=b.id;home()}
-async function loadZips(files){let rows=[];let lastId=selected;for(let file of files){let b=await readBank(file);rows.push([bankKey(b),b]);lastId=b.id}if(rows.length){await merge(rows);selected=lastId;home()}}
+async function loadZips(files){
+ let rows=[],failures=[];
+ for(let file of files){
+  try{
+   let bank=await readBank(file);
+   rows.push([bankKey(bank),bank]);
+  }catch(error){
+   failures.push((file.name||'ZIP')+' · '+error.message);
+  }
+ }
+ if(rows.length&&await merge(rows)){
+  selected=rows.at(-1)[1].id;
+  home();
+ }
+ if(failures.length)msg('처리 실패 · '+failures.join(' / '));
+}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function merge(rows){
- let add=[],conf=[],dup=0;for(let [k,v] of rows){if(!records.has(k))add.push([k,v]);else if(same(records.get(k),v))dup++;else conf.push([k,v])}
+ let add=[],conf=[],dup=0,pending=new Map();
+ for(let [k,v] of rows){
+  let existing=records.has(k)?records:pending;
+  if(!existing.has(k)){pending.set(k,v);add.push([k,v])}
+  else if(same(existing.get(k),v))dup++;
+  else conf.push([k,v]);
+ }
  const describe=([k,v])=>k.startsWith('b:')?v.title+' v'+v.version:k.startsWith('s:')?(v.mode==='exam'?'모의시험 ':'학습 ')+date(v.updated):'문항 메모 '+k.slice(2);
  let summary='추가 '+add.length+' · 중복 '+dup+' · 충돌 '+conf.length;
  let details=[['추가',add],['충돌',conf]].flatMap(([label,list])=>list.slice(0,5).map(row=>label+' · '+describe(row))).join('\n');
  if(!confirm(summary+'\n'+details+'\n추가 항목을 저장할까요? 충돌 항목은 기존 값을 유지합니다.'))return;
  if(conf.some(([k])=>k.startsWith('b:')))throw Error('같은 버전의 문제은행 내용이 다릅니다. 변환기에서 버전을 올려 주세요.');
  for(let [k,v] of conf){if(!k.startsWith('b:')&&confirm(k+' 충돌 · 기존 항목을 가져온 값으로 교체할까요?'))add.push([k,v])}
- await commit(add);msg(summary+' · 처리 완료')
+ await commit(add);msg(summary+' · 처리 완료');return true
 }
 function download(name,blob){let a=E('a');let url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 async function backup(full){let rows=[...records].filter(([k])=>k!=='last'&&k!=='active'&&(full||!k.startsWith('b:')));let payload=JSON.stringify(rows);download('CBT-'+(full?'전체':'기록')+'-'+Date.now()+'.backup.json',new Blob([JSON.stringify({format:1,payload,sha256:await digest(new TextEncoder().encode(payload))})],{type:'application/json'}));await commit([['last',Date.now()]]);home()}
