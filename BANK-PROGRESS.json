@@ -58,9 +58,9 @@
   "v3_reviewed_track": {
     "updated": "2026-11-29",
     "automatic_approved": 0,
-    "source_reviewed_app_verified_total": 680,
-    "state": "2024_round3_first_40_reviewed_app_verified",
-    "resume": "2024 round 3: continue at question 41 using private/v3/v43-2024r3-review/ownership-reviewed38.json and private/v3/v43-2024-r3-review-first40.json.",
+    "source_reviewed_app_verified_total": 720,
+    "state": "2024_round3_full80_reviewed_app_verified",
+    "resume": "Next unreviewed sitting: 2023 round 1 using private/v3/additional-audit-20261128/batch-checked/07-2023-round-1/quality/ownership.json.",
     "registry": "v3/reviewed_bank_registry.json",
     "note": "Directly crafted 2025 first sitting is a separate track. V3 banks retain prior bank and question IDs. Expected total excludes front theory and index.",
     "sittings": [
@@ -134,11 +134,11 @@
       {
         "year": 2024,
         "round": 3,
-        "questions": 40,
-        "bank": "private/v3/v43-2024-round3-first40-v2.zip",
-        "browser": "private/v3/v43-2024-r3-first40-v2-browser.json",
-        "review": "private/v3/v43-2024-r3-review-first40.json",
-        "upgrade": "private/v3/v43-2024-r3-first40-v2-upgrade.json"
+        "questions": 80,
+        "bank": "private/v3/v43-2024-round3-full80.zip",
+        "browser": "private/v3/v43-2024-r3-full80-browser.json",
+        "review": "private/v3/v43-2024-r3-review-full80.json",
+        "upgrade": "private/v3/v43-2024-r3-full80-upgrade.json"
       }
     ],
     "independent_pilot_registry_entries": [

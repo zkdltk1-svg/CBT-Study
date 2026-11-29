@@ -69,9 +69,9 @@
     {
       "year": 2024,
       "round": "3",
-      "questions": 40,
-      "file": "private/v3/v43-2024-round3-first40-v2.zip",
-      "sha256": "877666b5329b1e56ceb8c327694fb72b2dedf8fc42f7737f07a61578048b35ad"
+      "questions": 80,
+      "file": "private/v3/v43-2024-round3-full80.zip",
+      "sha256": "1a2e06bd069f8d0aab4de9a04c095f394e8dbbabbce634d2e6cd77094445b453"
     },
     {
       "year": 2019,
