@@ -153,12 +153,14 @@
       }
     ],
     "whole_book_candidate_survey": "private/v3/v43-book-candidates",
-    "exam_catalog": "private/v3/v43d-book-catalog.json",
+    "exam_catalog": "private/v3/v43e-book-catalog.json",
+    "prior_exam_catalog": "private/v3/v43d-book-catalog.json",
     "full_book_complete": false,
     "exam_inventory": "V4.3-EXAM-INVENTORY.md",
     "sitting_count": 21,
     "expected_exam_questions": 1680,
     "candidate_extraction": "private/v3/v43-book-extractions",
-    "latest_candidate_batch": "private/v3/additional-audit-20261128/batch-checked"
+    "latest_candidate_batch": "private/v3/additional-audit-20261128/batch-checked",
+    "independent_holdout_manifest": "private/v3/independent-eval-20261129/holdout-manifest.json"
   }
 }
