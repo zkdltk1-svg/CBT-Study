@@ -4,7 +4,7 @@ const E=(tag,txt='',cls='')=>{let n=document.createElement(tag);n.textContent=tx
 const button=(txt,fn,cls='')=>{let n=E('button',txt,cls);n.onclick=()=>run(fn);return n};
 const section=(parent,title,tag='section',cls='')=>{let n=E(tag,'',cls);parent.append(n);if(title)n.append(E('h2',title));return n};
 const msg=t=>statusEl.textContent=t;
-let db,records=new Map(),current=null,selected='',busy=false,filters={},homeShown=true;
+let db,records=new Map(),current=null,selected='',busy=false,filters={},homeShown=true,bankFilter='all',bankQuery='';
 const bankKey=b=>'b:'+JSON.stringify([b.id,b.version]), sessionKey=s=>'s:'+s.id;
 const all=p=>[...records].filter(([k])=>k.startsWith(p)).map(([,v])=>v);
 const banks=()=>all('b:').filter(b=>!all('b:').some(o=>o.id===b.id&&o.version>b.version));
@@ -73,8 +73,25 @@ function home(){
  let grid=E('div','','grid');view.append(grid);let left=E('div'),right=E('div');grid.append(left,right);
  let list=section(left,'내 문제은행');
  if(!bank)list.append(E('p','교재에서 변환한 ZIP을 가져오거나 예제 3문항으로 시작하세요.','muted'));
- let bankList=E('div','','bank-list');list.append(bankList);
- for(let b of bs)bankList.append(button(b.title+' · '+b.questions.filter(studyEligible).length+'문항',()=>{selected=b.id;filters={};home()},b===bank?'selected':''));
+ let bankList=E('div','','bank-list');
+ const isPractical=b=>b.questions.some(q=>q.subject==='실기'||q.type!=='choice');
+ const isWritten=b=>b.questions.some(q=>q.subject!=='실기'&&q.type==='choice');
+ const renderBankList=()=>{
+  const q=bankQuery.trim().toLowerCase();
+  const shown=bs.filter(b=>(bankFilter==='all'||(bankFilter==='practical'?isPractical(b):isWritten(b)))&&(!q||b.title.toLowerCase().includes(q)));
+  bankList.replaceChildren();
+  if(!shown.length&&bs.length)bankList.append(E('p','검색 조건에 맞는 문제은행이 없습니다.','muted'));
+  for(let b of shown)bankList.append(button(b.title+' · '+b.questions.filter(studyEligible).length+'문항',()=>{selected=b.id;filters={};home()},b===bank?'selected':''));
+ };
+ if(bs.length){
+  let tb=E('div','','bank-toolbar'),pills=E('div','','bank-filter-pills');
+  for(let [k,label] of [['all','전체'],['written','필기'],['practical','실기']])pills.append(button(label,()=>{bankFilter=k;home()},bankFilter===k?'selected':'ghost'));
+  let bSearch=E('input');bSearch.type='search';bSearch.placeholder='문제은행 검색 (예: 2025, 2회, 실기)';bSearch.value=bankQuery;
+  bSearch.oninput=()=>{bankQuery=bSearch.value;renderBankList()};
+  tb.append(pills,bSearch);list.append(tb);
+ }
+ list.append(bankList);
+ renderBankList();
  let bankActions=E('div','','bank-actions');list.append(bankActions);
  bankActions.append(button('문제은행 가져오기',()=>pick('.zip',loadZips,true),'primary'),button('예제 가져오기',async()=>loadZip(await(await fetch('sample.zip')).blob()),'ghost'));
  if(bank)bankActions.append(button('선택 문제은행 삭제',()=>deleteBank(bank),'ghost danger'));
@@ -189,7 +206,7 @@ function show(){
  view.replaceChildren(E('small',b.title+'　/　'+q.subject),E('h1',s.done?'풀이 결과':s.mode==='exam'?'모의시험':'문제 학습'));
  let progWrap=E('div','','progress-wrap'),progHead=E('div','','progress-head'),progBar=E('div','','bar'),progFill=E('div','','bar-fill');
  let answeredCount=s.ids.filter(qid=>s.answers[qid]!==undefined&&s.answers[qid]!=='').length;
- progHead.append(E('span','진행 '+(s.index+1)+' / '+s.ids.length+'문항 · 응답 '+answeredCount+'문항'),E('span','단축키: 1~4 선택 · ←/→ 이동'));
+ progHead.append(E('span','진행 '+(s.index+1)+' / '+s.ids.length+'문항 · 응답 '+answeredCount+'문항'),E('span',q.type==='choice'?'단축키: 1~4 선택 · ←/→ 이동':'←/→ 이동 · 원문 이미지 탭 확대'));
  progFill.style.width=Math.round(100*(s.index+1)/s.ids.length)+'%';progBar.append(progFill);progWrap.append(progHead,progBar);view.append(progWrap);
  if(s.done){let stat=section(view,'결과 요약');
   if(s.rule){let rule=s.rule,groups=new Map();for(let id of s.ids){let group=b.questions.find(q=>q.id===id).subject;let v=groups.get(group)||[0,0];v[0]+=Number(s.results[id]==='정답');v[1]++;groups.set(group,v)}
@@ -207,7 +224,8 @@ function show(){
  else{let entry=E('textarea');entry.placeholder='풀이 또는 답안 입력';entry.value=s.answers[id]||'';entry.disabled=locked;buttons.append(entry);entry.oninput=()=>{let value=entry.value;run(async()=>{let t=structuredClone(records.get(sessionKey(s)));if(t.done||t.results[id])return;t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})}}
  if(s.mode==='study'&&!locked)panel.append(button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{if(q.type==='choice')insist(s.answers[id]!==undefined,'답을 먼저 선택하세요.');await change(t=>t.results[id]=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외')},'primary'));
  if(revealed){let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';let exp=section(panel,s.results[id]+' · 정답 및 해설','section',resCls);exp.append(E('p','출처 PDF '+q.answer.page+'쪽 · '+({single:q.answer.ids.join(', ')+'번',multiple:q.answer.ids.join(', ')+'번 인정',all:'모두 정답',none:'정답 없음',self:'원문 답안으로 자기 채점'}[q.answer.kind]||'미확정')));
-  for(let path of q.explanations)picture(exp,b,path,'원문 해설');if(q.type!=='choice')for(let result of ['정답','오답'])exp.append(button('자기 채점 · '+result,()=>change(t=>t.results[id]=result),s.results[id]===result?'selected':''))}
+  for(let path of q.explanations)picture(exp,b,path,'원문 해설');
+  if(q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,()=>change(t=>t.results[id]=result),s.results[id]===result?'selected':''));exp.append(srow)}}
  let nav=async i=>{await clock();await change(t=>t.index=Math.max(0,Math.min(t.ids.length-1,i)))};
  let navRow=E('div','','nav-row');navRow.append(button('← 이전',()=>nav(s.index-1),'ghost'),button('다음 →',()=>nav(s.index+1),'ghost'));panel.append(navRow);
  if(!s.done){let timer=E('strong','','timer-box');timer.id='timer';side.append(timer)}
