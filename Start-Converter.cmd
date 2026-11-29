@@ -10,7 +10,11 @@ if errorlevel 1 (
  ".venv\Scripts\python.exe" -m pip install -r requirements.txt
  if errorlevel 1 goto fail
 )
-".venv\Scripts\python.exe" converter.py
+if "%~1"=="" if exist ".venv\Scripts\pythonw.exe" (
+ start "" ".venv\Scripts\pythonw.exe" launch_converter.py --windowed
+ exit /b
+)
+".venv\Scripts\python.exe" launch_converter.py %*
 if not errorlevel 1 exit /b 0
 :fail
 echo Converter failed. See DEVELOPMENT-STATUS.md.

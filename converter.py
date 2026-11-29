@@ -1,11 +1,12 @@
 import copy
 import csv
 import json
+import os
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog as fd, messagebox as mb, simpledialog as sd, ttk
 from PIL import ImageTk
-from bank import ROOT, checks, crop_image, detect, export, fingerprint, page_image, pdfium, project, question, save_json
+from bank import ROOT, checks, crop_image, detect, export, fingerprint, jpg_project, open_document, page_image, project, question, save_json
 import threading
 import uuid
 import queue
@@ -19,52 +20,230 @@ class Editor:
         self.proj=None
         self.idx=None
         self.vars={}
-        root.title('자격증 기출 CBT · PDF 변환')
-        root.geometry('1180x830')
-        root.protocol('WM_DELETE_WINDOW',self.close)
-        bar=ttk.Frame(root);bar.pack(fill='x')
-        for title,fn in [('PDF 열기',self.open_pdf),('이어서 작업',self.resume),('중간 저장',self.save),('문제은행 ZIP',self.output),('정답표 CSV 연결',self.answers)]:
-            ttk.Button(bar,text=title,command=lambda f=fn:self.guard(f)).pack(side='left')
-        for title,fn in [('전체 자동 분석·변환',self.auto_convert),('교재 프로파일',self.profile_view),('프로파일 가져오기',self.profile_import),('프로파일 내보내기',self.profile_export)]:
-            ttk.Button(bar,text=title,command=lambda f=fn:self.guard(f)).pack(side='left')
-        layout=ttk.Panedwindow(root,orient='horizontal');layout.pack(fill='both',expand=True)
-        left=ttk.Frame(layout);rail=ttk.Frame(layout);layout.add(left,weight=3);layout.add(rail,weight=1)
-        self.canvas=tk.Canvas(left,bg='#e8eae6');self.canvas.pack(fill='both',expand=True)
-        self.canvas.bind('<Configure>',lambda e:self.paint())
-        self.canvas.bind('<ButtonPress-1>',self.down);self.canvas.bind('<B1-Motion>',self.move);self.canvas.bind('<ButtonRelease-1>',self.up)
-        nav=ttk.Frame(left);nav.pack(fill='x')
-        self.pg=tk.IntVar(value=1)
-        for label,fn in [('이전',lambda:self.goto(self.pg.get()-1)),('이동',lambda:self.goto(self.pg.get())),('다음',lambda:self.goto(self.pg.get()+1))]:
-            if label=='이동':ttk.Entry(nav,textvariable=self.pg,width=6).pack(side='left')
-            ttk.Button(nav,text=label,command=lambda f=fn:self.guard(f)).pack(side='left')
-        self.mode=tk.StringVar(value='새 문제')
-        ttk.Combobox(nav,textvariable=self.mode,state='readonly',width=14,values=['새 문제','문제 영역 교체','문제 이어 붙이기','해설 영역 교체','해설 이어 붙이기']).pack(side='left')
-        ttk.Label(rail,text='드래그로 영역 지정 · 좌표는 자동 저장').pack()
-        for key,label,default in [('certificate','자격증','소방설비기사(전기)'),('year','연도',''),('round','회차',''),('subject','과목',''),('number','문항 번호','1'),('bookPage','책 쪽수',''),('count','선택지 수','4'),('answer','정답 번호(쉼표 구분)',''),('source','정답 출처 PDF 쪽','')]:
-            line=ttk.Frame(rail);line.pack(fill='x')
-            ttk.Label(line,text=label,width=20).pack(side='left')
-            v=tk.StringVar(value=default);self.vars[key]=v;ttk.Entry(line,textvariable=v,width=19).pack(side='left')
-        for key,label,choices in [('type','문항 유형',['choice','written','calculation']),('kind','정답 방식',['unknown','single','multiple','all','none','self'])]:
-            row=ttk.Frame(rail);row.pack(fill='x');ttk.Label(row,text=label,width=20).pack(side='left')
-            names={'choice':'객관식','written':'서술형','calculation':'계산형','unknown':'미확정','single':'단일 정답','multiple':'복수 정답 인정','all':'모두 정답','none':'정답 없음','self':'자기 채점'}
-            v=tk.StringVar(value=choices[0]);self.vars[key]=v
-            box=ttk.Combobox(row,values=[names[c] for c in choices],state='readonly',width=16);box.current(0);box.pack(side='left')
-            box.bind('<<ComboboxSelected>>',lambda e,b=box,c=choices,var=v:var.set(c[b.current()]))
-            v.trace_add('write',lambda *_,b=box,c=choices,var=v:b.current(c.index(var.get())))
-        for title,fn in [('문항 수정 저장',lambda:self.update(False)),('원문 대조 완료 · 사용 가능',lambda:self.update(True)),('현재 문항 추출 미리보기',self.preview),('잘못 탐지된 문항 삭제',self.delete)]:
-            ttk.Button(rail,text=title,command=lambda f=fn:self.guard(f)).pack(fill='x')
-        self.only=tk.BooleanVar();ttk.Checkbutton(rail,text='검토 대기만',variable=self.only,command=self.refresh).pack()
-        self.list=tk.Listbox(rail,height=7,exportselection=False);self.list.pack(fill='both',expand=True);self.list.bind('<<ListboxSelect>>',self.select)
-        controls=ttk.Frame(rail);controls.pack(fill='x')
-        self.first=tk.IntVar(value=1);self.last=tk.IntVar(value=1);self.cols=tk.IntVar(value=2)
-        for name,v in [('시작',self.first),('끝',self.last),('단',self.cols)]:
-            ttk.Label(controls,text=name).pack(side='left');ttk.Entry(controls,width=5,textvariable=v).pack(side='left')
-        for title,fn in [('범위 자동 탐지',self.scan),('현재 문항 좌표 규칙을 범위에 반복',self.repeat)]:
-            ttk.Button(rail,text=title,command=lambda f=fn:self.guard(f)).pack(fill='x')
-        ttk.Button(rail,text='탐지 중단 (현재 페이지 후 저장)',command=lambda:setattr(self,'cancel',True)).pack(fill='x')
-        ttk.Button(rail,text='탐지되지 않은 페이지 확인',command=lambda:self.guard(self.unrecognized)).pack(fill='x')
-        self.status=tk.StringVar(value='PDF 또는 저장한 작업을 여세요.');ttk.Label(root,textvariable=self.status).pack(fill='x')
-        self.progress=ttk.Progressbar(root,mode='determinate');self.progress.pack(fill='x')
+        self.last_jpg_result = None
+        self.build_interface()
+
+    def build_interface(self):
+        root = self.root
+        root.title('CBT Study · 문제은행 변환기')
+        root.geometry('1200x820')
+        root.minsize(880, 680)
+        root.configure(background='#f2f5f8')
+        root.protocol('WM_DELETE_WINDOW', self.close)
+        style = ttk.Style(root)
+        style.theme_use('clam')
+        style.configure('.', font=('맑은 고딕', 10), background='#f2f5f8', foreground='#202e40')
+        style.configure('Card.TFrame', background='white')
+        style.configure('Card.TLabel', background='white')
+        style.configure('Title.TLabel', font=('맑은 고딕', 19, 'bold'))
+        style.configure('Section.TLabel', font=('맑은 고딕', 11, 'bold'), background='white')
+        style.configure('Muted.TLabel', foreground='#52637a')
+        style.configure('TButton', padding=(10, 6))
+        style.configure('Primary.TButton', background='#155774', foreground='white')
+        style.map('Primary.TButton', background=[('disabled', '#e0e7ee'), ('active', '#216a88')],
+                  foreground=[('disabled', '#66758a')])
+        style.configure('TNotebook.Tab', padding=(12, 5))
+
+        menu = tk.Menu(root)
+        file_menu = tk.Menu(menu, tearoff=False)
+        for label, fn in [('JPG 폴더 열기', self.open_jpg), ('PDF 열기', self.open_pdf),
+                          ('이어서 작업', self.resume), ('작업 저장', self.save),
+                          ('최근 JPG 결과 폴더', self.open_jpg_result)]:
+            file_menu.add_command(label=label, command=lambda f=fn: self.guard(f))
+        menu.add_cascade(label='파일', menu=file_menu)
+        tools = tk.Menu(menu, tearoff=False)
+        for label, fn in [('정답표 CSV 연결', self.answers), ('교재 프로파일 편집', self.profile_view),
+                          ('프로파일 가져오기', self.profile_import), ('프로파일 내보내기', self.profile_export),
+                          ('미탐지 페이지 확인', self.unrecognized)]:
+            tools.add_command(label=label, command=lambda f=fn: self.guard(f))
+        tools.add_separator()
+        tools.add_command(label='탐지 중단', command=lambda: setattr(self, 'cancel', True))
+        menu.add_cascade(label='도구', menu=tools)
+        root.configure(menu=menu)
+
+        header = ttk.Frame(root, padding=(20, 12, 20, 10))
+        header.pack(fill='x')
+        ttk.Label(header, text='문제은행 변환기', style='Title.TLabel').pack(anchor='w')
+        self.source_title = tk.StringVar(value='원본을 선택하세요')
+        ttk.Label(header, textvariable=self.source_title, style='Muted.TLabel').pack(anchor='w', pady=(3, 9))
+        actions = ttk.Frame(header)
+        actions.pack(fill='x')
+        self.jpg_button = self.button(actions, '1. JPG 폴더 열기', self.open_jpg, primary=True)
+        self.jpg_button.pack(side='left')
+        self.button(actions, 'PDF 열기', self.open_pdf).pack(side='left', padx=(5, 0))
+        self.button(actions, '이어서 작업', self.resume).pack(side='left', padx=(5, 12))
+        self.analyze_button = self.button(actions, '2. 자동 분석', self.auto_convert, primary=True)
+        self.analyze_button.pack(side='left')
+        self.export_button = self.button(actions, '4. ZIP 저장', self.output)
+        self.export_button.pack(side='right')
+
+        layout = ttk.Panedwindow(root, orient='horizontal')
+        layout.pack(fill='both', expand=True, padx=20)
+        left = ttk.Frame(layout, style='Card.TFrame', padding=10)
+        rail = ttk.Frame(layout, style='Card.TFrame', padding=12, width=355)
+        layout.add(left, weight=3)
+        layout.add(rail, weight=1)
+        ttk.Label(left, text='원본 미리보기', style='Section.TLabel').pack(anchor='w', pady=(0, 7))
+        self.canvas = tk.Canvas(left, bg='#e5ebf1', highlightthickness=0, width=440, height=260)
+        self.canvas.pack(fill='both', expand=True)
+        self.canvas.bind('<Configure>', lambda e: self.paint())
+        self.canvas.bind('<ButtonPress-1>', self.down)
+        self.canvas.bind('<B1-Motion>', self.move)
+        self.canvas.bind('<ButtonRelease-1>', self.up)
+        nav = ttk.Frame(left, style='Card.TFrame')
+        nav.pack(fill='x', pady=(7, 0))
+        self.pg = tk.IntVar(value=1)
+        self.page_total = tk.StringVar(value='/ — 쪽')
+        self.button(nav, '이전 쪽', lambda: self.goto(self.pg.get()-1)).pack(side='left')
+        entry = ttk.Entry(nav, textvariable=self.pg, width=5, justify='center')
+        entry.pack(side='left', padx=(6, 2))
+        entry.bind('<Return>', lambda e: self.guard(lambda: self.goto(self.pg.get())))
+        ttk.Label(nav, textvariable=self.page_total, style='Card.TLabel').pack(side='left', padx=(0, 6))
+        self.button(nav, '이동', lambda: self.goto(self.pg.get())).pack(side='left')
+        self.button(nav, '다음 쪽', lambda: self.goto(self.pg.get()+1)).pack(side='left', padx=(5, 0))
+        self.mode = tk.StringVar(value='보기만')
+        self.mode_picker = ttk.Combobox(nav, textvariable=self.mode, state='readonly', width=17,
+            values=['보기만', '새 문제', '문제 영역 교체', '문제 이어 붙이기', '해설 영역 교체', '해설 이어 붙이기'])
+        self.mode_picker.pack(side='right')
+
+        ttk.Label(rail, text='3. 문항 검토', style='Section.TLabel').pack(anchor='w')
+        self.counts = tk.StringVar(value='분석하면 이곳에 문항이 표시됩니다.')
+        ttk.Label(rail, textvariable=self.counts, style='Card.TLabel').pack(anchor='w', pady=(3, 5))
+        filters = ttk.Frame(rail, style='Card.TFrame')
+        filters.pack(fill='x')
+        self.only = tk.BooleanVar()
+        ttk.Checkbutton(filters, text='검토 대기만', variable=self.only, command=self.refresh).pack(side='left')
+        self.button(filters, '다음 검토 문항', self.next_review).pack(side='right')
+        listing = ttk.Frame(rail, style='Card.TFrame')
+        listing.pack(fill='both', expand=True, pady=(5, 9))
+        scrollbar = ttk.Scrollbar(listing)
+        scrollbar.pack(side='right', fill='y')
+        self.list = tk.Listbox(listing, height=6, width=34, exportselection=False, relief='flat',
+                               borderwidth=0, highlightthickness=1, highlightbackground='#d6dee8',
+                               font=('맑은 고딕', 10), selectbackground='#155774', activestyle='none',
+                               yscrollcommand=scrollbar.set)
+        self.list.pack(side='left', fill='both', expand=True)
+        scrollbar.configure(command=self.list.yview)
+        self.list.bind('<<ListboxSelect>>', self.select)
+
+        tabs = ttk.Notebook(rail)
+        tabs.pack(fill='x')
+        review, detail, batch = (ttk.Frame(tabs, padding=8) for _ in range(3))
+        for pane, title in ((review, '검토'), (detail, '문항 정보'), (batch, '범위 탐지')):
+            tabs.add(pane, text=title)
+        for key, label, default in [('subject', '과목', ''), ('answer', '정답 번호', ''), ('source', '정답 출처 쪽', '')]:
+            self.field(review, key, label, default)
+        self.option(review, 'kind', '정답 방식', {'unknown':'미확정','single':'단일 정답','multiple':'복수 정답 인정',
+                                                  'all':'모두 정답','none':'정답 없음','self':'자기 채점'})
+        for key, label, default in [('certificate','자격증','소방설비기사(전기)'), ('year','연도',''), ('round','회차',''),
+                                    ('number','문항 번호','1'), ('bookPage','책 쪽수',''), ('count','선택지 수','4')]:
+            self.field(detail, key, label, default)
+        self.option(detail, 'type', '문항 유형', {'choice':'객관식','written':'서술형','calculation':'계산형'})
+        self.first = tk.IntVar(value=1)
+        self.last = tk.IntVar(value=1)
+        self.cols = tk.IntVar(value=2)
+        settings = ttk.Frame(batch)
+        settings.pack(fill='x')
+        for name, var in [('시작 쪽', self.first), ('끝 쪽', self.last), ('단', self.cols)]:
+            ttk.Label(settings, text=name).pack(side='left')
+            ttk.Entry(settings, width=4, textvariable=var).pack(side='left', padx=(3, 8))
+        self.button(batch, '지정 범위 탐지', self.scan).pack(fill='x', pady=(8, 4))
+        self.button(batch, '현재 영역 규칙을 범위에 반복', self.repeat).pack(fill='x')
+        self.button(batch, '현재 페이지 처리 후 탐지 중단', lambda: setattr(self,'cancel',True), guarded=False).pack(fill='x', pady=(4, 0))
+        edit = ttk.Frame(rail, style='Card.TFrame')
+        edit.pack(fill='x', pady=(8, 5))
+        self.review_buttons = []
+        for label, fn in [('미리보기', self.preview), ('수정 저장', lambda: self.update(False)), ('삭제', self.delete)]:
+            button = self.button(edit, label, fn)
+            button.pack(side='left', padx=(0, 4))
+            self.review_buttons.append(button)
+        approve = self.button(rail, '원문 대조 완료 · 사용 가능', lambda: self.update(True), primary=True)
+        approve.pack(fill='x')
+        self.review_buttons.append(approve)
+
+        footer = ttk.Frame(root, padding=(20, 7, 20, 10))
+        footer.pack(fill='x')
+        self.status = tk.StringVar(value='JPG 폴더, PDF 또는 저장한 작업을 여세요.')
+        self.status_label = ttk.Label(footer, textvariable=self.status, style='Muted.TLabel', wraplength=820)
+        self.status_label.pack(fill='x')
+        footer.bind('<Configure>', lambda e: self.status_label.configure(wraplength=max(300, e.width-40)))
+        self.progress = ttk.Progressbar(footer, mode='determinate')
+        self.progress.pack(fill='x', pady=(4, 0))
+        self.refresh()
+
+    def button(self, parent, text, fn, *, primary=False, guarded=True):
+        return ttk.Button(parent, text=text, command=(lambda: self.guard(fn)) if guarded else fn,
+                          style='Primary.TButton' if primary else 'TButton')
+
+    def field(self, parent, key, label, default):
+        row = ttk.Frame(parent)
+        row.pack(fill='x', pady=1)
+        ttk.Label(row, text=label, width=12).pack(side='left')
+        self.vars[key] = tk.StringVar(value=default)
+        ttk.Entry(row, textvariable=self.vars[key], width=16).pack(side='left', fill='x', expand=True)
+
+    def option(self, parent, key, label, names):
+        row = ttk.Frame(parent)
+        row.pack(fill='x', pady=1)
+        ttk.Label(row, text=label, width=12).pack(side='left')
+        choices = list(names)
+        var = self.vars[key] = tk.StringVar(value=choices[0])
+        box = ttk.Combobox(row, values=list(names.values()), state='readonly', width=16)
+        box.current(0)
+        box.pack(side='left', fill='x', expand=True)
+        box.bind('<<ComboboxSelected>>', lambda e: var.set(choices[box.current()]))
+        var.trace_add('write', lambda *_: box.current(choices.index(var.get())))
+
+    def next_review(self):
+        if not self.proj:
+            return
+        if self.idx in self.visible:
+            q = self.selected()
+            saved = {k: q[k] for k in ('certificate', 'year', 'round', 'subject', 'number', 'bookPage', 'type')}
+            saved.update(count=len(q['options']), kind=q['answer']['kind'], source=q['answer']['page'] or '',
+                         answer=','.join(map(str,q['answer']['ids'])))
+            if any(str(value) != self.vars[key].get().strip() for key, value in saved.items()):
+                raise ValueError('현재 문항을 수정 저장하거나 검토 완료한 뒤 이동하세요.')
+        pending = [i for i in self.visible if self.proj['questions'][i]['status'] != 'ready']
+        if not pending:
+            self.status.set('검토 대기 문항이 없습니다.')
+            return
+        target = next((i for i in pending if self.idx is None or i > self.idx), pending[0])
+        position = self.visible.index(target)
+        self.list.selection_clear(0,'end')
+        self.list.selection_set(position)
+        self.list.see(position)
+        self.select()
+
+    def choose_sitting(self, matches):
+        dialog = tk.Toplevel(self.root)
+        dialog.title('변환할 회차')
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        frame = ttk.Frame(dialog, padding=16)
+        frame.pack(fill='both', expand=True)
+        ttk.Label(frame, text='분석할 회차를 선택하세요.').pack(anchor='w')
+        names = [f"{exam['year']}년 · 제{exam['roundPrinted']}회" for _, exam, _ in matches]
+        box = ttk.Combobox(frame, values=names, state='readonly', width=28)
+        box.current(0)
+        box.pack(fill='x', pady=(8, 12))
+        selected = []
+
+        def accept():
+            if box.current() >= 0:
+                selected.append(matches[box.current()])
+                dialog.destroy()
+
+        actions = ttk.Frame(frame)
+        actions.pack(fill='x')
+        self.button(actions, '취소', dialog.destroy, guarded=False).pack(side='left')
+        self.button(actions, '분석 시작', accept, primary=True, guarded=False).pack(side='right')
+        dialog.bind('<Escape>', lambda e: dialog.destroy())
+        dialog.bind('<Return>', lambda e: accept())
+        dialog.grab_set()
+        box.focus_set()
+        self.root.wait_window(dialog)
+        return selected[0] if selected else None
 
     def guard(self,fn):
         try:
@@ -90,18 +269,45 @@ class Editor:
         if not path:return
         self.proj=project(Path(path));self.file=ROOT/'private/work'/(self.proj['id']+'.json');self.load()
 
+    def open_jpg(self):
+        path = fd.askdirectory(initialdir=ROOT/'private/input', mustexist=True)
+        if not path:
+            return
+        obj = jpg_project(path)
+        with open_document(obj) as doc:
+            page_image(doc, 1, 1450)
+        self.proj = obj
+        self.file = ROOT/'private/work'/(obj['id']+'.json')
+        self.load()
+        self.status.set(f'JPG {len(self.doc)}쪽을 열었습니다. 상단의 2. 자동 분석을 누르세요.')
+
     def resume(self):
         path=fd.askopenfilename(initialdir=ROOT/'private/work',filetypes=[('저장한 작업','*.json')])
         if not path:return
         obj=json.loads(Path(path).read_text(encoding='utf8'))
-        if not Path(obj['pdf']).is_file():
-            obj['pdf']=fd.askopenfilename(filetypes=[('원본 PDF','*.pdf')])
-        if fingerprint(obj['pdf'])!=obj['pdfId']:raise ValueError('저장된 원본 PDF 식별값과 다릅니다.')
+        if obj.get('sourceType') == 'jpg':
+            if not Path(obj['jpgRoot']).is_dir():
+                folder = fd.askdirectory(title='원본 JPG 폴더 다시 선택', mustexist=True)
+                if not folder:
+                    return
+                obj['jpgRoot'] = folder
+            with open_document(obj) as doc:
+                page_image(doc, min(len(doc), obj['cursor']), 1450)
+        else:
+            if not Path(obj['pdf']).is_file():
+                obj['pdf']=fd.askopenfilename(filetypes=[('원본 PDF','*.pdf')])
+                if not obj['pdf']:return
+            if fingerprint(obj['pdf'])!=obj['pdfId']:raise ValueError('저장된 원본 PDF 식별값과 다릅니다.')
         self.file=Path(path);self.proj=obj;self.load()
 
     def load(self):
         if self.doc:self.doc.close()
-        self.doc=pdfium.PdfDocument(self.proj['pdf']);self.idx=None
+        self.doc=open_document(self.proj);self.idx=None
+        self.last_jpg_result = None
+        self.mode.set('보기만')
+        self.page_total.set(f'/ {len(self.doc)} 쪽')
+        kind = 'JPG 폴더' if self.proj.get('sourceType') == 'jpg' else 'PDF'
+        self.source_title.set(f"{kind}  ·  {self.proj['title']}  ·  {len(self.doc)}쪽")
         settings=self.proj.get('settings',{})
         for k,v in settings.get('meta',{}).items():self.vars[k].set(v)
         self.cols.set(settings.get('cols',2));self.first.set(min(len(self.doc),self.proj['cursor']));self.last.set(settings.get('last',self.first.get()))
@@ -118,24 +324,40 @@ class Editor:
         self.pg.set(max(1,min(len(self.doc),n)));self.img=page_image(self.doc,self.pg.get(),1450);self.paint()
 
     def paint(self):
-        if not hasattr(self,'img'):return
-        im=self.img.copy();im.thumbnail((max(1,self.canvas.winfo_width()),max(1,self.canvas.winfo_height())))
-        self.display=ImageTk.PhotoImage(im);self.w,self.h=im.size;self.canvas.delete('all');self.canvas.create_image(0,0,image=self.display,anchor='nw')
+        width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
+        self.canvas.delete('all')
+        if not self.doc or not hasattr(self,'img'):
+            self.canvas.create_text(width/2, height/2, text='원본을 열면 여기에 표시됩니다.',
+                                    fill='#52637a', font=('맑은 고딕', 12))
+            return
+        im=self.img.copy();im.thumbnail((max(1,width-16),max(1,height-16)))
+        self.display=ImageTk.PhotoImage(im);self.w,self.h=im.size
+        self.image_x, self.image_y = (width-self.w)//2, (height-self.h)//2
+        self.canvas.create_image(self.image_x,self.image_y,image=self.display,anchor='nw')
         if self.idx is not None:
             q=self.proj['questions'][self.idx]
             for field,color in [('areas','#007b65'),('solutions','#ba5327')]:
                 for p,(a,b,c,d) in q[field]:
-                    if p==self.pg.get():self.canvas.create_rectangle(a*self.w,b*self.h,c*self.w,d*self.h,outline=color,width=2)
+                    if p==self.pg.get():self.canvas.create_rectangle(self.image_x+a*self.w,self.image_y+b*self.h,
+                        self.image_x+c*self.w,self.image_y+d*self.h,outline=color,width=2)
 
     def down(self,e):
-        self.start=(e.x,e.y)
+        self.start = None
+        if (self.doc and not self.running and self.mode.get() != '보기만'
+                and self.image_x <= e.x <= self.image_x+self.w and self.image_y <= e.y <= self.image_y+self.h):
+            self.start=(e.x,e.y)
     def move(self,e):
-        if not hasattr(self,'start'):return
+        if not getattr(self,'start',None):return
         self.canvas.delete('rubber');self.canvas.create_rectangle(*self.start,e.x,e.y,outline='#1975b9',tags='rubber')
     def up(self,e):
-        if self.doc and hasattr(self,'start'):self.guard(lambda:self.rectangle(e))
+        if self.doc and getattr(self,'start',None):
+            self.guard(lambda:self.rectangle(e))
+        self.start = None
+        self.canvas.delete('rubber')
     def rectangle(self,e):
-        x,y=self.start;a,b=sorted([max(0,min(1,x/self.w)),max(0,min(1,e.x/self.w))]);c,d=sorted([max(0,min(1,y/self.h)),max(0,min(1,e.y/self.h))])
+        x,y=self.start
+        a,b=sorted([max(0,min(1,(v-self.image_x)/self.w)) for v in (x,e.x)])
+        c,d=sorted([max(0,min(1,(v-self.image_y)/self.h)) for v in (y,e.y)])
         if b-a<.01 or d-c<.01:return
         area=[self.pg.get(),[a,c,b,d]];m=self.mode.get()
         if m=='새 문제':
@@ -152,17 +374,40 @@ class Editor:
         return self.proj['questions'][self.idx]
     def refresh(self):
         self.list.delete(0,'end');self.visible=[]
-        if not self.proj:return
+        if not self.proj:
+            self.refresh_actions()
+            return
         for i,q in enumerate(self.proj['questions']):
             if self.only.get() and q['status']=='ready':continue
-            self.visible.append(i);self.list.insert('end',f"{q['page']}쪽 · {q['number']}번 · "+{'extracted':'추출 완료','review':'검토 필요','ready':'사용 가능'}[q['status']])
-            if self.idx==i:self.list.selection_set('end')
+            self.visible.append(i)
+            status = '사용 가능' if q['status']=='ready' else '검토 대기'
+            sitting = f"{q['year']}년 {q['round']}회 · " if q.get('year') and q.get('round') else ''
+            self.list.insert('end', f"{q['number']}번 · {sitting}{q['page']}쪽 · {status}")
+            if self.idx==i:
+                self.list.selection_set('end')
+                self.list.see('end')
+        self.refresh_actions()
+
+    def refresh_actions(self):
+        questions = self.proj['questions'] if self.proj else []
+        ready = sum(q['status']=='ready' for q in questions)
+        self.counts.set(f'전체 {len(questions)}  ·  검토 대기 {len(questions)-ready}  ·  사용 가능 {ready}'
+                        if questions else '분석하면 이곳에 문항이 표시됩니다.')
+        self.analyze_button.state(['!disabled' if self.proj else 'disabled'])
+        self.jpg_button.configure(style='TButton' if self.proj else 'Primary.TButton')
+        can_export = self.proj and (ready if self.proj.get('sourceType')=='jpg' else questions)
+        self.export_button.state(['!disabled' if can_export else 'disabled'])
+        self.export_button.configure(style='Primary.TButton' if can_export else 'TButton')
+        for button in self.review_buttons:
+            button.state(['!disabled' if self.idx in self.visible else 'disabled'])
     def select(self,e=None):
         if not self.list.curselection():return
         self.idx=self.visible[self.list.curselection()[0]];q=self.selected()
         for k in ['certificate','year','round','subject','number','bookPage','type']:self.vars[k].set(q[k])
         self.vars['kind'].set(q['answer']['kind']);self.vars['answer'].set(','.join(map(str,q['answer']['ids'])));self.vars['source'].set(q['answer']['page'] or '');self.vars['count'].set(len(q['options']))
+        self.mode.set('보기만')
         self.goto(q['page']);self.status.set(' · '.join(q['reasons']+checks(q)) or '문제·해설 영역을 확인하세요.')
+        self.refresh_actions()
     def update(self,approve):
         original=self.selected();q=copy.deepcopy(original);v=lambda k:self.vars[k].get().strip()
         q.update(self.meta(),number=int(v('number')),bookPage=v('bookPage'),type=v('type'))
@@ -181,7 +426,9 @@ class Editor:
         self.proj['questions'][self.idx]=q;self.save();self.refresh()
 
     def auto_convert(self):
-        if not self.proj:raise ValueError('먼저 PDF 파일을 선택하세요.')
+        if not self.proj:raise ValueError('먼저 PDF 또는 JPG 폴더를 선택하세요.')
+        if self.proj.get('sourceType') == 'jpg':
+            return self.auto_jpg()
         from v2.pipeline import Job
         self.save();self.running=True;self.cancel=False
         events=queue.Queue();pdf=self.proj['pdf']
@@ -209,6 +456,75 @@ class Editor:
             except queue.Empty:pass
             self.root.after(150,poll)
         poll()
+
+    def auto_jpg(self):
+        from v3.jpg_editor import study_workflow, available
+        matches = available(self.proj)
+        if not matches:
+            self.first.set(1)
+            self.last.set(len(self.doc))
+            if mb.askyesno('일반 JPG 탐지', '이 폴더에 대응하는 저장된 회차 분석 자료가 없습니다. 일반 범위 탐지로 전체 JPG를 처리할까요?'):
+                self.scan()
+            return
+        if len(matches) > 1:
+            selection = self.choose_sitting(matches)
+            if selection is None:
+                return
+        else:
+            selection = matches[0]
+        folder = self.file.parent/('jpg-candidates-'+uuid.uuid4().hex)
+        snapshot = copy.deepcopy(self.proj)
+        certificate = self.meta()['certificate']
+        self.running = True
+        self.cancel = False
+        self.progress.configure(mode='indeterminate')
+        self.progress.start()
+        self.status.set('JPG 회차 확인 중 · 확인 가능한 문항은 ZIP에 담고 나머지는 따로 표시합니다.')
+        events = queue.Queue()
+
+        def work():
+            try:
+                events.put((True, study_workflow(snapshot, selection, folder, certificate)))
+            except Exception as exc:
+                events.put((False, str(exc)))
+
+        def poll():
+            try:
+                success, value = events.get_nowait()
+            except queue.Empty:
+                self.root.after(150, poll)
+                return
+            self.running = False
+            self.progress.stop()
+            self.progress.configure(mode='determinate')
+            if not success:
+                self.status.set('JPG 회차 분석 실패')
+                mb.showerror('JPG 회차 분석 실패', value)
+                return
+            key = lambda q: (str(q['year']), str(q['round']), int(q['number']))
+            existing = {key(q) for q in self.proj['questions']}
+            candidates = value['candidates']
+            added = [q for q in candidates if key(q) not in existing]
+            self.proj['questions'].extend(added)
+            self.last_jpg_result = value['output']
+            self.proj['lastJpgResult'] = str(self.last_jpg_result)
+            self.save()
+            self.refresh()
+            report = value['report']
+            released, held = len(report['released']), len(report['held'])
+            outcome = f'학습용 ZIP {released}문항 저장' if released else '학습용 ZIP에 넣을 확인된 문항 없음'
+            self.status.set(f'{outcome} · 보류 {held}문항 · 파일 → 최근 JPG 결과 폴더')
+
+        threading.Thread(target=work, daemon=True).start()
+        poll()
+
+    def open_jpg_result(self):
+        target = self.last_jpg_result or (self.proj or {}).get('lastJpgResult')
+        if (not target or not Path(target).is_dir()
+                or Path(target).resolve().parent != self.file.parent.resolve()
+                or not (Path(target)/'review-summary.json').is_file()):
+            raise ValueError('먼저 JPG 회차를 자동 분석하세요.')
+        os.startfile(Path(target))
 
     def profile_path(self):
         if not self.proj or not self.proj.get('profilePath'):raise ValueError('전체 자동 분석을 먼저 실행하세요.')
@@ -285,7 +601,7 @@ class Editor:
             self.status.set(f'{n} / {self.last.get()}쪽 탐지 중');result=[]
             def work():
                 try:
-                    with pdfium.PdfDocument(self.proj['pdf']) as doc:result.append(detect(doc,n,cols,meta,self.proj['questions']))
+                    with open_document(self.proj) as doc:result.append(detect(doc,n,cols,meta,self.proj['questions']))
                 except Exception as err:result.append(err)
             thread=threading.Thread(target=work,daemon=True);thread.start()
             def poll():

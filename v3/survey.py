@@ -40,6 +40,20 @@ def layout(image):
     x = lo + int(np.argmin(smooth[lo:hi]))
     side = float(np.mean(np.r_[smooth[int(w*.1):int(w*.35)], smooth[int(w*.65):int(w*.9)]]))
     gutter = float(smooth[x]); two = side > .01 and gutter < side*.22
+    # A full-width exam heading can fill an otherwise empty gutter. Inspect the
+    # lower body separately, but require substantial ink on both sides and a
+    # pronounced gutter. The result is still only a layout candidate.
+    if not two:
+        body = ink[int(.30*h):int(.92*h)]
+        body_projection = body.mean(axis=0)
+        body_smooth = np.convolve(body_projection, np.ones(max(3, w//100))/max(3, w//100), mode='same')
+        body_x = lo + int(np.argmin(body_smooth[lo:hi]))
+        left = float(body[:, int(.10*w):int(.35*w)].mean())
+        right = float(body[:, int(.65*w):int(.90*w)].mean())
+        body_side = (left + right) / 2
+        if min(left, right) > .025 and body_smooth[body_x] < body_side*.12:
+            two = True
+            x, gutter, side = body_x, float(body_smooth[body_x]), body_side
     components, _, stats, _ = cv2.connectedComponentsWithStats(ink, 8)
     useful = sum(1 for s in stats[1:] if 3 <= s[4] <= .02*w*h)
     return dict(columns=2 if two else 1, gutter=round(x/w, 4),
@@ -49,10 +63,11 @@ def layout(image):
 
 def sources(path):
     if path.is_dir():
-        files = sorted((p for p in path.iterdir() if p.suffix.lower() in ('.jpg','.jpeg','.png')), key=lambda p:natural(p.name))
+        from v3.source_files import image_files, refresh_sources
+        path=path.resolve();refresh_sources();files=image_files(path)
         for p in files:
             data = p.read_bytes()
-            yield p.name, data, Image.open(io.BytesIO(data)).convert('RGB')
+            yield p.relative_to(path).as_posix(), data, Image.open(io.BytesIO(data)).convert('RGB')
     elif path.suffix.lower() == '.zip':
         with zipfile.ZipFile(path) as z:
             names = sorted((n for n in z.namelist() if not n.endswith('/') and Path(n).suffix.lower() in ('.jpg','.jpeg','.png')), key=natural)

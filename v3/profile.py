@@ -1,4 +1,5 @@
 """Build an inactive, evidence-backed draft profile from a V3 survey."""
+from v3.source_files import resolve_source
 import argparse
 import json
 import statistics
@@ -32,7 +33,7 @@ def build(survey, output):
         box=words[0]['box'] if words else start['box']
         # Without word coordinates the whole row is not a number template.
         if not words or not (0<=box[0]<box[2]<=1 and 0<=box[1]<box[3]<=1): continue
-        path=(source/page['name']).resolve()
+        path=(resolve_source(source, page['name'])).resolve()
         if source not in path.parents: raise ValueError('입력 경로 이탈')
         with Image.open(path) as image:
             w,h=image.size

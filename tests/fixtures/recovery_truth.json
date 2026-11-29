@@ -1,0 +1,1369 @@
+{
+  "scope": "Development recovery and affected-neighbour regression; no independent score",
+  "sourceDirectory": "private/input/찐합격 소방설비기사 7개년 과년도 전기1-7 필기",
+  "cases": [
+    {
+      "folder": "01-2025-round-1",
+      "number": 1,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0.10306406685236769,
+            0.4151309408341416,
+            0.4921077065923863,
+            0.6391852570320078
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0.07985143918291551,
+            0.29938570966698996,
+            0.4921077065923863,
+            0.4144843194309732
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 2,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0.10306406685236769,
+            0.7778855480116392,
+            0.4921077065923863,
+            0.914322664080181
+          ]
+        },
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0.5738161559888579,
+            0.2492725509214355,
+            0.9322191272051996,
+            0.46039443905593275
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0.07799442896935933,
+            0.6408018105399289,
+            0.4921077065923863,
+            0.7772389266084707
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 5,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.5190343546889508,
+            0.09482200647249191,
+            0.9099350046425255,
+            0.34627831715210355
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.05988857938718663,
+            0.7944983818770227,
+            0.46982358402971214,
+            0.9197411003236245
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 6,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.5250696378830083,
+            0.48284789644012943,
+            0.9131847725162489,
+            0.9171521035598705
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.4948932219127205,
+            0.3485436893203884,
+            0.9117920148560817,
+            0.4802588996763754
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 7,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 76,
+          "source": "210004.jpg",
+          "box": [
+            0.10677808727948004,
+            0.21100323624595468,
+            0.4958217270194986,
+            0.42588996763754045
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 76,
+          "source": "210004.jpg",
+          "box": [
+            0.07985143918291551,
+            0.09967637540453074,
+            0.4948932219127205,
+            0.21035598705501618
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 8,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 76,
+          "source": "210004.jpg",
+          "box": [
+            0.10492107706592387,
+            0.6355987055016181,
+            0.4972144846796657,
+            0.9197411003236245
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 76,
+          "source": "210004.jpg",
+          "box": [
+            0.07799442896935933,
+            0.42718446601941745,
+            0.4948932219127205,
+            0.6343042071197411
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 15,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 77,
+          "source": "210005.jpg",
+          "box": [
+            0.5199628597957289,
+            0.5287467700258398,
+            0.9117920148560817,
+            0.8963178294573644
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 77,
+          "source": "210005.jpg",
+          "box": [
+            0.48978644382544106,
+            0.43087855297157623,
+            0.9108635097493036,
+            0.5261627906976745
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 16,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.10817084493964717,
+            0.21640826873385013,
+            0.4990714948932219,
+            0.5461886304909561
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.0807799442896936,
+            0.09883720930232558,
+            0.49814298978644383,
+            0.21511627906976744
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 17,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.10817084493964717,
+            0.6854005167958657,
+            0.5,
+            0.914405684754522
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.07985143918291551,
+            0.5484496124031008,
+            0.4990714948932219,
+            0.6847545219638242
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 18,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.5492107706592386,
+            0.23578811369509045,
+            0.9410399257195915,
+            0.5281007751937985
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.520891364902507,
+            0.09948320413436693,
+            0.9401114206128134,
+            0.23449612403100775
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 19,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.5478180129990715,
+            0.6443798449612403,
+            0.9410399257195915,
+            0.9156976744186046
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 78,
+          "source": "210006.jpg",
+          "box": [
+            0.5199628597957289,
+            0.5303617571059431,
+            0.9401114206128134,
+            0.6430878552971576
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 20,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 79,
+          "source": "210007.jpg",
+          "box": [
+            0.07717340771734077,
+            0.23546511627906977,
+            0.4709437470943747,
+            0.5329457364341085
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 79,
+          "source": "210007.jpg",
+          "box": [
+            0.0502092050209205,
+            0.09883720930232558,
+            0.4700139470013947,
+            0.23352713178294573
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 22,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 79,
+          "source": "210007.jpg",
+          "box": [
+            0.5178986517898652,
+            0.5746124031007752,
+            0.9112040911204091,
+            0.9102067183462532
+          ]
+        },
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.14086471408647142,
+            0.0917312661498708,
+            0.49604834960483496,
+            0.29198966408268734
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 79,
+          "source": "210007.jpg",
+          "box": [
+            0.48907484890748487,
+            0.4428294573643411,
+            0.909809390980939,
+            0.5733204134366925
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 23,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.1101813110181311,
+            0.36886304909560724,
+            0.497907949790795,
+            0.53843669250646
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.08321710832171084,
+            0.2939276485788114,
+            0.49697814969781495,
+            0.36757105943152457
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 24,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.1087866108786611,
+            0.6595607235142119,
+            0.500232450023245,
+            0.8798449612403101
+          ]
+        },
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.5778707577870758,
+            0.09237726098191215,
+            0.9400278940027894,
+            0.1925064599483204
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.08182240818224082,
+            0.5406976744186046,
+            0.497907949790795,
+            0.6579457364341085
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 25,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.5499767549976755,
+            0.30781653746770027,
+            0.9409576940957695,
+            0.9063307493540051
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 80,
+          "source": "210008.jpg",
+          "box": [
+            0.5239423523942353,
+            0.19444444444444445,
+            0.9400278940027894,
+            0.30587855297157623
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 26,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 81,
+          "source": "210009.jpg",
+          "box": [
+            0.07706592386258125,
+            0.3187984496124031,
+            0.4670380687093779,
+            0.7655038759689923
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 81,
+          "source": "210009.jpg",
+          "box": [
+            0.04781801299907149,
+            0.09754521963824289,
+            0.4661095636025998,
+            0.31815245478036175
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 41,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.0807799442896936,
+            0.3930878552971576,
+            0.47214484679665736,
+            0.7781007751937985
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.05385329619312906,
+            0.14276485788113696,
+            0.4712163416898793,
+            0.39179586563307495
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 42,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.5190343546889508,
+            0.21996124031007752,
+            0.9117920148560817,
+            0.5335917312661499
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.052924791086350974,
+            0.7793927648578811,
+            0.47214484679665736,
+            0.911498708010336
+          ]
+        },
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.5501392757660167,
+            0.09270025839793282,
+            0.9108635097493036,
+            0.21866925064599482
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 43,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.5199628597957289,
+            0.6728036175710594,
+            0.9131847725162489,
+            0.8843669250645995
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.49303621169916434,
+            0.5358527131782945,
+            0.9117920148560817,
+            0.6715116279069767
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 30,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 136,
+          "source": "210064.jpg",
+          "box": [
+            0.5031,
+            0.71125,
+            1,
+            0.94
+          ],
+          "kind": "explanation",
+          "evidence": "unresolved-explanation-end",
+          "status": "candidate",
+          "originalPixelBox": [
+            1082,
+            2200,
+            2151,
+            2907
+          ],
+          "reviewCrop": "review-crops/p00136-c1-q30-solution_regions-0-p00136.png"
+        },
+        {
+          "page": 137,
+          "source": "210065.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4649,
+            0.46950000000000003
+          ],
+          "kind": "explanation-continuation",
+          "evidence": "leading-area-with-answer-label; ownership-unverified",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            248,
+            1000,
+            1454
+          ],
+          "reviewCrop": "review-crops/p00136-c1-q30-solution_regions-1-p00137.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 136,
+          "source": "210064.jpg",
+          "box": [
+            0.5031,
+            0.544875,
+            1,
+            0.71125
+          ],
+          "kind": "question-and-choices",
+          "evidence": "number-to-explanation-marker-with-top-padding",
+          "status": "candidate",
+          "originalPixelBox": [
+            1082,
+            1685,
+            2151,
+            2200
+          ],
+          "reviewCrop": "review-crops/p00136-c1-q30-question_regions-0-p00136.png"
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 31,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 137,
+          "source": "210065.jpg",
+          "box": [
+            0,
+            0.69375,
+            0.4649,
+            0.94
+          ],
+          "kind": "explanation",
+          "evidence": "unresolved-explanation-end",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            2148,
+            1000,
+            2910
+          ],
+          "reviewCrop": "review-crops/solution_regions-0.png"
+        },
+        {
+          "page": 137,
+          "source": "210065.jpg",
+          "box": [
+            0.4649,
+            0.08,
+            1,
+            0.32325
+          ],
+          "kind": "explanation-continuation",
+          "evidence": "leading-area-with-answer-label; ownership-unverified",
+          "status": "candidate",
+          "originalPixelBox": [
+            1000,
+            248,
+            2151,
+            1001
+          ],
+          "reviewCrop": "review-crops/solution_regions-1.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 137,
+          "source": "210065.jpg",
+          "box": [
+            0,
+            0.471125,
+            0.4649,
+            0.69375
+          ],
+          "kind": "question-and-choices",
+          "evidence": "number-to-explanation-marker-with-top-padding",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            1459,
+            1000,
+            2148
+          ],
+          "reviewCrop": "review-crops/question_regions-0.png"
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 32,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 137,
+          "source": "210065.jpg",
+          "box": [
+            0.4649,
+            0.58625,
+            1,
+            0.890625
+          ],
+          "kind": "explanation",
+          "evidence": "unresolved-explanation-end; detached-footer-candidate",
+          "status": "candidate",
+          "originalPixelBox": [
+            1000,
+            1815,
+            2151,
+            2757
+          ],
+          "reviewCrop": "review-crops/p00137-c1-q32-solution-0.png"
+        },
+        {
+          "page": 138,
+          "source": "210066.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5018,
+            0.361375
+          ],
+          "kind": "explanation-continuation",
+          "evidence": "leading-area-with-answer-label; ownership-unverified",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            248,
+            1079,
+            1119
+          ],
+          "reviewCrop": "review-crops/p00137-c1-q32-solution_regions-1-p00138.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 137,
+          "source": "210065.jpg",
+          "box": [
+            0.4649,
+            0.32487499999999997,
+            1,
+            0.58625
+          ],
+          "kind": "question-and-choices",
+          "evidence": "number-to-explanation-marker-with-top-padding",
+          "status": "candidate",
+          "originalPixelBox": [
+            1000,
+            1006,
+            2151,
+            1815
+          ],
+          "reviewCrop": "review-crops/p00137-c1-q32-question_regions-0-p00137.png"
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 27,
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "requireAcceptedAnswer": true,
+      "reference": "Original circuit page 210258/210259 inspected 2026-11-27; question, both circuit solution columns and terminal printed 2",
+      "expectedQuestionRegions": [
+        {
+          "page": 330,
+          "source": "210258.jpg",
+          "box": [
+            0.54,
+            0.724,
+            0.9,
+            0.911
+          ]
+        }
+      ],
+      "expectedRegions": [
+        {
+          "page": 331,
+          "source": "210259.jpg",
+          "box": [
+            0.07,
+            0.099,
+            0.455,
+            0.89
+          ]
+        },
+        {
+          "page": 331,
+          "source": "210259.jpg",
+          "box": [
+            0.51,
+            0.09,
+            0.9,
+            0.59
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 331,
+          "source": "210259.jpg",
+          "box": [
+            0.5,
+            0.6,
+            1,
+            0.94
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 42,
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "requireAcceptedAnswer": true,
+      "reference": "Original full-width table and footnote 210489 plus 210490 terminal answer inspected 2026-11-27",
+      "expectedQuestionRegions": [
+        {
+          "page": 560,
+          "source": "210488.jpg",
+          "box": [
+            0.54,
+            0.67,
+            0.94,
+            0.913
+          ]
+        }
+      ],
+      "expectedRegions": [
+        {
+          "page": 561,
+          "source": "210489.jpg",
+          "box": [
+            0.07,
+            0.096,
+            0.91,
+            0.901
+          ]
+        },
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0.1,
+            0.08,
+            0.49,
+            0.148
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 561,
+          "source": "210489.jpg",
+          "box": [
+            0,
+            0.93,
+            1,
+            1
+          ]
+        },
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0,
+            0.163,
+            0.5,
+            0.94
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 59,
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 232,
+          "source": "210160.jpg",
+          "box": [
+            0,
+            0.846875,
+            0.4987,
+            0.90625
+          ],
+          "kind": "explanation",
+          "evidence": "unresolved-explanation-end; detached-footer-candidate",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            2622,
+            1074,
+            2806
+          ],
+          "reviewCrop": "review-crops/p00232-c0-q59-solution-0.png"
+        },
+        {
+          "page": 232,
+          "source": "210160.jpg",
+          "box": [
+            0.4987,
+            0.08,
+            1,
+            0.163875
+          ],
+          "kind": "explanation-continuation",
+          "evidence": "leading-area-with-answer-label; ownership-unverified",
+          "status": "candidate",
+          "originalPixelBox": [
+            1074,
+            248,
+            2154,
+            507
+          ],
+          "reviewCrop": "review-crops/p00232-c0-q59-solution_regions-1-p00232.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 232,
+          "source": "210160.jpg",
+          "box": [
+            0,
+            0.66175,
+            0.4987,
+            0.846875
+          ],
+          "kind": "question-and-choices",
+          "evidence": "number-to-explanation-marker-with-top-padding",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            2049,
+            1074,
+            2622
+          ],
+          "reviewCrop": "review-crops/p00232-c0-q59-question_regions-0-p00232.png"
+        }
+      ],
+      "forbidden": [],
+      "reference": "Prior geometry retained; changed printed answers verified directly on original 2026-11-27"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 13,
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 326,
+          "source": "210254.jpg",
+          "box": [
+            0,
+            0.08,
+            0.496,
+            0.5495
+          ],
+          "kind": "explanation",
+          "evidence": "unresolved-last-question-to-leading-answer-candidate",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            247,
+            1067,
+            1700
+          ],
+          "reviewCrop": "review-crops/p00325-c1-q13-continuation.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0.4726,
+            0.839875,
+            1,
+            0.911875
+          ],
+          "kind": "question-and-choices",
+          "evidence": "unresolved-number-to-column-end",
+          "status": "candidate",
+          "originalPixelBox": [
+            1017,
+            2598,
+            2151,
+            2820
+          ],
+          "reviewCrop": "review-crops/p00325-c1-q13-question-0.png"
+        }
+      ],
+      "forbidden": [],
+      "reference": "Prior geometry retained; changed printed answers verified directly on original 2026-11-27"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 38,
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 559,
+          "source": "210487.jpg",
+          "box": [
+            0.4615,
+            0.08,
+            1,
+            0.903875
+          ],
+          "kind": "explanation",
+          "evidence": "unresolved-last-question-to-leading-answer-candidate",
+          "status": "candidate",
+          "originalPixelBox": [
+            995,
+            247,
+            2157,
+            2796
+          ],
+          "reviewCrop": "review-crops/p00559-c0-q38-continuation.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 559,
+          "source": "210487.jpg",
+          "box": [
+            0,
+            0.791125,
+            0.4615,
+            0.94
+          ],
+          "kind": "question-and-choices",
+          "evidence": "unresolved-number-to-column-end",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            2447,
+            995,
+            2907
+          ],
+          "reviewCrop": "review-crops/p00559-c0-q38-question-0.png"
+        }
+      ],
+      "forbidden": [],
+      "reference": "Prior geometry retained; changed printed answers verified directly on original 2026-11-27"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 16,
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0.5004,
+            0.460625,
+            1,
+            0.818875
+          ],
+          "kind": "explanation",
+          "evidence": "explanation-label-to-answer",
+          "status": "candidate",
+          "originalPixelBox": [
+            1079,
+            1426,
+            2157,
+            2535
+          ],
+          "reviewCrop": "review-crops/p00630-c1-q16-solution_regions-0-p00630.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0.5004,
+            0.268,
+            1,
+            0.460625
+          ],
+          "kind": "question-and-choices",
+          "evidence": "number-to-explanation-marker-with-top-padding",
+          "status": "candidate",
+          "originalPixelBox": [
+            1079,
+            830,
+            2157,
+            1426
+          ],
+          "reviewCrop": "review-crops/p00630-c1-q16-question_regions-0-p00630.png"
+        }
+      ],
+      "forbidden": [],
+      "reference": "Unchanged neighbour geometry/answer from separately rerun work-start code"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 18,
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 631,
+          "source": "210559.jpg",
+          "box": [
+            0,
+            0.69875,
+            0.4704,
+            0.918875
+          ],
+          "kind": "explanation",
+          "evidence": "explanation-label-to-answer",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            2161,
+            1015,
+            2842
+          ],
+          "reviewCrop": "review-crops/p00631-c0-q18-solution_regions-0-p00631.png"
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 631,
+          "source": "210559.jpg",
+          "box": [
+            0,
+            0.56175,
+            0.4704,
+            0.69875
+          ],
+          "kind": "question-and-choices",
+          "evidence": "number-to-explanation-marker-with-top-padding",
+          "status": "candidate",
+          "originalPixelBox": [
+            0,
+            1737,
+            1015,
+            2161
+          ],
+          "reviewCrop": "review-crops/p00631-c0-q18-question_regions-0-p00631.png"
+        }
+      ],
+      "forbidden": [],
+      "reference": "Unchanged neighbour geometry/answer from separately rerun work-start code"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 17,
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "requireAcceptedAnswer": true,
+      "reference": "Original 210558 and 210559 visually checked 2026-11-27; gas question, six-row table, definition and printed 4",
+      "expectedQuestionRegions": [
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0.53,
+            0.832,
+            0.94,
+            0.921
+          ]
+        }
+      ],
+      "expectedRegions": [
+        {
+          "page": 631,
+          "source": "210559.jpg",
+          "box": [
+            0.07,
+            0.097,
+            0.465,
+            0.557
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 631,
+          "source": "210559.jpg",
+          "box": [
+            0,
+            0.566,
+            0.47,
+            0.94
+          ]
+        }
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "210002.jpg": "362ed5d2f609d6e56ec4748a452a590dca75c4c7acf3347a0ddf3e538822c5f1",
+    "210015.jpg": "14d311ebc7483832d0c418850935dcb77bc46f73ae625dfbde5a5f065299fc26",
+    "210065.jpg": "b6907ae6922469f20244f4113a5b036a64a2671bc417a6a12fcb7b75c6974c90",
+    "210259.jpg": "b760ebade7b0c351ad7b348cc22695628e5c945eb1df8a5c55f620cf6a1519c3",
+    "210004.jpg": "7b7a5317c479f388c865c5cecce77d925eb3f02ea25da8d904047c0def6c3c26",
+    "210488.jpg": "e3e64790708e6e9d05f9c906c4a342ca2393bc5a94853f69c87b731693dec008",
+    "210007.jpg": "63f90a161d833989b93e23ebd1b4f87a7e013bfb710ccc89579422b3439ff491",
+    "210253.jpg": "cf5976e7a515bc9448f8c1557d847f475632491734f32d99ff206e2652ba877a",
+    "210258.jpg": "5ab576cee78f5899beb0e59edfd5dd4218caa022ec3fdce8d275b3cc84f6d357",
+    "210008.jpg": "38b193601a10119ada94ce17a00a2e46bc438dc70952fc3a3fb41ba44e0d4136",
+    "210487.jpg": "bec67f788b275a3720b0017061debbc7911d78902df3a2725cfc7158ffe59cc9",
+    "210009.jpg": "c4b21f79fd1674f541c5d94023aac617ab3a95b0fd0f3c986bfeb60bb750e532",
+    "210005.jpg": "3a5211c05c9d4cd255007dee0d34f28beda30e91ad54ee6678f5a6c4f8520a86",
+    "210489.jpg": "434f12edd367be6a2d24bf2c9ed6c55c3a8da3f75b5dbdd816695bb596a96231",
+    "210003.jpg": "bd8e11ff34833beca442519fe8e2431476f5d72e305534f5a5d709ac8fccc843",
+    "210160.jpg": "415afcf8821c685aee3eca2ff4a4532802f60838e32e4481a51e89ccf3485f89",
+    "210064.jpg": "af10249368c363e0c194010846d9af405935ecf9735bd60ae0850e3c7df734e5",
+    "210254.jpg": "666e71914f053a1167755f3db28573fc55c6cbbeada3b546dbd1b560a5c2f3a5",
+    "210490.jpg": "abc311ac2b4160b6c9d09e8c2d53ac0062f63a9812a57aa420a3082b17027f58",
+    "210066.jpg": "289eec572931a731c7c4bb690e2b3743d9c4f3c651b9d3397cb014e904f9038b",
+    "210006.jpg": "04da8e07467e0ba762258f3f35f8cd0b43183db6c2f02b6ff38ddbb24a2db402",
+    "210558.jpg": "b83b02f48d6ec02f9710c115d07a1932ff9efe4e4d87100ac6690d76aa787d69",
+    "210559.jpg": "b8beaac8f2a7ab5a309960d9ce1e214ae09c565d755adc02972a074646ffe8e9"
+  }
+}

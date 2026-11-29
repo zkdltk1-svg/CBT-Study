@@ -1,4 +1,4 @@
-const cache='cbt-'+new URL(self.registration.scope).pathname+'-2';
+const cache='cbt-'+new URL(self.registration.scope).pathname+'-3';
 const files=['./','index.html','app.js','exam-rules.js','archive.js','style.css','manifest.webmanifest','icon192.png','icon512.png','sample.zip'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

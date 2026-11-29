@@ -1,0 +1,4848 @@
+{
+  "scope": "Residual-warning development regression and frozen-neighbour preservation; not independent accuracy",
+  "sourceDirectory": "private/input/찐합격 소방설비기사 7개년 과년도 전기1-7 필기",
+  "sourceSha256": {
+    "210003.jpg": "bd8e11ff34833beca442519fe8e2431476f5d72e305534f5a5d709ac8fccc843",
+    "210015.jpg": "14d311ebc7483832d0c418850935dcb77bc46f73ae625dfbde5a5f065299fc26",
+    "210025.jpg": "a13d06dc777fcc14116f6ce9faa9817f86c01a262f4315f7fc98e0cec7de9202",
+    "210039.jpg": "3987b318c7c74fba6f4e9354d4726e9685034089c9abfb6b6fdda78376558b00",
+    "210040.jpg": "fd1d278d44b9641e9f1c7e9c4e2d30e6f10cdf8fa88ee9e7baa2238579455700",
+    "210046.jpg": "a6e5c0c4f7ab9899390e53165ccd133aa115dd8d2c71bc5c0676b0fb3ddaaf9a",
+    "210047.jpg": "248cd2ab673351f54e89a6fe2c56dc9458597362de20b609c026c3b6666f53bc",
+    "210049.jpg": "823e2fc06cfad31ed598124c5c15bf43e7ed2103a12594608819c8e688a8d1a3",
+    "210050.jpg": "47849b9f37c4991363b0b38cbf7431b9c3acf88e7c83e9c2e42dfc1e98fc57b4",
+    "210054.jpg": "a828c03992a002d8ee4c7d346dcf2458651bc72af92f4a21bc747448f83738ea",
+    "210055.jpg": "8da81bb536423b3837511a6b22d34b505988b5f2f6a28e8b54694d8c6398795a",
+    "210056.jpg": "8c79a1d86e6cb6b432ea3afbb42c7a469f4a414637dfa95636b1cf10f94bbf2a",
+    "210057.jpg": "8437fdb7c9fda4c62f90207f5e94bdacece20d9bdf91d9d5481b4d119f9abbdf",
+    "210063.jpg": "af1afb0e0806a39715b0671c3157a2ab8971864f6c34454b67e66039510d520e",
+    "210089.jpg": "5ea343e93dd3738a250eca343c2090c3a0f636ddb1d454574bd8d830c6b45e89",
+    "210090.jpg": "c3638f21a88cbe5808eb7a9cefa382e804389560e02300e98db300e76461e1ad",
+    "210113.jpg": "5bbc2822237fc43769f7d668eda67885df57202dd727ea9e1bfa2e96da9b1732",
+    "210123.jpg": "802515092db793424346b693509c5df2755e46dce3cde21f6daa9be0ef12f403",
+    "210124.jpg": "a477571d4b1d6b73081fd89880ab292a311d3f6bdffdc69c46f3081b6a7fdb02",
+    "210125.jpg": "4f24bf32ad749be3bab6d74dfe2380c5e088d3dfdc3833e5d6dcfa24d560940c",
+    "210133.jpg": "f0d5328da88d41ad936d0f633be14c15de9b4ec9eff62291bcce8df6d5324e6d",
+    "210134.jpg": "3e826b8103a0b2d4d536c60bae836786749b3360422cfa49f33d64f5297941c1",
+    "210135.jpg": "36cf28d40b27cb929fa53a9ae4e90c9b906b3ed003d061c6e00a57b87b62d94b",
+    "210164.jpg": "c89ecd1389ab14cf6aec26dae1c52ef90874d2ecb69969e6c94b471a28bc8e19",
+    "210165.jpg": "0e79f065e587229309a577288730e1a0fb9c99581ae8489c3c895c50e58fb078",
+    "210166.jpg": "42a279215b62abc39668fbc60417e92020decac3378b64a75b99c91536d271a7",
+    "210167.jpg": "71d3863b6e56fff74f307c1d56b563ff013844f5a7177e196b1394577a52e6a7",
+    "210253.jpg": "cf5976e7a515bc9448f8c1557d847f475632491734f32d99ff206e2652ba877a",
+    "210257.jpg": "2718a0a12005f1cb10609625cbca288c65f515aff14131c649d355cb7e08141c",
+    "210258.jpg": "5ab576cee78f5899beb0e59edfd5dd4218caa022ec3fdce8d275b3cc84f6d357",
+    "210263.jpg": "16bd82e29f32f9966461f3718a383eae019df064f06fb5a8fe0b319c705dc93f",
+    "210264.jpg": "0d403064b85f6737639e68299abd06366e8b890fe9ee6368eb14dcdbe3289731",
+    "210272.jpg": "9872eb24b7fa747572530a5ea63a6744a5549352a2006bc2e869740120e09322",
+    "210273.jpg": "19b5f5c96a4cdf7e25cb307933c95de4e84a80deb4d8679dcbda5210a203068f",
+    "210274.jpg": "4270c8b6f77b26f7258417b81ff3de9868ef3bd51c5b103fd6a5e5f7fba62cfb",
+    "210482.jpg": "f71bd64d162909fdc545a134c3c5a271a76341619b741b8e7aada4086aa45f54",
+    "210483.jpg": "b6438cde3e0cda2bc11b64739a700f456ab20760d0c1dc1b92766f962c8a5e9a",
+    "210484.jpg": "bb17a52b2a23bec3460ac6003cf8ab40d597b44a20a7aff69b2ada8ef6c4c278",
+    "210490.jpg": "abc311ac2b4160b6c9d09e8c2d53ac0062f63a9812a57aa420a3082b17027f58",
+    "210493.jpg": "1aac50f0818fe463da931b4e386c05790e6185b609500135fc8aedda2dd6197f",
+    "210494.jpg": "ed5568ee1588cc16efc91952a24b4af1f2cb417574b53eba5501e519a03a8d50",
+    "210496.jpg": "bfbef665febe00c93ed1cd9b26bd0a66a0516e12ef549d0b743983672748f099",
+    "210497.jpg": "9b5f7c1969f1c465fc189a9c85b0a9d8f0150868209a18e86e1a6472ea9ee0b1",
+    "210498.jpg": "03d392e935a99289a601e03ce0fa1b58ff03a4e5108fde6cc166bc3c0dad20f6",
+    "210500.jpg": "02745a2f0a6c35471e0207ed07e90b1016600c7e0a0b0ee6ea0ad80a7856325c",
+    "210539.jpg": "012242c380b4d3312548ba5b38a08519f6f7ed4a14a054af4122fcc165ca7c3b",
+    "210540.jpg": "b812deae229fde4bfd44aba2b65c5319bd1e3a15272d8ef4e569e999b7d93a8b",
+    "210541.jpg": "5d0ba6cedd2974b57e81ccc8bb6397c996cf915aaeb1efd86f5544ca98940b81",
+    "210543.jpg": "1461f283b84d2275304b874c0616337d2c3384cc98ff669ce8117bc7fcf0001d",
+    "210544.jpg": "0f0b371cd376471dae8b9c36dffac8c06c201a287d92af4c91e28c3b7ee8bd5e",
+    "210550.jpg": "42537a8a66fa2b4f336629a27807e30a03c35558a89b3c570a57af02f2222a2a",
+    "210551.jpg": "1702a6217e7df7cae42cced0a710e8f7859a5a2c44820c2686263d5121a6e0fe",
+    "210554.jpg": "6deb70a2a9730b452aee9be865231e72458b232c79672f1dc9cf82f59371a898",
+    "210555.jpg": "6a9bbd057fa7877cd8a383936d64d0413bb90a741f788352f7fad6e35090540e",
+    "210556.jpg": "730b822ffb95d95a434aa26898d6d1a92fea7594fc2718ff301e55496e5e07c6",
+    "210557.jpg": "46d782d7311ad9adc863f7cfcb063af1c9bca084f5208ce75b28f7826ed32276",
+    "210558.jpg": "b83b02f48d6ec02f9710c115d07a1932ff9efe4e4d87100ac6690d76aa787d69",
+    "210573.jpg": "8ed280d3e1f9f833950bfce79ef0fa7a17f78820145aed785f8b03aa39de32c0",
+    "210574.jpg": "5e9ef91e636796d1c934f6a89b5586f1ad93c24c53a1d9e6eed7b38060f6592e",
+    "210575.jpg": "b810e7952c5558eb6a9cf84264e7ec8aa4297dcfdd91a27e1261ec57d02b538e",
+    "210576.jpg": "4726175163a08ae1080623429488cb34d9271721c5367fe723c6a8505737a39a"
+  },
+  "cases": [
+    {
+      "folder": "01-2025-round-1",
+      "number": 4,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0,
+            0.555,
+            0.4762,
+            0.77825
+          ]
+        },
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.4308744394618834,
+            0.77825,
+            0.4762,
+            0.7945
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0,
+            0.44237499999999996,
+            0.4762,
+            0.555
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 5,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.4762,
+            0.08,
+            1,
+            0.34575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0,
+            0.7923749999999999,
+            0.4328744394618834,
+            0.803125
+          ]
+        },
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0,
+            0.803125,
+            0.4762,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 6,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.4762,
+            0.4825,
+            1,
+            0.917
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.4762,
+            0.34925,
+            1,
+            0.4825
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 41,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0,
+            0.39375,
+            0.4708,
+            0.77825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0,
+            0.14425,
+            0.4708,
+            0.39375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 42,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.4708,
+            0.220625,
+            1,
+            0.532625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0,
+            0.78175,
+            0.4708,
+            0.94
+          ]
+        },
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.4708,
+            0.08,
+            1,
+            0.220625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 43,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.4708,
+            0.673125,
+            1,
+            0.8845
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 87,
+          "source": "210015.jpg",
+          "box": [
+            0.4708,
+            0.536125,
+            1,
+            0.673125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 72,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 97,
+          "source": "210025.jpg",
+          "box": [
+            0,
+            0.2325,
+            0.4681,
+            0.5145
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 97,
+          "source": "210025.jpg",
+          "box": [
+            0,
+            0.096125,
+            0.4681,
+            0.2325
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 73,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 97,
+          "source": "210025.jpg",
+          "box": [
+            0,
+            0.8275,
+            0.4681,
+            0.94
+          ]
+        },
+        {
+          "page": 97,
+          "source": "210025.jpg",
+          "box": [
+            0.4681,
+            0.08,
+            1,
+            0.462625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 97,
+          "source": "210025.jpg",
+          "box": [
+            0,
+            0.518625,
+            0.4681,
+            0.8275
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "subject-heading-in-solution"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 74,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 97,
+          "source": "210025.jpg",
+          "box": [
+            0.4681,
+            0.728125,
+            1,
+            0.868875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 97,
+          "source": "210025.jpg",
+          "box": [
+            0.4681,
+            0.467375,
+            1,
+            0.728125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 36,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0,
+            0.2725,
+            0.46,
+            0.657625
+          ]
+        },
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0.41368823000898475,
+            0.657625,
+            0.46,
+            0.6745
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0,
+            0.17675,
+            0.46,
+            0.2725
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 37,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0.46,
+            0.08,
+            1,
+            0.432
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0,
+            0.672375,
+            0.41568823000898475,
+            0.683125
+          ]
+        },
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0,
+            0.683125,
+            0.46,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 38,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0.46,
+            0.715625,
+            1,
+            0.90375
+          ]
+        },
+        {
+          "page": 112,
+          "source": "210040.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5031,
+            0.323875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 111,
+          "source": "210039.jpg",
+          "box": [
+            0.46,
+            0.43174999999999997,
+            1,
+            0.715625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 56,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 118,
+          "source": "210046.jpg",
+          "box": [
+            0,
+            0.811875,
+            0.5117,
+            0.903125
+          ]
+        },
+        {
+          "page": 118,
+          "source": "210046.jpg",
+          "box": [
+            0.5117,
+            0.08,
+            1,
+            0.3195
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 118,
+          "source": "210046.jpg",
+          "box": [
+            0,
+            0.654875,
+            0.5117,
+            0.811875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 57,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 118,
+          "source": "210046.jpg",
+          "box": [
+            0.5117,
+            0.4175,
+            1,
+            0.77825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 118,
+          "source": "210046.jpg",
+          "box": [
+            0.5117,
+            0.32175,
+            1,
+            0.4175
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 58,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 119,
+          "source": "210047.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4739,
+            0.313875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 118,
+          "source": "210046.jpg",
+          "box": [
+            0.5117,
+            0.779875,
+            1,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 64,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 121,
+          "source": "210049.jpg",
+          "box": [
+            0,
+            0.726875,
+            0.464,
+            0.94
+          ]
+        },
+        {
+          "page": 121,
+          "source": "210049.jpg",
+          "box": [
+            0.464,
+            0.08,
+            1,
+            0.393875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 121,
+          "source": "210049.jpg",
+          "box": [
+            0,
+            0.37424999999999997,
+            0.464,
+            0.726875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 65,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 121,
+          "source": "210049.jpg",
+          "box": [
+            0.464,
+            0.690625,
+            1,
+            0.893125
+          ]
+        },
+        {
+          "page": 122,
+          "source": "210050.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5036,
+            0.757625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 121,
+          "source": "210049.jpg",
+          "box": [
+            0.464,
+            0.40049999999999997,
+            1,
+            0.690625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 66,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 122,
+          "source": "210050.jpg",
+          "box": [
+            0.5036,
+            0.08,
+            1,
+            0.2945
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 122,
+          "source": "210050.jpg",
+          "box": [
+            0,
+            0.758,
+            0.5036,
+            0.90875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 78,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0,
+            0.665625,
+            0.4892,
+            0.885
+          ]
+        },
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0.4892,
+            0.08,
+            1,
+            0.352625
+          ]
+        },
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0.882589928057554,
+            0.352625,
+            1,
+            0.368875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0,
+            0.42924999999999996,
+            0.4892,
+            0.665625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 79,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0.4892,
+            0.62125,
+            1,
+            0.718875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0.4892,
+            0.3655,
+            0.884589928057554,
+            0.37625000000000003
+          ]
+        },
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0.4892,
+            0.37625000000000003,
+            1,
+            0.62125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "02-2025-round-2",
+      "number": 80,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 127,
+          "source": "210055.jpg",
+          "box": [
+            0,
+            0.08,
+            0.46,
+            0.6695
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 126,
+          "source": "210054.jpg",
+          "box": [
+            0.4892,
+            0.7205,
+            1,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 2,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 128,
+          "source": "210056.jpg",
+          "box": [
+            0,
+            0.65875,
+            0.504,
+            0.893125
+          ]
+        },
+        {
+          "page": 128,
+          "source": "210056.jpg",
+          "box": [
+            0.504,
+            0.256875,
+            1,
+            0.337
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 128,
+          "source": "210056.jpg",
+          "box": [
+            0,
+            0.5217499999999999,
+            0.504,
+            0.65875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 3,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 128,
+          "source": "210056.jpg",
+          "box": [
+            0.504,
+            0.495625,
+            1,
+            0.8795
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 128,
+          "source": "210056.jpg",
+          "box": [
+            0.504,
+            0.338625,
+            1,
+            0.495625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 4,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 129,
+          "source": "210057.jpg",
+          "box": [
+            0,
+            0.191875,
+            0.4645,
+            0.37075
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 129,
+          "source": "210057.jpg",
+          "box": [
+            0,
+            0.098625,
+            0.4645,
+            0.191875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 25,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0,
+            0.271875,
+            0.469,
+            0.6195
+          ]
+        },
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0.42357142857142854,
+            0.6195,
+            0.469,
+            0.63575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0,
+            0.15925,
+            0.469,
+            0.271875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 26,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0,
+            0.765625,
+            0.469,
+            0.94
+          ]
+        },
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0.469,
+            0.08,
+            1,
+            0.48325
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0,
+            0.632375,
+            0.42557142857142854,
+            0.6431250000000001
+          ]
+        },
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0,
+            0.6431250000000001,
+            0.469,
+            0.765625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 27,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0.469,
+            0.620625,
+            1,
+            0.90825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 135,
+          "source": "210063.jpg",
+          "box": [
+            0.469,
+            0.48425,
+            1,
+            0.620625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 12,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 161,
+          "source": "210089.jpg",
+          "box": [
+            0.4618,
+            0.515,
+            1,
+            0.91825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 161,
+          "source": "210089.jpg",
+          "box": [
+            0.4618,
+            0.357375,
+            1,
+            0.515
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 13,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 162,
+          "source": "210090.jpg",
+          "box": [
+            0,
+            0.33625,
+            0.5013,
+            0.707
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 162,
+          "source": "210090.jpg",
+          "box": [
+            0,
+            0.09925,
+            0.5013,
+            0.33625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 14,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 162,
+          "source": "210090.jpg",
+          "box": [
+            0.5013,
+            0.08,
+            1,
+            0.331375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 162,
+          "source": "210090.jpg",
+          "box": [
+            0,
+            0.711125,
+            0.5013,
+            0.90625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 1,
+      "reference": "private/v3/v43-2024r2-review/ownership-retry3.json q1; original review 2026-11-27: four choices, combustion table, mnemonic, paraffin note, printed3; dense side callout excluded separately",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 185,
+          "source": "210113.jpg",
+          "box": [
+            0,
+            0.41375,
+            0.47,
+            0.882
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 185,
+          "source": "210113.jpg",
+          "box": [
+            0,
+            0.3025,
+            0.47,
+            0.41375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-candidate-missing",
+        "question-image-not-generated",
+        "solution-image-not-generated"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "forbidden": [
+        {
+          "page": 185,
+          "source": "210113.jpg",
+          "box": [
+            0,
+            0.3718,
+            0.108,
+            0.433
+          ]
+        }
+      ],
+      "questionForbidden": [
+        {
+          "page": 185,
+          "source": "210113.jpg",
+          "box": [
+            0,
+            0.3718,
+            0.108,
+            0.433
+          ]
+        },
+        {
+          "page": 185,
+          "source": "210113.jpg",
+          "box": [
+            0.11,
+            0.42,
+            0.47,
+            0.882
+          ]
+        }
+      ],
+      "classification": "content-recovered"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 2,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 185,
+          "source": "210113.jpg",
+          "box": [
+            0.4708,
+            0.325,
+            1,
+            0.451375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 185,
+          "source": "210113.jpg",
+          "box": [
+            0.4708,
+            0.24612499999999998,
+            1,
+            0.325
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 34,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 195,
+          "source": "210123.jpg",
+          "box": [
+            0.4555,
+            0.514375,
+            1,
+            0.773875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 195,
+          "source": "210123.jpg",
+          "box": [
+            0.4555,
+            0.373625,
+            1,
+            0.514375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 35,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 196,
+          "source": "210124.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5067,
+            0.3545
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 195,
+          "source": "210123.jpg",
+          "box": [
+            0.4555,
+            0.7755,
+            1,
+            0.913125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 36,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 196,
+          "source": "210124.jpg",
+          "box": [
+            0,
+            0.55625,
+            0.5067,
+            0.91375
+          ]
+        },
+        {
+          "page": 196,
+          "source": "210124.jpg",
+          "box": [
+            0.5067,
+            0.08,
+            1,
+            0.34450000000000003
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 196,
+          "source": "210124.jpg",
+          "box": [
+            0,
+            0.35675,
+            0.5067,
+            0.55625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 38,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 196,
+          "source": "210124.jpg",
+          "box": [
+            0.5067,
+            0.7625,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 197,
+          "source": "210125.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4613,
+            0.281375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 196,
+          "source": "210124.jpg",
+          "box": [
+            0.5067,
+            0.64925,
+            1,
+            0.7625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 39,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 197,
+          "source": "210125.jpg",
+          "box": [
+            0,
+            0.413125,
+            0.4613,
+            0.720125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 197,
+          "source": "210125.jpg",
+          "box": [
+            0,
+            0.283,
+            0.4613,
+            0.413125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 40,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 197,
+          "source": "210125.jpg",
+          "box": [
+            0.4613,
+            0.08,
+            1,
+            0.8245
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 197,
+          "source": "210125.jpg",
+          "box": [
+            0,
+            0.72175,
+            0.4613,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 63,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 205,
+          "source": "210133.jpg",
+          "box": [
+            0.4677,
+            0.870625,
+            1,
+            0.90125
+          ]
+        },
+        {
+          "page": 206,
+          "source": "210134.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4964,
+            0.36325
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 205,
+          "source": "210133.jpg",
+          "box": [
+            0.4677,
+            0.773625,
+            1,
+            0.870625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 64,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 206,
+          "source": "210134.jpg",
+          "box": [
+            0,
+            0.625,
+            0.4964,
+            0.896875
+          ]
+        },
+        {
+          "page": 206,
+          "source": "210134.jpg",
+          "box": [
+            0.4964,
+            0.08,
+            1,
+            0.28825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 206,
+          "source": "210134.jpg",
+          "box": [
+            0,
+            0.364875,
+            0.4964,
+            0.625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 65,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 206,
+          "source": "210134.jpg",
+          "box": [
+            0.4964,
+            0.51,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 207,
+          "source": "210135.jpg",
+          "box": [
+            0,
+            0.08,
+            0.464,
+            0.9095
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 206,
+          "source": "210134.jpg",
+          "box": [
+            0.4964,
+            0.29175,
+            1,
+            0.51
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 71,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 236,
+          "source": "210164.jpg",
+          "box": [
+            0,
+            0.411875,
+            0.4978,
+            0.766375
+          ]
+        },
+        {
+          "page": 236,
+          "source": "210164.jpg",
+          "box": [
+            0.4496271338724169,
+            0.766375,
+            0.4978,
+            0.782625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 236,
+          "source": "210164.jpg",
+          "box": [
+            0,
+            0.343625,
+            0.4978,
+            0.411875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 72,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 236,
+          "source": "210164.jpg",
+          "box": [
+            0.4978,
+            0.23875,
+            1,
+            0.915125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 236,
+          "source": "210164.jpg",
+          "box": [
+            0,
+            0.7767499999999999,
+            0.4516271338724169,
+            0.7875
+          ]
+        },
+        {
+          "page": 236,
+          "source": "210164.jpg",
+          "box": [
+            0,
+            0.7875,
+            0.4978,
+            0.9025
+          ]
+        },
+        {
+          "page": 236,
+          "source": "210164.jpg",
+          "box": [
+            0.4978,
+            0.08,
+            1,
+            0.23875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 73,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 237,
+          "source": "210165.jpg",
+          "box": [
+            0,
+            0.291875,
+            0.4713,
+            0.42325
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 237,
+          "source": "210165.jpg",
+          "box": [
+            0,
+            0.1005,
+            0.4713,
+            0.291875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 77,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0,
+            0.62125,
+            0.4982,
+            0.90625
+          ]
+        },
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.4982,
+            0.08,
+            1,
+            0.205125
+          ]
+        },
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.890870736086176,
+            0.205125,
+            1,
+            0.222
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0,
+            0.363625,
+            0.4982,
+            0.62125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 78,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.4982,
+            0.323125,
+            1,
+            0.51575
+          ]
+        },
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.8890754039497307,
+            0.51575,
+            1,
+            0.532
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.4982,
+            0.21487499999999998,
+            0.892870736086176,
+            0.225625
+          ]
+        },
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.4982,
+            0.225625,
+            1,
+            0.323125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 79,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.4982,
+            0.626875,
+            1,
+            0.917
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.4982,
+            0.5217499999999999,
+            0.8910754039497307,
+            0.5325
+          ]
+        },
+        {
+          "page": 238,
+          "source": "210166.jpg",
+          "box": [
+            0.4982,
+            0.5325,
+            1,
+            0.626875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "06-2024-round-3",
+      "number": 80,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 239,
+          "source": "210167.jpg",
+          "box": [
+            0,
+            0.208125,
+            0.4622,
+            0.5245
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 239,
+          "source": "210167.jpg",
+          "box": [
+            0,
+            0.09925,
+            0.4622,
+            0.208125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 9,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0,
+            0.2375,
+            0.4726,
+            0.435125
+          ]
+        },
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0.4253683737646002,
+            0.435125,
+            0.4726,
+            0.452
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0,
+            0.101125,
+            0.4726,
+            0.2375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 10,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0,
+            0.564375,
+            0.4726,
+            0.72825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0,
+            0.448,
+            0.4273683737646002,
+            0.45875000000000005
+          ]
+        },
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0,
+            0.45875000000000005,
+            0.4726,
+            0.564375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 11,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0,
+            0.868125,
+            0.4726,
+            0.94
+          ]
+        },
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0.4726,
+            0.08,
+            1,
+            0.460125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 325,
+          "source": "210253.jpg",
+          "box": [
+            0,
+            0.731125,
+            0.4726,
+            0.868125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 22,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 329,
+          "source": "210257.jpg",
+          "box": [
+            0,
+            0.36,
+            0.4753,
+            0.806375
+          ]
+        },
+        {
+          "page": 329,
+          "source": "210257.jpg",
+          "box": [
+            0.42986073674752917,
+            0.806375,
+            0.4753,
+            0.822625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 329,
+          "source": "210257.jpg",
+          "box": [
+            0,
+            0.253,
+            0.4753,
+            0.36
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 23,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 329,
+          "source": "210257.jpg",
+          "box": [
+            0.4753,
+            0.139375,
+            1,
+            0.918875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 329,
+          "source": "210257.jpg",
+          "box": [
+            0,
+            0.81675,
+            0.4318607367475292,
+            0.8275
+          ]
+        },
+        {
+          "page": 329,
+          "source": "210257.jpg",
+          "box": [
+            0,
+            0.8275,
+            0.4753,
+            0.94
+          ]
+        },
+        {
+          "page": 329,
+          "source": "210257.jpg",
+          "box": [
+            0.4753,
+            0.08,
+            1,
+            0.139375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 24,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 330,
+          "source": "210258.jpg",
+          "box": [
+            0,
+            0.254375,
+            0.4933,
+            0.496375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 330,
+          "source": "210258.jpg",
+          "box": [
+            0,
+            0.097375,
+            0.4933,
+            0.254375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 38,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 335,
+          "source": "210263.jpg",
+          "box": [
+            0.4744,
+            0.6575,
+            1,
+            0.887
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 335,
+          "source": "210263.jpg",
+          "box": [
+            0.4744,
+            0.5205,
+            1,
+            0.6575
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 39,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 336,
+          "source": "210264.jpg",
+          "box": [
+            0,
+            0.40875,
+            0.4906,
+            0.738875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 336,
+          "source": "210264.jpg",
+          "box": [
+            0,
+            0.097375,
+            0.4906,
+            0.40875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 40,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 336,
+          "source": "210264.jpg",
+          "box": [
+            0,
+            0.854375,
+            0.4906,
+            0.915
+          ]
+        },
+        {
+          "page": 336,
+          "source": "210264.jpg",
+          "box": [
+            0.4906,
+            0.08,
+            1,
+            0.276375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 336,
+          "source": "210264.jpg",
+          "box": [
+            0,
+            0.741125,
+            0.4906,
+            0.854375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 65,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 344,
+          "source": "210272.jpg",
+          "box": [
+            0.5054,
+            0.779375,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 345,
+          "source": "210273.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4713,
+            0.94
+          ]
+        },
+        {
+          "page": 345,
+          "source": "210273.jpg",
+          "box": [
+            0.4713,
+            0.08,
+            1,
+            0.326375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 344,
+          "source": "210272.jpg",
+          "box": [
+            0.5054,
+            0.5998749999999999,
+            1,
+            0.779375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 66,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 345,
+          "source": "210273.jpg",
+          "box": [
+            0.4713,
+            0.548125,
+            1,
+            0.750125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 345,
+          "source": "210273.jpg",
+          "box": [
+            0.4713,
+            0.32925,
+            1,
+            0.548125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "10-2022-round-1",
+      "number": 67,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 346,
+          "source": "210274.jpg",
+          "box": [
+            0,
+            0.315625,
+            0.4955,
+            0.537
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 346,
+          "source": "210274.jpg",
+          "box": [
+            0,
+            0.098,
+            0.4955,
+            0.315625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 26,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 555,
+          "source": "210483.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4699,
+            0.792625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 554,
+          "source": "210482.jpg",
+          "box": [
+            0.5022,
+            0.84425,
+            1,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 27,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 555,
+          "source": "210483.jpg",
+          "box": [
+            0.4699,
+            0.08,
+            1,
+            0.913875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 555,
+          "source": "210483.jpg",
+          "box": [
+            0,
+            0.794875,
+            0.4699,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 28,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 556,
+          "source": "210484.jpg",
+          "box": [
+            0,
+            0.231875,
+            0.4969,
+            0.648875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 556,
+          "source": "210484.jpg",
+          "box": [
+            0,
+            0.098,
+            0.4969,
+            0.231875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 43,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0,
+            0.248125,
+            0.5049,
+            0.5095
+          ]
+        },
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0.45778026905829594,
+            0.5095,
+            0.5049,
+            0.52575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0,
+            0.15237499999999998,
+            0.5049,
+            0.248125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 44,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0.5049,
+            0.08,
+            1,
+            0.34575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0,
+            0.522375,
+            0.45978026905829594,
+            0.5331250000000001
+          ]
+        },
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0,
+            0.5331250000000001,
+            0.5049,
+            0.90875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 45,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0.5049,
+            0.69,
+            1,
+            0.9045
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 562,
+          "source": "210490.jpg",
+          "box": [
+            0.5049,
+            0.348,
+            1,
+            0.69
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 54,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 565,
+          "source": "210493.jpg",
+          "box": [
+            0,
+            0.64375,
+            0.4659,
+            0.94
+          ]
+        },
+        {
+          "page": 565,
+          "source": "210493.jpg",
+          "box": [
+            0.4659,
+            0.08,
+            1,
+            0.15075
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 565,
+          "source": "210493.jpg",
+          "box": [
+            0,
+            0.46049999999999996,
+            0.4659,
+            0.64375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 55,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 565,
+          "source": "210493.jpg",
+          "box": [
+            0.4659,
+            0.355,
+            1,
+            0.747625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 565,
+          "source": "210493.jpg",
+          "box": [
+            0.4659,
+            0.15675,
+            1,
+            0.355
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 56,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 566,
+          "source": "210494.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5018,
+            0.502625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 565,
+          "source": "210493.jpg",
+          "box": [
+            0.4659,
+            0.753625,
+            1,
+            0.91125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 57,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 566,
+          "source": "210494.jpg",
+          "box": [
+            0,
+            0.64,
+            0.5018,
+            0.857
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 566,
+          "source": "210494.jpg",
+          "box": [
+            0,
+            0.503625,
+            0.5018,
+            0.64
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 65,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0,
+            0.6875,
+            0.5036,
+            0.908125
+          ]
+        },
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0.5036,
+            0.08,
+            1,
+            0.167625
+          ]
+        },
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0.8937455197132617,
+            0.167625,
+            1,
+            0.183875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0,
+            0.5305,
+            0.5036,
+            0.6875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 66,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0.5036,
+            0.50625,
+            1,
+            0.7695
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0.5036,
+            0.18175,
+            0.8957455197132617,
+            0.1925
+          ]
+        },
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0.5036,
+            0.1925,
+            1,
+            0.50625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 67,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 569,
+          "source": "210497.jpg",
+          "box": [
+            0,
+            0.0975,
+            0.4664,
+            0.778875
+          ]
+        },
+        {
+          "page": 569,
+          "source": "210497.jpg",
+          "box": [
+            0.4210089686098655,
+            0.778875,
+            0.4664,
+            0.795125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 568,
+          "source": "210496.jpg",
+          "box": [
+            0.5036,
+            0.768,
+            1,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 68,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 569,
+          "source": "210497.jpg",
+          "box": [
+            0.4664,
+            0.08,
+            1,
+            0.377625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 569,
+          "source": "210497.jpg",
+          "box": [
+            0,
+            0.7905,
+            0.4230089686098655,
+            0.80125
+          ]
+        },
+        {
+          "page": 569,
+          "source": "210497.jpg",
+          "box": [
+            0,
+            0.80125,
+            0.4664,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 69,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 569,
+          "source": "210497.jpg",
+          "box": [
+            0.4664,
+            0.62,
+            1,
+            0.873125
+          ]
+        },
+        {
+          "page": 570,
+          "source": "210498.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5013,
+            0.13825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 569,
+          "source": "210497.jpg",
+          "box": [
+            0.4664,
+            0.37987499999999996,
+            1,
+            0.62
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 76,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0,
+            0.4,
+            0.5009,
+            0.6195
+          ]
+        },
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0.455573476702509,
+            0.6195,
+            0.5009,
+            0.63575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0,
+            0.098,
+            0.5009,
+            0.4
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 77,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0,
+            0.800625,
+            0.5009,
+            0.90325
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0,
+            0.633625,
+            0.457573476702509,
+            0.644375
+          ]
+        },
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0,
+            0.644375,
+            0.5009,
+            0.800625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "18-2020-round-4",
+      "number": 78,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0.5009,
+            0.28875,
+            1,
+            0.40575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 572,
+          "source": "210500.jpg",
+          "box": [
+            0.5009,
+            0.097375,
+            1,
+            0.28875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 41,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0.4628,
+            0.08,
+            1,
+            0.25075
+          ]
+        },
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0.8532959641255605,
+            0.25075,
+            1,
+            0.267
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0,
+            0.751125,
+            0.4628,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 42,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0.4628,
+            0.45875,
+            1,
+            0.708875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0.4628,
+            0.26487499999999997,
+            0.8552959641255605,
+            0.275625
+          ]
+        },
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0.4628,
+            0.275625,
+            1,
+            0.45875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 43,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0.4628,
+            0.841875,
+            1,
+            0.914375
+          ]
+        },
+        {
+          "page": 612,
+          "source": "210540.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5013,
+            0.383875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 611,
+          "source": "210539.jpg",
+          "box": [
+            0.4628,
+            0.707375,
+            1,
+            0.841875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 45,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 612,
+          "source": "210540.jpg",
+          "box": [
+            0.5013,
+            0.52125,
+            1,
+            0.615125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 612,
+          "source": "210540.jpg",
+          "box": [
+            0.5013,
+            0.36424999999999996,
+            1,
+            0.52125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 46,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 612,
+          "source": "210540.jpg",
+          "box": [
+            0.5013,
+            0.79625,
+            1,
+            0.89075
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 612,
+          "source": "210540.jpg",
+          "box": [
+            0.5013,
+            0.618625,
+            1,
+            0.79625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 47,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 613,
+          "source": "210541.jpg",
+          "box": [
+            0,
+            0.2875,
+            0.4682,
+            0.513875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 613,
+          "source": "210541.jpg",
+          "box": [
+            0,
+            0.1055,
+            0.4682,
+            0.2875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 57,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 615,
+          "source": "210543.jpg",
+          "box": [
+            0.4722,
+            0.79,
+            1,
+            0.9195
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 615,
+          "source": "210543.jpg",
+          "box": [
+            0.4722,
+            0.664875,
+            1,
+            0.79
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 58,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0,
+            0.241875,
+            0.4973,
+            0.8195
+          ]
+        },
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0.44840501792114695,
+            0.8195,
+            0.4973,
+            0.83575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0,
+            0.098625,
+            0.4973,
+            0.241875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 59,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0.4973,
+            0.08,
+            1,
+            0.41325
+          ]
+        },
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0.8892652329749103,
+            0.41325,
+            1,
+            0.428875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0,
+            0.83175,
+            0.45040501792114696,
+            0.8425
+          ]
+        },
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0,
+            0.8425,
+            0.4973,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 60,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0.4973,
+            0.5475,
+            1,
+            0.920125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0.4973,
+            0.423625,
+            0.8912652329749103,
+            0.434375
+          ]
+        },
+        {
+          "page": 616,
+          "source": "210544.jpg",
+          "box": [
+            0.4973,
+            0.434375,
+            1,
+            0.5475
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 76,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 622,
+          "source": "210550.jpg",
+          "box": [
+            0.4978,
+            0.08,
+            1,
+            0.24824999999999997
+          ]
+        },
+        {
+          "page": 622,
+          "source": "210550.jpg",
+          "box": [
+            0.890067264573991,
+            0.24824999999999997,
+            1,
+            0.2645
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 622,
+          "source": "210550.jpg",
+          "box": [
+            0,
+            0.639875,
+            0.4978,
+            0.909375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 77,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 622,
+          "source": "210550.jpg",
+          "box": [
+            0.4978,
+            0.528125,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4651,
+            0.120125
+          ]
+        },
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0.4179390681003584,
+            0.120125,
+            0.4651,
+            0.137
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 622,
+          "source": "210550.jpg",
+          "box": [
+            0.4978,
+            0.26175,
+            0.892067264573991,
+            0.2725
+          ]
+        },
+        {
+          "page": 622,
+          "source": "210550.jpg",
+          "box": [
+            0.4978,
+            0.2725,
+            1,
+            0.528125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 78,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0,
+            0.23625,
+            0.4651,
+            0.94
+          ]
+        },
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0.4651,
+            0.08,
+            1,
+            0.137
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0,
+            0.131125,
+            0.4199390681003584,
+            0.141875
+          ]
+        },
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0,
+            0.141875,
+            0.4651,
+            0.23625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 79,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0.4651,
+            0.31125,
+            1,
+            0.67575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 623,
+          "source": "210551.jpg",
+          "box": [
+            0.4651,
+            0.138625,
+            1,
+            0.31125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 6,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 626,
+          "source": "210554.jpg",
+          "box": [
+            0.4982,
+            0.750625,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4632,
+            0.342625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 626,
+          "source": "210554.jpg",
+          "box": [
+            0.4982,
+            0.593,
+            1,
+            0.750625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 7,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0,
+            0.465,
+            0.4632,
+            0.61825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0,
+            0.34862499999999996,
+            0.4632,
+            0.465
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 8,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0,
+            0.763125,
+            0.4632,
+            0.94
+          ]
+        },
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0.4632,
+            0.08,
+            1,
+            0.226375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0,
+            0.623625,
+            0.4632,
+            0.763125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 9,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0.4632,
+            0.3025,
+            1,
+            0.673875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 627,
+          "source": "210555.jpg",
+          "box": [
+            0.4632,
+            0.22799999999999998,
+            1,
+            0.3025
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 12,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 628,
+          "source": "210556.jpg",
+          "box": [
+            0.5,
+            0.08,
+            1,
+            0.69325
+          ]
+        },
+        {
+          "page": 628,
+          "source": "210556.jpg",
+          "box": [
+            0.8917684021543986,
+            0.69325,
+            1,
+            0.710125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 628,
+          "source": "210556.jpg",
+          "box": [
+            0,
+            0.789875,
+            0.5,
+            0.901875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 13,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 629,
+          "source": "210557.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4726,
+            0.91325
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 628,
+          "source": "210556.jpg",
+          "box": [
+            0.5,
+            0.708,
+            0.8937684021543986,
+            0.71875
+          ]
+        },
+        {
+          "page": 628,
+          "source": "210556.jpg",
+          "box": [
+            0.5,
+            0.71875,
+            1,
+            0.94
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 14,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 629,
+          "source": "210557.jpg",
+          "box": [
+            0.4726,
+            0.398125,
+            1,
+            0.6545
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 629,
+          "source": "210557.jpg",
+          "box": [
+            0.4726,
+            0.098625,
+            1,
+            0.398125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 15,
+      "reference": "Original 210557/210558 visual review 2026-11-27: BLEVE choices; left gas-tank/building and boil/oil/froth tables; right slop-over continuation and printed4",
+      "role": "warning-target",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0,
+            0.095,
+            0.5,
+            0.88
+          ]
+        },
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0.5004,
+            0.08,
+            1,
+            0.26637500000000003
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 629,
+          "source": "210557.jpg",
+          "box": [
+            0.4726,
+            0.661125,
+            1,
+            0.903125
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-ownership-unresolved",
+        "continuation-unresolved"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "forbidden": [
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0,
+            0.92,
+            0.5,
+            0.95
+          ]
+        }
+      ],
+      "classification": "content-recovered"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 16,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0.5004,
+            0.460625,
+            1,
+            0.818875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 630,
+          "source": "210558.jpg",
+          "box": [
+            0.5004,
+            0.268,
+            1,
+            0.460625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 71,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 645,
+          "source": "210573.jpg",
+          "box": [
+            0.4731,
+            0.694375,
+            1,
+            0.895625
+          ]
+        },
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4973,
+            0.20325
+          ]
+        },
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0.45198924731182794,
+            0.20325,
+            0.4973,
+            0.2195
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 645,
+          "source": "210573.jpg",
+          "box": [
+            0.4731,
+            0.408625,
+            1,
+            0.694375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 72,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0,
+            0.441875,
+            0.4973,
+            0.811375
+          ]
+        },
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0.4493010752688172,
+            0.811375,
+            0.4973,
+            0.827625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0,
+            0.21362499999999998,
+            0.45398924731182794,
+            0.224375
+          ]
+        },
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0,
+            0.224375,
+            0.4973,
+            0.441875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 73,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0.4973,
+            0.17625,
+            1,
+            0.35575
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0,
+            0.822375,
+            0.4513010752688172,
+            0.833125
+          ]
+        },
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0,
+            0.833125,
+            0.4973,
+            0.913125
+          ]
+        },
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0.4973,
+            0.08,
+            1,
+            0.17625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "sparse-or-edge-only-image"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 74,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0.4973,
+            0.575625,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 647,
+          "source": "210575.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4682,
+            0.368875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 646,
+          "source": "210574.jpg",
+          "box": [
+            0.4973,
+            0.35675,
+            1,
+            0.575625
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 75,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 647,
+          "source": "210575.jpg",
+          "box": [
+            0,
+            0.6525,
+            0.4682,
+            0.916375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 647,
+          "source": "210575.jpg",
+          "box": [
+            0,
+            0.37174999999999997,
+            0.4682,
+            0.6525
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 76,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "warning-target",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 647,
+          "source": "210575.jpg",
+          "box": [
+            0.4682,
+            0.279375,
+            1,
+            0.567625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 647,
+          "source": "210575.jpg",
+          "box": [
+            0.4682,
+            0.10175000000000001,
+            1,
+            0.279375
+          ]
+        }
+      ],
+      "beforeWarningCodes": [
+        "answer-glyph-low-confidence"
+      ],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": true,
+      "classification": "normal-source-confirmed-warning-adjusted"
+    },
+    {
+      "folder": "21-2019-round-4",
+      "number": 77,
+      "reference": "Original visual warning review 2026-11-27; frozen starting geometry for unchanged content and neighbours",
+      "role": "neighbour-preservation",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 647,
+          "source": "210575.jpg",
+          "box": [
+            0.4682,
+            0.831875,
+            1,
+            0.910625
+          ]
+        },
+        {
+          "page": 648,
+          "source": "210576.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4987,
+            0.445125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 647,
+          "source": "210575.jpg",
+          "box": [
+            0.4682,
+            0.571125,
+            1,
+            0.831875
+          ]
+        }
+      ],
+      "beforeWarningCodes": [],
+      "expectedWarningCodes": [],
+      "requireAcceptedAnswer": false,
+      "classification": "unchanged-neighbour"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 """Export individually source-reviewed experimental candidate regions."""
+from v3.source_files import resolve_source
 import argparse
 import hashlib
 import io
@@ -27,7 +28,7 @@ def export(source,adaptive,decisions,output):
         seen.add(key);q=index[key]
         if q['answer']!=r['answer'] or q['answerEvidence']['reason']!='single-candidate-not-verified':
             raise ValueError('candidate answer mismatch or ambiguous')
-        src=(source/q['source']).resolve()
+        src=(resolve_source(source, q['source'])).resolve()
         if source not in src.parents:raise ValueError('source path outside input')
         sourcehash=sha(src.read_bytes());item_id=str(uuid.uuid5(uuid.UUID(uid),f'{key[0]}:{key[1]}'))
         refs={};coords=[]

@@ -1,0 +1,552 @@
+{
+  "scope": "development regression, not independent evaluation",
+  "sourceDirectory": "private/input/찐합격 소방설비기사 7개년 과년도 전기1-7 필기",
+  "cases": [
+    {
+      "folder": "03-2025-round-3",
+      "number": 21,
+      "page": 133,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 134,
+          "source": "210062.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5058,
+            0.291375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "requireAcceptedAnswer": true,
+      "recoveryEvidence": "ring registered central numeral; original source checked 2026-11-27"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 39,
+      "page": 140,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 140,
+          "source": "210068.jpg",
+          "box": [
+            0.5023,
+            0.475625,
+            1,
+            0.63825
+          ]
+        }
+      ],
+      "forbidden": [],
+      "requireAcceptedAnswer": true,
+      "recoveryEvidence": "ring registered central numeral; original source checked 2026-11-27"
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 67,
+      "page": 150,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 2,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 150,
+          "source": "210078.jpg",
+          "box": [
+            0.5004,
+            0.455625,
+            1,
+            0.608875
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 150,
+          "box": [
+            0.52,
+            0.61,
+            0.58,
+            0.625
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 72,
+      "page": 152,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 152,
+          "source": "210080.jpg",
+          "box": [
+            0,
+            0.721875,
+            0.5063,
+            0.9150516795865633
+          ]
+        },
+        {
+          "page": 152,
+          "source": "210080.jpg",
+          "box": [
+            0.5063,
+            0.08,
+            1,
+            0.1344
+          ]
+        },
+        {
+          "page": 152,
+          "source": "210080.jpg",
+          "box": [
+            0.8978,
+            0.1345,
+            1,
+            0.1498
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 152,
+          "box": [
+            0,
+            0.9168,
+            0.5063,
+            1
+          ]
+        },
+        {
+          "page": 152,
+          "box": [
+            0.53,
+            0.147,
+            0.6,
+            0.158
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 11,
+      "page": 161,
+      "reference": "private/v3/v43-2024r1-review/ownership-retry4.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 161,
+          "source": "210089.jpg",
+          "box": [
+            0,
+            0.633125,
+            0.4618,
+            0.94
+          ]
+        },
+        {
+          "page": 161,
+          "source": "210089.jpg",
+          "box": [
+            0.4618,
+            0.08,
+            1,
+            0.35825
+          ]
+        }
+      ],
+      "forbidden": [],
+      "requireAcceptedAnswer": true,
+      "recoveryEvidence": "ring registered central numeral; original source checked 2026-11-27"
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 31,
+      "page": 168,
+      "reference": "private/v3/v43-2024r1-review/ownership-retry4.json",
+      "printedAnswer": 3,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 168,
+          "source": "210096.jpg",
+          "box": [
+            0,
+            0.2775,
+            0.4991,
+            0.667625
+          ]
+        }
+      ],
+      "forbidden": [],
+      "requireAcceptedAnswer": true,
+      "recoveryEvidence": "ring registered central numeral; original source checked 2026-11-27"
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 45,
+      "page": 173,
+      "reference": "private/v3/v43-2024r1-review/ownership-retry4.json",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 173,
+          "source": "210101.jpg",
+          "box": [
+            0,
+            0.853125,
+            0.4663,
+            0.94
+          ]
+        },
+        {
+          "page": 173,
+          "source": "210101.jpg",
+          "box": [
+            0.4663,
+            0.08,
+            1,
+            0.49789848043970253
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 173,
+          "box": [
+            0.49,
+            0.495,
+            0.55,
+            0.508
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 53,
+      "page": 175,
+      "reference": "private/v3/v43-2024r1-review/ownership-retry4.json",
+      "printedAnswer": 1,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 175,
+          "source": "210103.jpg",
+          "box": [
+            0.464,
+            0.58625,
+            1,
+            0.7441860465116279
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 175,
+          "box": [
+            0.49,
+            0.748,
+            0.55,
+            0.762
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 20,
+      "page": 190,
+      "reference": "private/v3/v43-2024r2-review/ownership-retry3.json",
+      "printedAnswer": 4,
+      "answerOutcome": "supported",
+      "expectedRegions": [
+        {
+          "page": 190,
+          "source": "210118.jpg",
+          "box": [
+            0.5013,
+            0.334375,
+            1,
+            0.7048173294536049
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 190,
+          "box": [
+            0.53,
+            0.727,
+            0.95,
+            0.772
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "03-2025-round-3",
+      "number": 71,
+      "page": 152,
+      "reference": "private/v3/v43-2025r3-final-reviewed/ownership.json",
+      "printedAnswer": 4,
+      "answerOutcome": "unchanged-normal",
+      "expectedRegions": [
+        {
+          "page": 152,
+          "source": "210080.jpg",
+          "box": [
+            0,
+            0.21,
+            0.5063,
+            0.607625
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 32,
+      "page": 168,
+      "reference": "private/v3/v43-2024r1-review/ownership-retry4.json",
+      "printedAnswer": 4,
+      "answerOutcome": "unchanged-normal",
+      "expectedRegions": [
+        {
+          "page": 168,
+          "source": "210096.jpg",
+          "box": [
+            0,
+            0.785,
+            0.4991,
+            0.860625
+          ]
+        },
+        {
+          "page": 168,
+          "source": "210096.jpg",
+          "box": [
+            0.4991,
+            0.08,
+            1,
+            0.357625
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "05-2024-round-2",
+      "number": 19,
+      "page": 190,
+      "reference": "private/v3/v43-2024r2-review/ownership-retry3.json",
+      "printedAnswer": 1,
+      "answerOutcome": "unchanged-normal",
+      "expectedRegions": [
+        {
+          "page": 190,
+          "source": "210118.jpg",
+          "box": [
+            0,
+            0.606875,
+            0.5013,
+            0.91375
+          ]
+        },
+        {
+          "page": 190,
+          "source": "210118.jpg",
+          "box": [
+            0.5013,
+            0.08,
+            1,
+            0.23825
+          ]
+        }
+      ],
+      "forbidden": []
+    }
+  ],
+  "sourceSha256": {
+    "210078.jpg": "7dc939675e3fc415bba4bc59764ad923e680419a50e6d0426d0d5fbf440ed6ca",
+    "210118.jpg": "aff13cf612f555224d57e97b62267966d50c23608e501b8cd7a8fc3f7816fa4d",
+    "210089.jpg": "5ea343e93dd3738a250eca343c2090c3a0f636ddb1d454574bd8d830c6b45e89",
+    "210101.jpg": "aac1f55edb7447f5d0e39f645d4bc855f8d41dff6ba8b97e3427eb0bcdb0a69a",
+    "210062.jpg": "293c4382adf82ddd10f273ed476d9143e46d4240b6643bf36dc48c5f2ef3d00e",
+    "210096.jpg": "325fb83a66596b9ee0889a87f6afcfcaa274ab10c17aa3b0b4fec2dadc95d52c",
+    "210080.jpg": "288231805f82806407ab7b908cfd1d291a98a3c8e4559164795844438b58eb2a",
+    "210103.jpg": "28b76606037f4dde8cad01c2624ea678d0e1e30c35cc5a919a3b31c90d640a6f",
+    "210068.jpg": "a3e8097ca2075c4fd818e3653dd9617a2575d14e5a850c9239614ae9719cc6d0",
+    "210090.jpg": "c3638f21a88cbe5808eb7a9cefa382e804389560e02300e98db300e76461e1ad",
+    "210091.jpg": "98b14486d08b032c671d5eb489ab6b7bd0d6f67f85207c0a0402565f4f8bb3dd",
+    "210003.jpg": "bd8e11ff34833beca442519fe8e2431476f5d72e305534f5a5d709ac8fccc843"
+  },
+  "numberEffects": [
+    {
+      "folder": "04-2024-round-1",
+      "number": 15,
+      "page": 162,
+      "reference": "private/v3/v43-2024r1-review/ownership-retry4.json",
+      "printedAnswer": 1,
+      "answerOutcome": "number-retry-effect",
+      "expectedRegions": [
+        {
+          "page": 162,
+          "source": "210090.jpg",
+          "box": [
+            0.5013,
+            0.52625,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 163,
+          "source": "210091.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4605,
+            0.311375
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "04-2024-round-1",
+      "number": 16,
+      "page": 163,
+      "reference": "private/v3/v43-2024r1-review/ownership-retry4.json",
+      "printedAnswer": 4,
+      "answerOutcome": "number-retry-effect",
+      "expectedRegions": [
+        {
+          "page": 163,
+          "source": "210091.jpg",
+          "box": [
+            0,
+            0.424375,
+            0.4605,
+            0.91825
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 4,
+      "page": 75,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 4,
+      "answerOutcome": "number-retry-effect",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.0882079851439183,
+            0.5540453074433657,
+            0.4712163416898793,
+            0.7938511326860841
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.05988857938718663,
+            0.44401294498381877,
+            0.46982358402971214,
+            0.5533980582524272
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 5,
+      "page": 75,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 2,
+      "answerOutcome": "number-retry-effect",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.5190343546889508,
+            0.09482200647249191,
+            0.9099350046425255,
+            0.34627831715210355
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.05988857938718663,
+            0.7944983818770227,
+            0.46982358402971214,
+            0.9197411003236245
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 6,
+      "page": 75,
+      "reference": "private/banks/2025-02-07-full/review-coordinates.json",
+      "printedAnswer": 1,
+      "answerOutcome": "number-retry-effect",
+      "expectedRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.5250696378830083,
+            0.48284789644012943,
+            0.9131847725162489,
+            0.9171521035598705
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 75,
+          "source": "210003.jpg",
+          "box": [
+            0.4948932219127205,
+            0.3485436893203884,
+            0.9117920148560817,
+            0.4802588996763754
+          ]
+        }
+      ],
+      "forbidden": []
+    }
+  ]
+}

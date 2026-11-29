@@ -12,6 +12,7 @@ import time
 import uuid
 import zipfile
 import pypdfium2 as pdfium
+from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parent
 _SAVE_LOCK=threading.Lock()
@@ -23,6 +24,8 @@ def fingerprint(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 def page_image(doc, n, width=1700):
+    if isinstance(doc, JpgDocument):
+        return doc.image(n, width)
     page = doc[n-1]
     try:
         bitmap = page.render(scale=width/page.get_width())
@@ -48,6 +51,62 @@ def question(number, area, meta):
 def project(path):
     return dict(format=1,id=str(uuid.uuid4()),title=path.stem,version=1,pdf=str(path.resolve()),
                 pdfId=fingerprint(path),questions=[],cursor=1,rules=[],settings={})
+
+def jpg_project(root):
+    from v3.source_files import safe_path
+    root = Path(root).resolve()
+    def natural(name):
+        return [int(part) if part.isdigit() else part.casefold()
+                for part in re.split(r'(\d+)', name)]
+    paths = [p.relative_to(root) for p in root.rglob('*')
+             if p.is_file() and p.suffix.lower() in ('.jpg', '.jpeg')]
+    if len({p.name.casefold() for p in paths}) != len(paths):
+        paths.sort(key=lambda p: (natural(p.parent.as_posix()), natural(p.name), p.as_posix()))
+    else:
+        paths.sort(key=lambda p: (natural(p.name), p.as_posix()))
+    if not paths:
+        raise ValueError('선택한 폴더에 JPG 또는 JPEG 파일이 없습니다.')
+    pages = [dict(file=p.as_posix(), sha256=fingerprint(safe_path(root, p.as_posix()))) for p in paths]
+    return dict(format=1, id=str(uuid.uuid4()), title=root.name, version=1, sourceType='jpg',
+                jpgRoot=str(root), jpgPages=pages, pdfId=sha(json.dumps(pages, ensure_ascii=False).encode()),
+                questions=[], cursor=1, rules=[], settings={})
+
+
+class JpgDocument:
+    def __init__(self, proj):
+        from v3.source_files import safe_path
+        self.pages = [(safe_path(proj['jpgRoot'], page['file']), page['sha256']) for page in proj['jpgPages']]
+
+    def __len__(self):
+        return len(self.pages)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+    def close(self):
+        pass
+
+    def image(self, n, width):
+        if not 1 <= n <= len(self):
+            raise ValueError('원본 이미지 쪽 범위 오류')
+        path, expected = self.pages[n-1]
+        data = path.read_bytes()
+        if sha(data) != expected:
+            raise ValueError(f'저장 이후 원본 이미지가 변경됐습니다: {path.name}')
+        with Image.open(io.BytesIO(data)) as source:
+            if source.format != 'JPEG':
+                raise ValueError(f'JPEG 이미지가 아닙니다: {path.name}')
+            image = source.convert('RGB')
+        if width and image.width > width:
+            image.thumbnail((width, round(image.height * width / image.width)), Image.Resampling.LANCZOS)
+        return image
+
+
+def open_document(proj):
+    return JpgDocument(proj) if proj.get('sourceType') == 'jpg' else pdfium.PdfDocument(proj['pdf'])
 
 def save_json(path, obj):
     with _SAVE_LOCK:
@@ -102,18 +161,21 @@ def checks(q):
 
 def export(proj,path):
     path=Path(path)
-    if path.suffix.lower()=='.pdf' or path.resolve()==Path(proj['pdf']).resolve():
+    jpg = proj.get('sourceType') == 'jpg'
+    if jpg and (path.suffix.lower() != '.zip' or Path(proj['jpgRoot']).resolve() in path.resolve().parents):
+        raise ValueError('JPG 원본 폴더 밖에 ZIP으로 저장하세요.')
+    if not jpg and (path.suffix.lower()=='.pdf' or path.resolve()==Path(proj['pdf']).resolve()):
         raise ValueError('원본 PDF 경로에는 문제은행을 저장할 수 없습니다.')
-    questions=proj['questions']
+    questions=[q for q in proj['questions'] if q['status']=='ready'] if jpg else proj['questions']
     if not questions:
-        raise ValueError('문항이 없습니다.')
+        raise ValueError('원문 대조를 완료해 사용 가능으로 표시한 문항이 없습니다.' if jpg else '문항이 없습니다.')
     groups={}
     for q in questions:
         group=tuple(q[k] for k in ('certificate','year','round','subject'))
         groups.setdefault(group,{}).setdefault(int(q['number']),[]).append(q['id'])
     metadata={k:proj[k] for k in ('format','id','title','version','pdfId')}
     metadata.update(questions=[],hashes={})
-    doc=pdfium.PdfDocument(proj['pdf'])
+    doc=open_document(proj)
     path=Path(path)
     try:
         with tempfile.NamedTemporaryFile(dir=path.parent,delete=False,suffix='.tmp') as out:
@@ -126,15 +188,22 @@ def export(proj,path):
                 nums=groups[tuple(q[k] for k in ('certificate','year','round','subject'))]
                 n=int(q['number'])
                 if len(nums[n])>1:q['reasons'].append('중복 번호')
-                if n>min(nums) and n-1 not in nums:q['reasons'].append('앞 문항 번호 누락')
+                if not jpg and n>min(nums) and n-1 not in nums:q['reasons'].append('앞 문항 번호 누락')
+                if jpg and q['reasons']:
+                    raise ValueError(f"{n}번: {' / '.join(q['reasons'])}")
                 if q['reasons']:q['status']='review'
                 for kind,field in [('areas','images'),('solutions','explanations')]:
                     q[field]=[]
                     for i,(p,box) in enumerate(src[kind]):
                         if last!=p:
-                            img=page_image(doc,p)
+                            img=page_image(doc,p,None if jpg else 1700)
                             last=p
                         cut=crop_image(img,box)
+                        if jpg:
+                            gray = cut.convert('L')
+                            histogram = gray.histogram()
+                            if sum(histogram[:190]) < max(4, gray.width*gray.height*.0001) or ImageStat.Stat(gray).stddev[0] < 1:
+                                raise ValueError(f"{q['number']}번 {p}쪽: 빈 이미지가 포함됐습니다. 원본 영역을 확인하세요.")
                         data=io.BytesIO()
                         cut.save(data,format='PNG')
                         name=f"images/{q['id']}-{field}-{i}.png"
@@ -225,11 +294,13 @@ def detect(doc,n,cols,meta,references=()):
     templates=solution_templates(doc,references,cols)
     for c in range(cols):
         left,right=((0,1) if cols==1 else ((0,.52) if c==0 else (.52,1)))
-        page=doc[n-1]
-        try:
-            lines=native_lines(page,left,right)
-        finally:
-            page.close()
+        lines=[]
+        if not isinstance(doc, JpgDocument):
+            page=doc[n-1]
+            try:
+                lines=native_lines(page,left,right)
+            finally:
+                page.close()
         native=any(re.search(r'①|②|정답|해설|해답',row[0]) for row in lines)
         if not native:lines=ocr_lines(crop_image(img,[left,0,right,1]))
         starts=[]

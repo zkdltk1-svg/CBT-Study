@@ -1,4 +1,5 @@
 """Group unresolved answer candidates without interpreting flags as truth."""
+from v3.source_files import resolve_source
 import argparse
 import collections
 import json
@@ -17,7 +18,7 @@ def run(source,markers,results,continuations,out):
     for page in report['pages']:
         pending=[q for q in page['regions'] if not q['answerCandidates']]
         if not pending:continue
-        image=read_image(source/page['file']);gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY);h,w=gray.shape
+        image=read_image(resolve_source(source, page['file']));gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY);h,w=gray.shape
         pil=Image.fromarray(cv2.cvtColor(image,cv2.COLOR_BGR2RGB));info=layout(pil);pil.close()
         gutter=info['gutter'] if info['columns']==2 else .5
         labels=template_hits(gray,read_gray(markers/'answer-label.png'),.75)

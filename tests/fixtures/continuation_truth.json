@@ -1,0 +1,431 @@
+{
+  "format": 1,
+  "scope": "Development regression only, not independent accuracy",
+  "reviewDate": "2026-11-27",
+  "sourceDirectory": "private/input/찐합격 소방설비기사 7개년 과년도 전기1-7 필기",
+  "sourceSha256": {
+    "210048.jpg": "e57ade1e1085ee01e5d08e3af2ae99e2a35461153de544e08ac12114da344ef9",
+    "210049.jpg": "823e2fc06cfad31ed598124c5c15bf43e7ed2103a12594608819c8e688a8d1a3",
+    "210127.jpg": "ef17fc1bc545dcda6f4cb773824c667d7c83c8f016adbf36bf6ac31a32ae25cb",
+    "210128.jpg": "59905c49259cc7d5c701e74b268b2f9a90463da28ed8ac283b88f356d6665c8e",
+    "210136.jpg": "d46b2f161f5c3b14b9521c826b8fed24d02c8044dfe1fd3dd7bbd57314cfd5cb",
+    "210153.jpg": "a142fc26f9b05a0905e2a1da6f8a63a2c37a6817dffb0808eb547d9660038920",
+    "210154.jpg": "58b5171e1de37838b4b3a12a5ab0933fccb0758220202bf3c8e49b0981a7ae90",
+    "210161.jpg": "47583cf6f4b3321cdf83f1f00e85f772d3ad043163edf1168b994a5c064efcc2",
+    "210162.jpg": "eba508c22b0a739c0e4fb7985d233e0e839a3e38a08e7912a0ffd7fd71e387df",
+    "210314.jpg": "968924e3d5fcc5e2edc41fbaf72e1d97ddf66f5e6be5379a7f72afc03eada1c8",
+    "210315.jpg": "a82b2a8e83f4ab628b2d03a139fd6258586b3a9d45d038d159d17a402a6ac64b",
+    "210316.jpg": "41ec894836ec153d8514883dd2808bf1bd6db178dc349f023287a88256ceba91"
+  },
+  "cases": [
+    {
+      "id": "2022-r4-q26",
+      "folder": "12-2022-round-4",
+      "page": 386,
+      "number": 26,
+      "category": "development-failure",
+      "reference": "private/v3/v43-resume-2022-links/ownership.json",
+      "answer": 2,
+      "expected": [
+        {
+          "page": 386,
+          "source": "210314.jpg",
+          "box": [
+            0.4991,
+            0.80375,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 387,
+          "source": "210315.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4542,
+            0.94
+          ]
+        },
+        {
+          "page": 387,
+          "source": "210315.jpg",
+          "box": [
+            0.4542,
+            0.08,
+            1,
+            0.397
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 387,
+          "box": [
+            0.5,
+            0.405,
+            1,
+            0.91
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2025-r2-q63",
+      "folder": "02-2025-round-2",
+      "page": 120,
+      "number": 63,
+      "category": "development-failure",
+      "reference": "private/v3/v43-2025r2-separated/ownership.json",
+      "answer": 2,
+      "expected": [
+        {
+          "page": 120,
+          "source": "210048.jpg",
+          "box": [
+            0,
+            0.7775,
+            0.4991,
+            0.900625
+          ]
+        },
+        {
+          "page": 120,
+          "source": "210048.jpg",
+          "box": [
+            0.4991,
+            0.08,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 121,
+          "source": "210049.jpg",
+          "box": [
+            0,
+            0.08,
+            0.464,
+            0.368875
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 121,
+          "box": [
+            0,
+            0.38,
+            0.46,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2024-r2-q44",
+      "folder": "05-2024-round-2",
+      "page": 199,
+      "number": 44,
+      "category": "development-failure",
+      "reference": "private/v3/v43-2024r2-review/ownership-retry3.json",
+      "answer": 1,
+      "expected": [
+        {
+          "page": 199,
+          "source": "210127.jpg",
+          "box": [
+            0.4659,
+            0.265625,
+            1,
+            0.84
+          ]
+        },
+        {
+          "page": 200,
+          "source": "210128.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5018,
+            0.310125
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 199,
+          "box": [
+            0.47,
+            0.915,
+            1,
+            1
+          ]
+        },
+        {
+          "page": 200,
+          "box": [
+            0,
+            0.32,
+            0.5,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2024-r3-q38",
+      "folder": "06-2024-round-3",
+      "page": 225,
+      "number": 38,
+      "category": "development-failure",
+      "reference": "private/v3/v43-2024r3-review/ownership-reviewed38.json",
+      "answer": 4,
+      "expected": [
+        {
+          "page": 225,
+          "source": "210153.jpg",
+          "box": [
+            0,
+            0.66625,
+            0.4645,
+            0.94
+          ]
+        },
+        {
+          "page": 225,
+          "source": "210153.jpg",
+          "box": [
+            0.5,
+            0.08,
+            0.998,
+            0.915
+          ]
+        },
+        {
+          "page": 226,
+          "source": "210154.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5013,
+            0.181375
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 225,
+          "box": [
+            0.5,
+            0.92,
+            1,
+            1
+          ]
+        },
+        {
+          "page": 226,
+          "box": [
+            0,
+            0.19,
+            0.5,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2022-r4-q24",
+      "folder": "12-2022-round-4",
+      "page": 386,
+      "number": 24,
+      "category": "same-page-two-columns",
+      "reference": "private/v3/v43-resume-2022-links/ownership.json",
+      "answer": 3,
+      "expected": [
+        {
+          "page": 386,
+          "source": "210314.jpg",
+          "box": [
+            0,
+            0.575,
+            0.4991,
+            0.880625
+          ]
+        },
+        {
+          "page": 386,
+          "source": "210314.jpg",
+          "box": [
+            0.4991,
+            0.08,
+            1,
+            0.19075
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "2022-r4-q25",
+      "folder": "12-2022-round-4",
+      "page": 386,
+      "number": 25,
+      "category": "single-fragment",
+      "reference": "private/v3/v43-resume-2022-links/ownership.json",
+      "answer": 3,
+      "expected": [
+        {
+          "page": 386,
+          "source": "210314.jpg",
+          "box": [
+            0.4991,
+            0.34125,
+            1,
+            0.598875
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "2022-r4-q27",
+      "folder": "12-2022-round-4",
+      "page": 387,
+      "number": 27,
+      "category": "next-page",
+      "reference": "private/v3/v43-resume-2022-links/ownership.json",
+      "answer": 3,
+      "expected": [
+        {
+          "page": 387,
+          "source": "210315.jpg",
+          "box": [
+            0.4542,
+            0.555625,
+            1,
+            0.90625
+          ]
+        },
+        {
+          "page": 388,
+          "source": "210316.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5072,
+            0.2595
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "2024-r3-q40",
+      "folder": "06-2024-round-3",
+      "page": 226,
+      "number": 40,
+      "category": "adjacent-subject-heading",
+      "reference": "private/v3/v43-2024r3-review/ownership-reviewed38.json",
+      "answer": 2,
+      "expected": [
+        {
+          "page": 226,
+          "source": "210154.jpg",
+          "box": [
+            0.5013,
+            0.08,
+            1,
+            0.44075
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 226,
+          "box": [
+            0.52,
+            0.455,
+            1,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2024-r2-q69",
+      "folder": "05-2024-round-2",
+      "page": 208,
+      "number": 69,
+      "category": "question-before-next-column-explanation",
+      "reference": "private/v3/v43-2024r2-review/ownership-retry3.json",
+      "answer": 1,
+      "expected": [
+        {
+          "page": 208,
+          "source": "210136.jpg",
+          "box": [
+            0.5036,
+            0.08,
+            1,
+            0.223875
+          ]
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "2024-r3-q65",
+      "folder": "06-2024-round-3",
+      "page": 233,
+      "number": 65,
+      "category": "affected-development-case",
+      "reference": "private/v3/continuation-regression-20261127/batch-before/06-2024-round-3/glyph/ownership.json",
+      "answer": 1,
+      "expected": [
+        {
+          "page": 233,
+          "source": "210161.jpg",
+          "box": [
+            0.4699,
+            0.730625,
+            1,
+            0.85
+          ]
+        },
+        {
+          "page": 234,
+          "source": "210162.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5013,
+            0.91
+          ]
+        },
+        {
+          "page": 234,
+          "source": "210162.jpg",
+          "box": [
+            0.5013,
+            0.08,
+            1,
+            0.4245
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 234,
+          "box": [
+            0,
+            0.92,
+            0.5,
+            1
+          ]
+        }
+      ],
+      "referenceNote": "Middle column manually checked against source on 2026-11-27; prior fragment endpoints reused. Not a reviewed bank addition."
+    }
+  ]
+}

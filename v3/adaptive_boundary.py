@@ -1,4 +1,5 @@
 """Experimental visual boundary suggestions; never approves an item."""
+from v3.source_files import resolve_source
 import argparse
 import collections
 import json
@@ -59,7 +60,7 @@ def run(source,ownership,out):
     for q in questions:pages[q['page']].append(q)
     out.mkdir(parents=True);(out/'debug').mkdir(); results=[];started=time.perf_counter()
     for page,items in sorted(pages.items()):
-        image=read_image(source/items[0]['source']);gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY);h,w=gray.shape
+        image=read_image(resolve_source(source, items[0]['source']));gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY);h,w=gray.shape
         for q in items:
             if not q['question_regions'] or not q['solution_regions']:continue
             nearby=[z for z in items if z['col']==q['col'] and z['number']!=q['number']]

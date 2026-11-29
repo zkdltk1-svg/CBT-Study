@@ -38,10 +38,10 @@ function home(){
  homeShown=true;current=null;view.replaceChildren(E('h1','학습 서재'));let grid=E('div','','grid');view.append(grid);let left=E('div'),right=E('div');grid.append(left,right);
  let list=section(left,'내 문제은행');let bs=banks();let bank=bs.find(b=>b.id===selected)||bs[0];
  if(!bank)list.append(E('p','교재에서 변환한 ZIP을 가져오거나 예제 3문항으로 시작하세요.'));
- for(let b of bs)list.append(button(b.title+' · '+b.questions.filter(q=>q.status==='ready').length+'문항',()=>{selected=b.id;filters={};home()},b===bank?'selected':''));
+ for(let b of bs)list.append(button(b.title+' · '+b.questions.filter(studyEligible).length+'문항',()=>{selected=b.id;filters={};home()},b===bank?'selected':''));
  list.append(button('문제은행 가져오기',()=>pick('.zip',loadZip)),button('예제 가져오기',async()=>loadZip(await(await fetch('sample.zip')).blob())));
  if(bank){
- let panel=section(left,'문제 풀이');const qs=bank.questions.filter(q=>q.status==='ready');let opts={};
+ let panel=section(left,'문제 풀이');const qs=bank.questions.filter(studyEligible);let opts={};
  for(let [k,t] of [['year','연도'],['round','회차'],['subject','과목']]){
  let vals=[...new Set(qs.map(q=>String(q[k])))];opts[k]=select(panel,t,[['','전체'],...vals.map(v=>[v,v])],filters[k]||'');opts[k].onchange=()=>filters[k]=opts[k].value}
  let search=E('input');search.type='search';search.placeholder='문항 번호·내용·태그';field(panel,'검색',search);
@@ -91,7 +91,7 @@ async function restore(file){
 }
 const active=()=>records.get('s:'+current);
 async function change(mut){let old=active(),s=structuredClone(old);mut(s);s.updated=Date.now();s.resultTimes??={};for(let id of s.ids)if(s.results[id]!==old.results[id])s.resultTimes[id]=s.updated;await commit([[sessionKey(s),s]]);show()}
-function grade(q,a){if(a===undefined||a==='')return '미응답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
+function grade(q,a){if(!auditAllowsStudy(q))return '채점 제외';if(a===undefined||a==='')return '미응답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
 async function finish(auto=false){let s=active();if(!s||s.done)return;
  let blank=s.ids.filter(id=>s.answers[id]===undefined||s.answers[id]==='').length;if(!auto&&!confirm('미응답 '+blank+'문항 · 제출할까요?'))return;
  let bank=records.get(s.bank);await change(t=>{t.done=true;for(let id of t.ids){let q=bank.questions.find(q=>q.id===id);t.results[id]??=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id])}});msg(auto?'제한시간 종료 · 자동 제출':'제출 완료')}

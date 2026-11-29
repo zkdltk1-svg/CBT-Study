@@ -1,4 +1,5 @@
 """Compare proposed boundaries to previously reviewed source-derived crops."""
+from v3.source_files import resolve_source
 import argparse
 import json
 from pathlib import Path
@@ -14,7 +15,7 @@ def compare(source,baseline,adaptive,decisions):
         if b is None:
             rows.append(dict(page=key[0],number=key[1],status='missing'));continue
         box=a['question_regions'][0]['box'];p=b['questionBox']
-        with Image.open(source/a['source']) as im:
+        with Image.open(resolve_source(source, a['source'])) as im:
             gray=np.asarray(im.convert('L'));h,w=gray.shape
             y0=round(min(box[1],p[1])*h);y1=round(max(box[1],p[1])*h)
             x0=round(box[0]*w);x1=round(box[2]*w)

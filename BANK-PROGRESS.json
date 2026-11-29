@@ -39,7 +39,8 @@
     "expected_date": "Confirmed from printed heading: 2025-05-21, second written sitting; no question extraction or verification has started.",
     "instructions": "Read saved manifest; do not reanalyze the completed 80 questions. Review next 10-20 source JPGs, record exact boxes and printed answers. Crop from original resolution PNG. Do not copy previous answer sequences. Reuse build packaging schema, not prior page geometry.",
     "confirmed_subject": "소방원론 (first subject only; verify subsequent headings in the source)",
-    "state": "identified_only_not_extracted_or_verified"
+    "state": "2024_round3_first_40_reviewed_app_verified",
+    "resume": "2024 round 3: continue at question 41 using private/v3/v43-2024r3-review/ownership-reviewed38.json and private/v3/v43-2024-r3-review-first40.json."
   },
   "remaining": {
     "all_other_sittings": "unverified",
@@ -52,5 +53,96 @@
     "full_app_test": ".venv/Scripts/python.exe private/work/direct-bank/verify_app.py --full",
     "verification": "Read BANK-VERIFICATION.md and compare output with source before updating completion state."
   },
-  "state_safety": "Do not mark full_book_complete true until all required sittings are source reviewed, cropped and app verified. Packaging alone is not approval."
+  "state_safety": "Do not mark full_book_complete true until all required sittings are source reviewed, cropped and app verified. Packaging alone is not approval.",
+  "v3_reviewed_track": {
+    "updated": "2026-11-27",
+    "automatic_approved": 0,
+    "source_reviewed_app_verified_total": 680,
+    "note": "Directly crafted 2025 first sitting is a separate track. V3 banks retain prior bank and question IDs. Expected total excludes front theory and index.",
+    "sittings": [
+      {
+        "year": 2021,
+        "round": 1,
+        "questions": 80,
+        "bank": "private/v3/v41-2021-reviewed.zip",
+        "browser": "private/v3/v41-2021-browser.json"
+      },
+      {
+        "year": 2021,
+        "round": 2,
+        "questions": 80,
+        "bank": "private/v3/v43f-2021-round2-reviewed.zip",
+        "browser": "private/v3/v43f-r2-browser.json",
+        "upgrade": "private/v3/v43f-r2-upgrade.json"
+      },
+      {
+        "year": 2021,
+        "round": 4,
+        "questions": 80,
+        "bank": "private/v3/v43g-2021-round4-reviewed.zip",
+        "browser": "private/v3/v43g-r4-browser.json",
+        "upgrade": "private/v3/v43g-r4-upgrade.json"
+      },
+      {
+        "year": 2022,
+        "round": 4,
+        "questions": 80,
+        "bank": "private/v3/v43i-2022-round4-reviewed.zip",
+        "browser": "private/v3/v43i-2022-browser.json",
+        "upgrade": "private/v3/v43i-2022-upgrade.json"
+      },
+      {
+        "year": 2025,
+        "round": 2,
+        "questions": 80,
+        "bank": "private/v3/v43-2025-round2-full80.zip",
+        "browser": "private/v3/v43-2025-r2-full80-browser.json",
+        "review": "private/v3/v43-2025-r2-review-full80.json",
+        "upgrade": "private/v3/v43-2025-r2-full80-upgrade.json"
+      },
+      {
+        "year": 2025,
+        "round": 3,
+        "questions": 80,
+        "bank": "private/v3/v43-2025-round3-full80.zip",
+        "browser": "private/v3/v43-2025-r3-full80-browser.json",
+        "review": "private/v3/v43-2025-r3-review-full80.json",
+        "upgrade": "private/v3/v43-2025-r3-full80-upgrade.json"
+      },
+      {
+        "year": 2024,
+        "round": 1,
+        "questions": 80,
+        "bank": "private/v3/v43-2024-round1-full80.zip",
+        "browser": "private/v3/v43-2024-r1-full80-browser.json",
+        "review": "private/v3/v43-2024-r1-review-full80.json",
+        "upgrade": "private/v3/v43-2024-r1-full80-upgrade.json"
+      },
+      {
+        "year": 2024,
+        "round": 2,
+        "questions": 80,
+        "bank": "private/v3/v43-2024-round2-full80.zip",
+        "browser": "private/v3/v43-2024-r2-full80-browser.json",
+        "review": "private/v3/v43-2024-r2-review-full80.json",
+        "upgrade": "private/v3/v43-2024-r2-full80-upgrade.json"
+      },
+      {
+        "year": 2024,
+        "round": 3,
+        "questions": 40,
+        "bank": "private/v3/v43-2024-round3-first40-v2.zip",
+        "browser": "private/v3/v43-2024-r3-first40-v2-browser.json",
+        "review": "private/v3/v43-2024-r3-review-first40.json",
+        "upgrade": "private/v3/v43-2024-r3-first40-v2-upgrade.json"
+      }
+    ],
+    "whole_book_candidate_survey": "private/v3/v43-book-candidates",
+    "exam_catalog": "private/v3/v43d-book-catalog.json",
+    "full_book_complete": false,
+    "exam_inventory": "V4.3-EXAM-INVENTORY.md",
+    "sitting_count": 21,
+    "expected_exam_questions": 1680,
+    "candidate_extraction": "private/v3/v43-book-extractions"
+  }
 }

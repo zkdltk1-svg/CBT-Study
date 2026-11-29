@@ -41,3 +41,27 @@ let prior=exec("all('b:')[0]");let updated=structuredClone(prior);updated.versio
 ctx.conflict={...updated,title:'충돌'};await assert.rejects(exec('merge([[bankKey(conflict),conflict]])'));
 for(const f of ['private/work/choice.zip','private/work/written.zip'])if(fs.existsSync(f))await load(f);
 console.log('PASS ZIP/hash, duplicate, study, self-grade, wrong review, bookmark, exam concealment, resume, expiration, blank, full backup, restore, conflicts, quota adapter, historical snapshots.');
+
+// Synthetic source-bound reviews. No fixture here is a real source approval.
+ctx.audited=structuredClone(prior);
+exec(`audited.questions=audited.questions.slice(0,1);const aq=audited.questions[0];
+ aq.answer={kind:'single',ids:[2],page:1};aq.status='ready';
+ aq.provenance={reviewPolicy:'source-bound-v1'};
+ aq.sourceReviewAudit={schema:1,fingerprint:'a'.repeat(64),reviewFingerprint:'a'.repeat(64),
+ automaticApproval:false,reviewedAnswer:2,requiredExplanation:true,sourceCompared:true,
+ boundariesChecked:true,answerOwnershipChecked:true,reviewer:'SYNTHETIC TEST ONLY',
+ sourceHashes:{'source.png':'b'.repeat(64)},imageHashes:audited.hashes,
+ images:aq.images,explanations:aq.explanations,answerAudit:{acceptedValue:null},
+ qualityWarnings:[{code:'answer-glyph-disagreement'}],continuationWarnings:[],artifactWarnings:[],
+ warningCodes:['answer-glyph-disagreement','answer-not-accepted'],resolutions:[]};`);
+assert.throws(()=>exec('checkBank(audited)'),/재검수/);
+assert.equal(exec('studyEligible(aq)'),false);
+assert.equal(exec('grade(aq,2)'),'채점 제외');
+exec("aq.sourceReviewAudit.resolutions=aq.sourceReviewAudit.warningCodes.map(code=>({code,outcome:'source-verified',reason:'synthetic explicit source check'}))");
+exec('checkBank(audited)');assert.equal(exec('studyEligible(aq)'),true);assert.equal(exec('grade(aq,2)'),'정답');
+exec('aq.answer.ids=[3]');assert.throws(()=>exec('checkBank(audited)'));assert.equal(exec('grade(aq,3)'),'채점 제외');
+exec('aq.answer.ids=[2];const savedExp=aq.explanations;aq.explanations=[]');assert.throws(()=>exec('checkBank(audited)'));
+exec("aq.sourceReviewAudit.requiredExplanation=false;aq.sourceReviewAudit.explanationAbsenceEvidence='synthetic source absence';aq.sourceReviewAudit.explanations=[]");
+exec('checkBank(audited)');assert.equal(exec('grade(aq,2)'),'정답');
+exec('delete aq.sourceReviewAudit');assert.throws(()=>exec('checkBank(audited)'));assert.equal(exec('studyEligible(aq)'),false);
+console.log('PASS source-bound review, unresolved grading exclusion, image requirement, explicit absence and legacy compatibility.');

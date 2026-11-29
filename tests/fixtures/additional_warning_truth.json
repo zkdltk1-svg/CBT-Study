@@ -1,0 +1,1969 @@
+{
+  "scope": "Additional warning development regression: source-reviewed targets and frozen neighbours; not independent accuracy",
+  "sourceDirectory": "private/input/찐합격 소방설비기사 7개년 과년도 전기1-7 필기",
+  "sourceSha256": {
+    "210198.jpg": "5004b4c25e4e92ddc2012947dc8d94a5f7f9bc81e8ef193acbbb5517fae6968b",
+    "210214.jpg": "011cbead13c56ce2434192c10970a234dadafc44229f01a4e1a6070d02d96bc5",
+    "210222.jpg": "0fafe3db4549d572dd1115bd54a48ba2f1b6e3381a3802aa1aa66eaf0f1f7c93",
+    "210223.jpg": "b3f769794af791bb7c41d4539f03417a6ea6b0f7c7409bfc5fb6e43aa0c94729",
+    "210225.jpg": "be92242618d7e17e199f793bbf738d9e1d17a475f32f5c1038fb23c7b80987cc",
+    "210226.jpg": "e1a9cfb181ae885903053645c3e4bdd4531d320d43dd9b714c0a9139da7ce8f1",
+    "210285.jpg": "61a2e7d4eda4922e7f5786c2a0cf45b53abdeca34cce7f510a644b70c813d8bd",
+    "210286.jpg": "806f8e9039a937e74f753e3be2445c2a743387cb1cdcd06ee0e10db0fc99dae2",
+    "210291.jpg": "d25190ee2673a434dd1a75fa2bf875ebeae584c4ffbfeeef332a28c81b6c9951",
+    "210292.jpg": "8e0fc6b3107b9b0c1db48e563f7cd4fa1aa41c38a7d26d1b82b4a9201ec0b77f",
+    "210293.jpg": "ff4589339a2dbf617c2a8382453260f6b3adcdc0eda8a5b8312c4ba21fdbe882",
+    "210294.jpg": "49f3fd60dd3a27221f09f1b768b137feeb04fede7ee2a92a2e5403214b06d7bf",
+    "210295.jpg": "8a723bda088965252089ddd4ff7bd958dfafda9d8d7dc07a3fe9c99923833e0c",
+    "210365.jpg": "0ede3aadd958fa41c537747f8cbcb6d0122cad51e77f0da84aef84b64909a920",
+    "210382.jpg": "15109d97c8505453675dfa25b8e9897f2baa64dc4bf30197e9958aa7aa6ec124",
+    "210383.jpg": "11d17fe996c76d6d0c33ddbf72ef0d9d0e9152eacab24bf9a1048dacea79d753",
+    "210384.jpg": "7fac68014b5ef5bdeaa1b117798cb65e5b47356218c15bc9b19720120c41b533",
+    "210438.jpg": "3bcbe86bf988f94e3e101d294da2a8ae7d39907f9c68eb286719fed8a6e94445",
+    "210439.jpg": "dc955d7bda389c192702a48b9af69b43549e5a3611e13ce24e4b5822a5459da0",
+    "210440.jpg": "ba683500c203d282e5a93ee2663eed240dae42a26aa374920f56cc0155551f84",
+    "210441.jpg": "2ef6687b68d678b6074a28aef4dc35798bd4c8c20bf7705e5febb3866849b750",
+    "210170.jpg": "7b498ccf3729ee68c3fbb1b0e2d470ad57a2bf771490b9ae83d08835512b5c50",
+    "210171.jpg": "447467e2b5c6d64bfbc4760fd84fae32d752f58e095353d3b0f055eb0598d75d",
+    "210196.jpg": "f4b0d849103b6f21c284221899655c6276b6d2fca9ba6c588ab6cf50c4f8e41f",
+    "210002.jpg": "362ed5d2f609d6e56ec4748a452a590dca75c4c7acf3347a0ddf3e538822c5f1",
+    "210306.jpg": "68eb5e9390933682279a7c397dcc1229bbfab7ed7ab12811c4f2c8228967d937",
+    "210527.jpg": "26e1e78eadc9a9a64b12d39bfa805681a5e6d66d8ec9f949878fa481d689a0ba",
+    "210528.jpg": "857a0440ee9b7b3d7bf9fdc13abfcbd858c9fefb9fc91aeb96ca382bcf913c10"
+  },
+  "cases": [
+    {
+      "folder": "08-2023-round-2",
+      "number": 10,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0,
+            0.4825,
+            0.496,
+            0.710125
+          ]
+        },
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0.44693171608265947,
+            0.710125,
+            0.496,
+            0.726375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0,
+            0.349875,
+            0.496,
+            0.4825
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "08-2023-round-2",
+      "number": 11,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0,
+            0.799375,
+            0.496,
+            0.906875
+          ]
+        },
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0.496,
+            0.08,
+            1,
+            0.25325
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0,
+            0.7235693501454898,
+            0.44893171608265947,
+            0.735
+          ]
+        },
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0,
+            0.735,
+            0.496,
+            0.799375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-development-target"
+    },
+    {
+      "folder": "08-2023-round-2",
+      "number": 12,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0.496,
+            0.349375,
+            1,
+            0.777625
+          ]
+        },
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0.8853863432165319,
+            0.777625,
+            1,
+            0.793875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 270,
+          "source": "210198.jpg",
+          "box": [
+            0.496,
+            0.253625,
+            1,
+            0.349375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "08-2023-round-2",
+      "number": 59,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0,
+            0.386875,
+            0.4973,
+            0.63325
+          ]
+        },
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0.44823741007194245,
+            0.63325,
+            0.4973,
+            0.650125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0,
+            0.094875,
+            0.4973,
+            0.386875
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "08-2023-round-2",
+      "number": 60,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0.4973,
+            0.1325,
+            1,
+            0.4095
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0,
+            0.6455,
+            0.45023741007194246,
+            0.65625
+          ]
+        },
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0,
+            0.65625,
+            0.4973,
+            0.906875
+          ]
+        },
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0.4973,
+            0.08,
+            1,
+            0.1325
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-development-target"
+    },
+    {
+      "folder": "08-2023-round-2",
+      "number": 61,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0.4973,
+            0.58,
+            1,
+            0.915125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 286,
+          "source": "210214.jpg",
+          "box": [
+            0.4973,
+            0.463625,
+            1,
+            0.58
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "09-2023-round-4",
+      "number": 2,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 294,
+          "source": "210222.jpg",
+          "box": [
+            0.5054,
+            0.485,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 295,
+          "source": "210223.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4636,
+            0.2845
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 294,
+          "source": "210222.jpg",
+          "box": [
+            0.5054,
+            0.38987499999999997,
+            1,
+            0.485
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "09-2023-round-4",
+      "number": 3,
+      "printedAnswer": 1,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 295,
+          "source": "210223.jpg",
+          "box": [
+            0,
+            0.48375,
+            0.4636,
+            0.787625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 295,
+          "source": "210223.jpg",
+          "box": [
+            0,
+            0.287375,
+            0.4636,
+            0.48375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-development-target"
+    },
+    {
+      "folder": "09-2023-round-4",
+      "number": 4,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 295,
+          "source": "210223.jpg",
+          "box": [
+            0.4636,
+            0.08,
+            1,
+            0.39137500000000003
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 295,
+          "source": "210223.jpg",
+          "box": [
+            0,
+            0.789875,
+            0.4636,
+            0.94
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "09-2023-round-4",
+      "number": 10,
+      "printedAnswer": 1,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 297,
+          "source": "210225.jpg",
+          "box": [
+            0.4735,
+            0.234375,
+            1,
+            0.5345
+          ]
+        },
+        {
+          "page": 297,
+          "source": "210225.jpg",
+          "box": [
+            0.8656199460916442,
+            0.5345,
+            1,
+            0.55075
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 297,
+          "source": "210225.jpg",
+          "box": [
+            0.4735,
+            0.098,
+            1,
+            0.234375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "source-reviewed-adjacent-answer-split"
+    },
+    {
+      "folder": "09-2023-round-4",
+      "number": 11,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 297,
+          "source": "210225.jpg",
+          "box": [
+            0.4735,
+            0.660625,
+            1,
+            0.90075
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 297,
+          "source": "210225.jpg",
+          "box": [
+            0.4735,
+            0.54675,
+            0.8676199460916442,
+            0.5575
+          ]
+        },
+        {
+          "page": 297,
+          "source": "210225.jpg",
+          "box": [
+            0.4735,
+            0.5575,
+            1,
+            0.660625
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [
+        {
+          "page": 297,
+          "box": [
+            0.8706,
+            0.5375,
+            0.93,
+            0.5505
+          ]
+        }
+      ],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-content-recovery",
+      "requiredPriorWarningCodes": [
+        "printed-answer-in-question-image"
+      ]
+    },
+    {
+      "folder": "09-2023-round-4",
+      "number": 12,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 298,
+          "source": "210226.jpg",
+          "box": [
+            0,
+            0.2325,
+            0.4942,
+            0.387625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 298,
+          "source": "210226.jpg",
+          "box": [
+            0,
+            0.096125,
+            0.4942,
+            0.2325
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 23,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 357,
+          "source": "210285.jpg",
+          "box": [
+            0.4758,
+            0.716875,
+            1,
+            0.910625
+          ]
+        },
+        {
+          "page": 358,
+          "source": "210286.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4955,
+            0.43075
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 357,
+          "source": "210285.jpg",
+          "box": [
+            0.4758,
+            0.5111249999999999,
+            1,
+            0.716875
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 24,
+      "printedAnswer": null,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 358,
+          "source": "210286.jpg",
+          "box": [
+            0,
+            0.57375,
+            0.4955,
+            0.923125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 358,
+          "source": "210286.jpg",
+          "box": [
+            0,
+            0.431125,
+            0.4955,
+            0.57375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [
+        "answer-candidate-missing"
+      ],
+      "role": "warning-target",
+      "classification": "unreadable-source-answer-preserved-as-warning"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 25,
+      "printedAnswer": 1,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 358,
+          "source": "210286.jpg",
+          "box": [
+            0.4955,
+            0.21375,
+            1,
+            0.563875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 358,
+          "source": "210286.jpg",
+          "box": [
+            0.4955,
+            0.097375,
+            1,
+            0.21375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 38,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 363,
+          "source": "210291.jpg",
+          "box": [
+            0,
+            0.6475,
+            0.4612,
+            0.94
+          ]
+        },
+        {
+          "page": 363,
+          "source": "210291.jpg",
+          "box": [
+            0.4612,
+            0.08,
+            1,
+            0.522
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 363,
+          "source": "210291.jpg",
+          "box": [
+            0,
+            0.514875,
+            0.4612,
+            0.6475
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 39,
+      "printedAnswer": 1,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 363,
+          "source": "210291.jpg",
+          "box": [
+            0.4612,
+            0.695625,
+            1,
+            0.9025
+          ]
+        },
+        {
+          "page": 364,
+          "source": "210292.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5049,
+            0.340125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 363,
+          "source": "210291.jpg",
+          "box": [
+            0.4612,
+            0.5255,
+            1,
+            0.695625
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 364,
+          "box": [
+            0,
+            0.36,
+            0.5,
+            0.9
+          ]
+        },
+        {
+          "page": 363,
+          "box": [
+            0.5,
+            0.94,
+            1,
+            1
+          ]
+        }
+      ],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-content-recovery"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 40,
+      "printedAnswer": 1,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 364,
+          "source": "210292.jpg",
+          "box": [
+            0,
+            0.501875,
+            0.5049,
+            0.90125
+          ]
+        },
+        {
+          "page": 364,
+          "source": "210292.jpg",
+          "box": [
+            0.5049,
+            0.08,
+            1,
+            0.240125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 364,
+          "source": "210292.jpg",
+          "box": [
+            0,
+            0.34175,
+            0.5049,
+            0.501875
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 45,
+      "printedAnswer": 1,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 365,
+          "source": "210293.jpg",
+          "box": [
+            0.4632,
+            0.501875,
+            1,
+            0.6945
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 365,
+          "source": "210293.jpg",
+          "box": [
+            0.4632,
+            0.3855,
+            1,
+            0.501875
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 46,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 366,
+          "source": "210294.jpg",
+          "box": [
+            0,
+            0.0925,
+            1,
+            0.9095
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 365,
+          "source": "210293.jpg",
+          "box": [
+            0.4632,
+            0.698,
+            1,
+            0.90625
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-development-target"
+    },
+    {
+      "folder": "11-2022-round-2",
+      "number": 47,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 367,
+          "source": "210295.jpg",
+          "box": [
+            0,
+            0.32875,
+            0.4699,
+            0.7995
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 367,
+          "source": "210295.jpg",
+          "box": [
+            0,
+            0.097375,
+            0.4699,
+            0.32875
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "14-2021-round-2",
+      "number": 5,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 437,
+          "source": "210365.jpg",
+          "box": [
+            0,
+            0.214375,
+            0.4646,
+            0.538875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 437,
+          "source": "210365.jpg",
+          "box": [
+            0,
+            0.098,
+            0.4646,
+            0.214375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "14-2021-round-2",
+      "number": 6,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 437,
+          "source": "210365.jpg",
+          "box": [
+            0,
+            0.656875,
+            0.4646,
+            0.881375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 437,
+          "source": "210365.jpg",
+          "box": [
+            0,
+            0.54175,
+            0.4646,
+            0.656875
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-development-target"
+    },
+    {
+      "folder": "14-2021-round-2",
+      "number": 7,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 437,
+          "source": "210365.jpg",
+          "box": [
+            0.4646,
+            0.23375,
+            1,
+            0.518875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 437,
+          "source": "210365.jpg",
+          "box": [
+            0.4646,
+            0.097375,
+            1,
+            0.23375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "14-2021-round-2",
+      "number": 53,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 454,
+          "source": "210382.jpg",
+          "box": [
+            0.5018,
+            0.08,
+            1,
+            0.677625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 454,
+          "source": "210382.jpg",
+          "box": [
+            0,
+            0.746125,
+            0.4548096947935368,
+            0.7568750000000001
+          ]
+        },
+        {
+          "page": 454,
+          "source": "210382.jpg",
+          "box": [
+            0,
+            0.7568750000000001,
+            0.5018,
+            0.880625
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "14-2021-round-2",
+      "number": 54,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 455,
+          "source": "210383.jpg",
+          "box": [
+            0,
+            0.1,
+            1,
+            0.9095
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 454,
+          "source": "210382.jpg",
+          "box": [
+            0.5018,
+            0.67925,
+            1,
+            0.94
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-development-target"
+    },
+    {
+      "folder": "14-2021-round-2",
+      "number": 55,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 456,
+          "source": "210384.jpg",
+          "box": [
+            0,
+            0.3025,
+            0.5,
+            0.8125
+          ]
+        },
+        {
+          "page": 456,
+          "source": "210384.jpg",
+          "box": [
+            0.5,
+            0.08,
+            1,
+            0.272
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 456,
+          "source": "210384.jpg",
+          "box": [
+            0,
+            0.098,
+            0.5,
+            0.3025
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "16-2020-round-1-2-combined",
+      "number": 54,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 510,
+          "source": "210438.jpg",
+          "box": [
+            0.4982,
+            0.54875,
+            1,
+            0.673875
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 510,
+          "source": "210438.jpg",
+          "box": [
+            0.4982,
+            0.33925,
+            1,
+            0.54875
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "16-2020-round-1-2-combined",
+      "number": 55,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 511,
+          "source": "210439.jpg",
+          "box": [
+            0,
+            0.095625,
+            1,
+            0.907625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 510,
+          "source": "210438.jpg",
+          "box": [
+            0.4982,
+            0.676125,
+            1,
+            0.94
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-development-target"
+    },
+    {
+      "folder": "16-2020-round-1-2-combined",
+      "number": 56,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 512,
+          "source": "210440.jpg",
+          "box": [
+            0,
+            0.26625,
+            0.5009,
+            0.512
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 512,
+          "source": "210440.jpg",
+          "box": [
+            0,
+            0.093625,
+            0.5009,
+            0.26625
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "16-2020-round-1-2-combined",
+      "number": 57,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 512,
+          "source": "210440.jpg",
+          "box": [
+            0,
+            0.750625,
+            0.5009,
+            0.904375
+          ]
+        },
+        {
+          "page": 512,
+          "source": "210440.jpg",
+          "box": [
+            0.5009,
+            0.08,
+            1,
+            0.2895
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 512,
+          "source": "210440.jpg",
+          "box": [
+            0,
+            0.5105,
+            0.5009,
+            0.750625
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "16-2020-round-1-2-combined",
+      "number": 58,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 512,
+          "source": "210440.jpg",
+          "box": [
+            0.5009,
+            0.601875,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 513,
+          "source": "210441.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4615,
+            0.18512499999999998
+          ]
+        },
+        {
+          "page": 513,
+          "source": "210441.jpg",
+          "box": [
+            0.41345878136200714,
+            0.18512499999999998,
+            0.4615,
+            0.20075
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 512,
+          "source": "210440.jpg",
+          "box": [
+            0.5009,
+            0.289875,
+            1,
+            0.601875
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 513,
+          "box": [
+            0,
+            0.225,
+            0.46,
+            0.9
+          ]
+        },
+        {
+          "page": 512,
+          "box": [
+            0.5,
+            0.95,
+            1,
+            1
+          ]
+        }
+      ],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "warning-target",
+      "classification": "source-reviewed-content-recovery"
+    },
+    {
+      "folder": "16-2020-round-1-2-combined",
+      "number": 59,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 513,
+          "source": "210441.jpg",
+          "box": [
+            0,
+            0.324375,
+            0.4615,
+            0.808875
+          ]
+        },
+        {
+          "page": 513,
+          "source": "210441.jpg",
+          "box": [
+            0.4161469534050179,
+            0.808875,
+            0.4615,
+            0.825125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 513,
+          "source": "210441.jpg",
+          "box": [
+            0,
+            0.19799999999999998,
+            0.4615,
+            0.324375
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "07-2023-round-1",
+      "number": 1,
+      "printedAnswer": 3,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 242,
+          "source": "210170.jpg",
+          "box": [
+            0,
+            0.42,
+            0.5063,
+            0.64825
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 242,
+          "source": "210170.jpg",
+          "box": [
+            0,
+            0.303625,
+            0.5063,
+            0.42
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "07-2023-round-1",
+      "number": 2,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 242,
+          "source": "210170.jpg",
+          "box": [
+            0,
+            0.77,
+            0.5063,
+            0.905625
+          ]
+        },
+        {
+          "page": 242,
+          "source": "210170.jpg",
+          "box": [
+            0.5054,
+            0.256,
+            1,
+            0.462625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 242,
+          "source": "210170.jpg",
+          "box": [
+            0,
+            0.651125,
+            0.5063,
+            0.77
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 242,
+          "box": [
+            0.51,
+            0.08,
+            1,
+            0.23
+          ]
+        }
+      ],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "silent-contamination-target",
+      "classification": "original-opening-header-found-in-late-continuation",
+      "requiredQualityChanges": [
+        "exam-opening-header-removed"
+      ]
+    },
+    {
+      "folder": "07-2023-round-1",
+      "number": 3,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": false,
+      "expectedRegions": [
+        {
+          "page": 242,
+          "source": "210170.jpg",
+          "box": [
+            0.5063,
+            0.62,
+            1,
+            0.94
+          ]
+        },
+        {
+          "page": 243,
+          "source": "210171.jpg",
+          "box": [
+            0,
+            0.08,
+            0.4641,
+            0.201375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 242,
+          "source": "210170.jpg",
+          "box": [
+            0.5063,
+            0.46299999999999997,
+            1,
+            0.62
+          ]
+        }
+      ],
+      "forbidden": [],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "frozen-neighbour",
+      "classification": "unchanged-source-content"
+    },
+    {
+      "folder": "08-2023-round-2",
+      "number": 2,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 268,
+          "source": "210196.jpg",
+          "box": [
+            0,
+            0.86875,
+            0.496,
+            0.899375
+          ]
+        },
+        {
+          "page": 268,
+          "source": "210196.jpg",
+          "box": [
+            0.496,
+            0.256,
+            1,
+            0.450125
+          ]
+        },
+        {
+          "page": 268,
+          "source": "210196.jpg",
+          "box": [
+            0.8907771787960467,
+            0.450125,
+            1,
+            0.466375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 268,
+          "source": "210196.jpg",
+          "box": [
+            0,
+            0.6955,
+            0.496,
+            0.86875
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 268,
+          "box": [
+            0.53,
+            0.08,
+            1,
+            0.23
+          ]
+        }
+      ],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "silent-contamination-target",
+      "classification": "original-opening-header-found-in-late-continuation",
+      "requiredQualityChanges": [
+        "exam-opening-header-removed"
+      ]
+    },
+    {
+      "folder": "09-2023-round-4",
+      "number": 1,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 294,
+          "source": "210222.jpg",
+          "box": [
+            0,
+            0.45375,
+            0.5054,
+            0.88125
+          ]
+        },
+        {
+          "page": 294,
+          "source": "210222.jpg",
+          "box": [
+            0.5108,
+            0.255,
+            1,
+            0.387625
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 294,
+          "source": "210222.jpg",
+          "box": [
+            0,
+            0.29612499999999997,
+            0.5054,
+            0.45375
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 294,
+          "box": [
+            0.53,
+            0.08,
+            1,
+            0.23
+          ]
+        }
+      ],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "silent-contamination-target",
+      "classification": "original-opening-header-found-in-late-continuation",
+      "requiredQualityChanges": [
+        "exam-opening-header-removed"
+      ]
+    },
+    {
+      "folder": "01-2025-round-1",
+      "number": 2,
+      "printedAnswer": 1,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0,
+            0.77875,
+            0.4982,
+            0.913125
+          ]
+        },
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0.4982,
+            0.255,
+            1,
+            0.460125
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 74,
+          "source": "210002.jpg",
+          "box": [
+            0,
+            0.64175,
+            0.4982,
+            0.77875
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 74,
+          "box": [
+            0.53,
+            0.08,
+            1,
+            0.23
+          ]
+        }
+      ],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "silent-contamination-target",
+      "classification": "original-opening-header-found-in-late-continuation",
+      "requiredQualityChanges": [
+        "exam-opening-header-removed"
+      ]
+    },
+    {
+      "folder": "12-2022-round-4",
+      "number": 1,
+      "printedAnswer": 2,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 378,
+          "source": "210306.jpg",
+          "box": [
+            0,
+            0.499375,
+            0.5081,
+            0.80875
+          ]
+        },
+        {
+          "page": 378,
+          "source": "210306.jpg",
+          "box": [
+            0.5009,
+            0.258,
+            1,
+            0.541375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 378,
+          "source": "210306.jpg",
+          "box": [
+            0,
+            0.301125,
+            0.5081,
+            0.499375
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 378,
+          "box": [
+            0.53,
+            0.08,
+            1,
+            0.23
+          ]
+        }
+      ],
+      "questionForbidden": [],
+      "expectedWarningCodes": [],
+      "role": "silent-contamination-target",
+      "classification": "original-opening-header-found-in-late-continuation",
+      "requiredQualityChanges": [
+        "exam-opening-header-removed"
+      ]
+    },
+    {
+      "folder": "20-2019-round-2",
+      "number": 7,
+      "printedAnswer": 4,
+      "answerOutcome": "accepted",
+      "requireAcceptedAnswer": true,
+      "expectedRegions": [
+        {
+          "page": 599,
+          "source": "210527.jpg",
+          "box": [
+            0.4659,
+            0.7625,
+            1,
+            0.915
+          ]
+        },
+        {
+          "page": 600,
+          "source": "210528.jpg",
+          "box": [
+            0,
+            0.08,
+            0.5,
+            0.691375
+          ]
+        }
+      ],
+      "expectedQuestionRegions": [
+        {
+          "page": 599,
+          "source": "210527.jpg",
+          "box": [
+            0.4659,
+            0.6255,
+            1,
+            0.7625
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "page": 600,
+          "box": [
+            0,
+            0.7,
+            0.5,
+            0.94
+          ]
+        }
+      ],
+      "expectedWarningCodes": [],
+      "role": "silent-contamination-target",
+      "classification": "original-unwarned-missing-continuation"
+    }
+  ],
+  "reviewEvidence": [
+    "private/v3/additional-audit-20261128/warnings-context.jpg",
+    "private/v3/additional-audit-20261128/missing-context.jpg",
+    "private/v3/additional-audit-20261128/wide-context.jpg",
+    "private/v3/additional-audit-20261128/marker-native.png",
+    "private/v3/additional-audit-20261128/impact-07-q2.png",
+    "private/v3/additional-audit-20261128/opening-other-effects.jpg"
+  ],
+  "printedEvidence": [
+    {
+      "answer": {
+        "page": 286,
+        "source": "210214.jpg",
+        "box": [
+          0.8902877697841727,
+          0.395625,
+          0.9091726618705036,
+          0.4075
+        ],
+        "value": 4,
+        "score": 0.4244,
+        "margin": 0.0436,
+        "ownership": "unverified",
+        "method": "leading-answer-candidate"
+      },
+      "printedAnswer": 2,
+      "folder": "08-2023-round-2",
+      "number": 60
+    },
+    {
+      "answer": {
+        "page": 295,
+        "source": "210223.jpg",
+        "box": [
+          0.42318059299191374,
+          0.774375,
+          0.44025157232704404,
+          0.785625
+        ],
+        "value": 1,
+        "score": 0.7341,
+        "margin": 0.1508,
+        "ownership": "unverified",
+        "method": "answer-label-and-glyph-template"
+      },
+      "printedAnswer": 1,
+      "folder": "09-2023-round-4",
+      "number": 3
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "banks": [
+    {
+      "year": 2025,
+      "round": "1",
+      "questions": 80,
+      "file": "private/banks/2025-02-07-full/Fire-Electric-20250207-full.zip",
+      "sha256": "1cdd903cc8d14dbc73bd841cbe58fd8ca6a7f8aa51c9e7baabb8f35a4c9783c7",
+      "coordinates": "private/banks/2025-02-07-full/review-coordinates.json",
+      "coordinatesSha256": "ff6eca03410978bf3321b64fa996c509a236acd4ca8ca2c5d6dd797636770633"
+    },
+    {
+      "year": 2021,
+      "round": "1",
+      "questions": 80,
+      "file": "private/v3/v41-2021-reviewed.zip",
+      "sha256": "110db0c7e903f6f72addec44fc962bc546981fcc0348268d52315ce4f86f7cfd"
+    },
+    {
+      "year": 2021,
+      "round": "2",
+      "questions": 80,
+      "file": "private/v3/v43f-2021-round2-reviewed.zip",
+      "sha256": "4ea674588d31189c6a8a172192479faee948ab852576eb9b9dceb88e50fca946"
+    },
+    {
+      "year": 2021,
+      "round": "4",
+      "questions": 80,
+      "file": "private/v3/v43g-2021-round4-reviewed.zip",
+      "sha256": "83cdfd8b4e79e43a130462f2e95f6cb583f13bad79967144ce9736de6f287d09"
+    },
+    {
+      "year": 2022,
+      "round": "4",
+      "questions": 80,
+      "file": "private/v3/v43i-2022-round4-reviewed.zip",
+      "sha256": "8152610a1b4dc2c1654d58c36af55368a49a3523447a6ccb0b6f1ec1ffd11fc6"
+    },
+    {
+      "year": 2025,
+      "round": "2",
+      "questions": 80,
+      "file": "private/v3/v43-2025-round2-full80.zip",
+      "sha256": "da3d4bd7739deab9cd192a0aea5d6a55b76447abcdf380b50ec612e8ccf746f2"
+    },
+    {
+      "year": 2025,
+      "round": "3",
+      "questions": 80,
+      "file": "private/v3/v43-2025-round3-full80.zip",
+      "sha256": "05288b5636e6c7dfe434d75829a704d1582a49c74305f395a7c4381b07595f95"
+    },
+    {
+      "year": 2024,
+      "round": "1",
+      "questions": 80,
+      "file": "private/v3/v43-2024-round1-full80.zip",
+      "sha256": "ca9b0ee200de4b94d0e42489d084214ca5d1d9f11caef705d236e6c7106be596"
+    },
+    {
+      "year": 2024,
+      "round": "2",
+      "questions": 80,
+      "file": "private/v3/v43-2024-round2-full80.zip",
+      "sha256": "1bfa8becac4152a9d51aed45fd2ab45e2e4c5cebbf6ec145b927e210c0fd309d"
+    },
+    {
+      "year": 2024,
+      "round": "3",
+      "questions": 40,
+      "file": "private/v3/v43-2024-round3-first40-v2.zip",
+      "sha256": "877666b5329b1e56ceb8c327694fb72b2dedf8fc42f7737f07a61578048b35ad"
+    },
+    {
+      "year": 2019,
+      "round": "1",
+      "questions": 5,
+      "file": "private/v3/release-pilot-independent-2019r1/2019-round1-pilot-reference.zip",
+      "sha256": "9a9365c0ad0ac7593230b32df27e8a3882954732b8c39f64a54967a82fab4086"
+    }
+  ]
+}

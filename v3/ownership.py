@@ -3,6 +3,7 @@
 The input is a frozen V3 visual result and its continuation candidates. Outputs
 remain REVIEW until independent boundary, choice, and ownership checks exist.
 """
+from v3.source_files import resolve_source
 import argparse
 import collections
 import json
@@ -115,7 +116,7 @@ def run(source,markers,results,continuations,out,first,last,question_top_padding
         process=None;peak_rss=None
     for idx in sorted(pages):
         if not first<=idx<=last:continue
-        page=pages[idx];image=read_image(source/page['file']);items,_=assemble(page,image,markers,links,question_top_padding,answer_bottom_padding)
+        page=pages[idx];image=read_image(resolve_source(source, page['file']));items,_=assemble(page,image,markers,links,question_top_padding,answer_bottom_padding)
         records.extend(items)
         display=Image.fromarray(cv2.cvtColor(image,cv2.COLOR_BGR2RGB));draw=ImageDraw.Draw(display);w,h=display.size
         for item in items:
@@ -128,7 +129,7 @@ def run(source,markers,results,continuations,out,first,last,question_top_padding
         for item in items:
             for kind in ('question_regions','solution_regions'):
                 for n,area in enumerate(item[kind]):
-                    original_path=(source/area['source']).resolve()
+                    original_path=(resolve_source(source, area['source'])).resolve()
                     if source not in original_path.parents:raise ValueError('source path escapes input folder')
                     with Image.open(original_path) as original:
                         ow,oh=original.size; box=area['box']; pixels=[round(box[i]*(ow if i%2==0 else oh)) for i in range(4)]

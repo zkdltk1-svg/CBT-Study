@@ -2,6 +2,7 @@
 
 This path never performs automatic approval; review decisions must already exist.
 """
+from v3.source_files import resolve_source
 import argparse
 import hashlib
 import io
@@ -41,7 +42,7 @@ def export(source,folder,decisions_path,output):
         for kind,field in [('question_regions','images'),('solution_regions','explanations')]:
             refs[field]=[]
             for idx,area in enumerate(q[kind]):
-                original=(source/area['source']).resolve();crop=(folder/area['reviewCrop']).resolve()
+                original=(resolve_source(source, area['source'])).resolve();crop=(folder/area['reviewCrop']).resolve()
                 if source not in original.parents or folder not in crop.parents:raise ValueError('source path outside input')
                 image_bytes=crop.read_bytes()
                 with Image.open(original) as im, Image.open(io.BytesIO(image_bytes)) as actual:

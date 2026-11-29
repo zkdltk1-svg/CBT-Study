@@ -1,4 +1,5 @@
 """Associate visual continuation *candidates* in reading order, never approve."""
+from v3.source_files import resolve_source
 import argparse
 import json
 from collections import Counter
@@ -67,7 +68,7 @@ def inspect(source,markers,results,out):
     if out.exists(): raise ValueError('output already exists')
     report=json.loads(results.read_text(encoding='utf8')); slots=[]; errors=Counter()
     for page in report['pages']:
-        image=read_image(source/page['file'])
+        image=read_image(resolve_source(source, page['file']))
         pil=Image.fromarray(cv2.cvtColor(image,cv2.COLOR_BGR2RGB)); info=layout(pil);pil.close()
         if info['columns']!=2:
             errors['ambiguous-column-layout']+=1

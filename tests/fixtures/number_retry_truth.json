@@ -1,0 +1,114 @@
+{
+  "catalog": "private/v3/v43-book-catalog.json",
+  "scan": "private/v3/v43-book-candidates",
+  "markers": "private/v3/marker-training-v3",
+  "templates": "private/v3/verified-digit-training",
+  "source": "private/input/찐합격 소방설비기사 7개년 과년도 전기1-7 필기",
+  "missingBefore": 15,
+  "missingAfter": 0,
+  "recovered": [
+    {
+      "sitting": 1,
+      "number": 1,
+      "page": 74,
+      "source": "210002.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 6,
+      "page": 75,
+      "source": "210003.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 7,
+      "page": 76,
+      "source": "210004.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 16,
+      "page": 78,
+      "source": "210006.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 17,
+      "page": 78,
+      "source": "210006.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 18,
+      "page": 78,
+      "source": "210006.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 19,
+      "page": 78,
+      "source": "210006.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 23,
+      "page": 80,
+      "source": "210008.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 24,
+      "page": 80,
+      "source": "210008.jpg"
+    },
+    {
+      "sitting": 1,
+      "number": 25,
+      "page": 80,
+      "source": "210008.jpg"
+    },
+    {
+      "sitting": 3,
+      "number": 31,
+      "page": 137,
+      "source": "210065.jpg"
+    },
+    {
+      "sitting": 4,
+      "number": 16,
+      "page": 163,
+      "source": "210091.jpg"
+    },
+    {
+      "sitting": 5,
+      "number": 1,
+      "page": 185,
+      "source": "210113.jpg"
+    },
+    {
+      "sitting": 20,
+      "number": 19,
+      "page": 603,
+      "source": "210531.jpg"
+    },
+    {
+      "sitting": 21,
+      "number": 17,
+      "page": 630,
+      "source": "210558.jpg"
+    }
+  ],
+  "sourceSha256": {
+    "210003.jpg": "bd8e11ff34833beca442519fe8e2431476f5d72e305534f5a5d709ac8fccc843",
+    "210091.jpg": "98b14486d08b032c671d5eb489ab6b7bd0d6f67f85207c0a0402565f4f8bb3dd",
+    "210531.jpg": "fce24b348b3cc53c32a34c3c3873895a08fb3bf876b521c54e046e1999a3e941",
+    "210002.jpg": "362ed5d2f609d6e56ec4748a452a590dca75c4c7acf3347a0ddf3e538822c5f1",
+    "210004.jpg": "7b7a5317c479f388c865c5cecce77d925eb3f02ea25da8d904047c0def6c3c26",
+    "210006.jpg": "04da8e07467e0ba762258f3f35f8cd0b43183db6c2f02b6ff38ddbb24a2db402",
+    "210008.jpg": "38b193601a10119ada94ce17a00a2e46bc438dc70952fc3a3fb41ba44e0d4136",
+    "210065.jpg": "b6907ae6922469f20244f4113a5b036a64a2671bc417a6a12fcb7b75c6974c90",
+    "210113.jpg": "5bbc2822237fc43769f7d668eda67885df57202dd727ea9e1bfa2e96da9b1732",
+    "210558.jpg": "b83b02f48d6ec02f9710c115d07a1932ff9efe4e4d87100ac6690d76aa787d69"
+  },
+  "evidence": "Original printed strips checked; recovery-20261127/recovered-number-strips.png; old expectations preserved in before-code"
+}

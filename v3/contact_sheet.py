@@ -4,12 +4,14 @@ from pathlib import Path
 from PIL import Image,ImageDraw
 from v3.survey import natural
 from v3.visual import read_image
+from v3.source_files import image_files, refresh_sources
 import cv2
 
 
 def build(source,out,start,count,group=4):
     if out.exists(): raise ValueError('output already exists')
-    out.mkdir(parents=True);files=sorted(source.glob('*.jpg'),key=lambda p:natural(p.name))
+    source=source.resolve();refresh_sources()
+    out.mkdir(parents=True);files=image_files(source)
     for offset in range(0,count,group):
         subset=files[start-1+offset:min(start-1+offset+group,start-1+count)]
         if not subset: break

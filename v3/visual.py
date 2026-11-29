@@ -2,6 +2,8 @@
 
 All output is review-only; template proximity is not a correctness guarantee.
 """
+from v3.source_files import resolve_source
+from v3.source_files import image_files, refresh_sources
 import argparse
 import json
 import os
@@ -38,9 +40,9 @@ def build_templates(source,out):
     if out.exists(): raise ValueError('template directory already exists')
     out.mkdir(parents=True); entries=[]
     for value,(filename,box) in TRAINING.items():
-        image=read_image(source/filename); x,y,w,h=box; crop=image[y:y+h,x:x+w]
+        image=read_image(resolve_source(source, filename)); x,y,w,h=box; crop=image[y:y+h,x:x+w]
         name=f'digit-{value}.png'; cv2.imencode('.png',crop)[1].tofile(str(out/name))
-        with Image.open(source/filename) as original: ow,oh=original.size
+        with Image.open(resolve_source(source, filename)) as original: ow,oh=original.size
         entries.append(dict(kind='question-digit',value=value,sourceFile=filename,
             analysisBox=[x,y,x+w,y+h], sourceBox=[round(x*ow/image.shape[1]),round(y*oh/1600),round((x+w)*ow/image.shape[1]),round((y+h)*oh/1600)],
             sourceSize=[ow,oh],size=[w,h],preprocessing='height 1600; grayscale threshold 150',
@@ -77,9 +79,9 @@ def build_marker_templates(source,out):
               ('explanation-background','210256.jpg',[172,380,556,413])]
     entries=[]
     for kind,filename,(x,y,r,b) in examples:
-        image=read_image(source/filename); crop=image[y:b,x:r]
+        image=read_image(resolve_source(source, filename)); crop=image[y:b,x:r]
         cv2.imencode('.png',crop)[1].tofile(str(out/(kind+'.png')))
-        with Image.open(source/filename) as original: ow,oh=original.size
+        with Image.open(resolve_source(source, filename)) as original: ow,oh=original.size
         entries.append(dict(kind=kind,file=kind+'.png',sourceFile=filename,
             analysisBox=[x,y,r,b],sourceBox=[round(x*ow/image.shape[1]),round(y*oh/1600),round(r*ow/image.shape[1]),round(b*oh/1600)],
             sourceSize=[ow,oh],size=[r-x,b-y],preprocessing='height 1600, grayscale for matching',status='visually-confirmed-training'))
@@ -185,13 +187,17 @@ def read_gray(path):
     return a
 
 
-def detect_numbers(image,templates,max_error=.135):
-    gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY); mask=(gray<150).astype('uint8')
+def detect_numbers(image,templates,max_error=.135,search_windows=None,threshold=150):
+    gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY); mask=(gray<threshold).astype('uint8')
     _,labels,stats,_=cv2.connectedComponentsWithStats(mask,8)
     h,w=mask.shape; info=layout(Image.fromarray(cv2.cvtColor(image,cv2.COLOR_BGR2RGB)))
     gutter=info['gutter'] if info['columns']==2 else .5
     glyphs=[]
     for idx,(x,y,ww,hh,area) in enumerate(stats[1:],1):
+        if search_windows is not None and not any(
+                l <= (x+ww/2)/w <= r and t <= (y+hh/2)/h <= b
+                for l,t,r,b in search_windows):
+            continue
         if not (.08*h<y<.94*h and 23<=hh<=34 and 5<=ww<=20 and area>=90): continue
         col=0 if x/w<gutter else 1; left=0 if col==0 else gutter; right=gutter if col==0 else 1
         rel=(x/w-left)/(right-left)
@@ -230,7 +236,8 @@ def retry_gaps(image,templates,numbers):
 
 def run(source,templates,out,start,count,markers=None,gap_retry=False):
     if out.exists(): raise ValueError('output directory already exists')
-    out.mkdir(parents=True); files=sorted(source.glob('*.jpg'),key=lambda p:natural(p.name))
+    source=source.resolve();refresh_sources()
+    out.mkdir(parents=True); files=image_files(source)
     if start<1 or count<1 or start>len(files): raise ValueError('invalid page range')
     detector=load_templates(templates); result=[]; started=time.perf_counter(); cpu_started=time.process_time(); tracker=ContinuationTracker()
     try:
@@ -253,7 +260,7 @@ def run(source,templates,out,start,count,markers=None,gap_retry=False):
                     x,y,r,b=item[field];draw.rectangle((x*w,y*h,r*w,b*h),outline=color,width=2)
         pic.save(out/f'debug-{index+1:05}.png');pic.close()
         events=tracker.advance(index+1,regions) if markers else []
-        result.append(dict(index=index+1,file=path.name,numbers=found,regions=regions,
+        result.append(dict(index=index+1,file=path.relative_to(source).as_posix(),numbers=found,regions=regions,
                            sequenceFindings=sequence_findings(found),continuationFindings=events))
         if process: peak_rss=max(peak_rss,process.memory_info().rss)
         print(index+1,path.name,[q['number'] for q in found],flush=True)

@@ -38,5 +38,34 @@ class SurveyTest(unittest.TestCase):
         im=Image.new('RGB',(400,600),'white')
         self.assertEqual(layout(im)['columns'],1)
 
+    def test_full_width_exam_header_does_not_hide_body_columns(self):
+        im=Image.new('RGB',(400,600),'white'); d=ImageDraw.Draw(im)
+        d.rectangle((10,55,390,145),fill='black')
+        for y in range(190,540,25):
+            d.rectangle((25,y,165,y+6),fill='black')
+            d.rectangle((235,y,375,y+6),fill='black')
+        self.assertEqual(layout(im)['columns'],2)
+
+    def test_single_column_explanation_is_not_split(self):
+        im=Image.new('RGB',(400,600),'white'); d=ImageDraw.Draw(im)
+        d.rectangle((10,55,390,145),fill='black')
+        for y in range(190,540,25):
+            d.rectangle((40,y,360,y+6),fill='black')
+        self.assertEqual(layout(im)['columns'],1)
+
+    def test_actual_exam_opening_page(self):
+        pages=list(Path('private/input').rglob('210336.jpg'))
+        if not pages:
+            self.skipTest('private source image unavailable')
+        with Image.open(pages[0]) as im:
+            self.assertEqual(layout(im)['columns'],2)
+
+    def test_actual_explanation_page_not_forced_into_two_columns(self):
+        pages=list(Path('private/input').rglob('210294.jpg'))
+        if not pages:
+            self.skipTest('private source image unavailable')
+        with Image.open(pages[0]) as im:
+            self.assertEqual(layout(im)['columns'],1)
+
 
 if __name__=='__main__': unittest.main()
