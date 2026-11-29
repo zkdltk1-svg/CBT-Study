@@ -97,9 +97,9 @@
     {
       "year": 2022,
       "round": "2",
-      "questions": 79,
-      "file": "private/v3/v43-2022-round2-79q-hold24.zip",
-      "sha256": "31bcd1463a09adaf8a29b263dee97eda821eaa48fae93d238f8e24926c90f8b4"
+      "questions": 80,
+      "file": "private/v3/v43-2022-round2-full80.zip",
+      "sha256": "61f87d7bedc0a97e0746393be3c593601bebda59db403e61d894d562959e00d9"
     },
     {
       "year": 2020,

@@ -58,9 +58,9 @@
   "v3_reviewed_track": {
     "updated": "2026-11-29",
     "automatic_approved": 0,
-    "source_reviewed_app_verified_total": 1199,
-    "state": "all_non_holdout_sittings_reviewed_app_verified",
-    "resume": "All 6 non-holdout sittings completed (1,279/1,680 total app-verified; 2022 round 2 Q24 held). Remaining 5 sittings (2023 r1, 2023 r2, 2020 r1-2 combined, 2020 r3, 2019 r1) preserve the uncontaminated 200-question independent holdout (private/v3/independent-eval-20261129/holdout-manifest.json).",
+    "source_reviewed_app_verified_total": 1200,
+    "state": "all_non_holdout_sittings_full80_reviewed_app_verified",
+    "resume": "All 6 non-holdout sittings completed 80/80 (1,280/1,680 total app-verified across 16 complete sittings). Remaining 5 sittings (2023 r1, 2023 r2, 2020 r1-2 combined, 2020 r3, 2019 r1) preserve the uncontaminated 200-question independent holdout (private/v3/independent-eval-20261129/holdout-manifest.json).",
     "registry": "v3/reviewed_bank_registry.json",
     "note": "Directly crafted 2025 first sitting is a separate track. V3 banks retain prior bank and question IDs. Expected total excludes front theory and index.",
     "sittings": [
@@ -159,14 +159,12 @@
       {
         "year": 2022,
         "round": 2,
-        "questions": 79,
-        "bank": "private/v3/v43-2022-round2-79q-hold24.zip",
-        "browser": "private/v3/v43-2022-r2-79q-hold24-browser.json",
-        "review": "private/v3/v43-2022-r2-review-79q-hold24.json",
-        "held_numbers": [
-          24
-        ],
-        "hold_reason": "Q24 printed answer unreadable in original JPG and 4800px PDF render"
+        "questions": 80,
+        "bank": "private/v3/v43-2022-round2-full80.zip",
+        "browser": "private/v3/v43-2022-r2-full80-browser.json",
+        "review": "private/v3/v43-2022-r2-review-full80.json",
+        "upgrade": "private/v3/v43-2022-r2-full80-upgrade.json",
+        "note": "Q24 answer 1 explicitly confirmed by user on 2026-11-29 (faded printed answer on 210286.jpg); bound with source-bound-v1 resolutions."
       },
       {
         "year": 2020,
