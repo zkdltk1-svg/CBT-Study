@@ -26,6 +26,24 @@ function commit(items){
   t.onabort=()=>no(conflict?Error('다른 창에서 자료가 변경되었습니다. 새로고침 후 다시 시도하세요.'):t.error||Error('저장 취소'));
  })
 }
+function removeKeys(keys){
+ if(!keys.length)return Promise.resolve();
+ return new Promise((ok,no)=>{
+  const t=db.transaction('items','readwrite'),store=t.objectStore('items');let conflict=false;
+  for(const key of keys){
+   const read=store.get(key);
+   read.onsuccess=()=>{
+    if(conflict)return;
+    if(!['active','last'].includes(key)&&!same(read.result,records.get(key))){
+     conflict=true;t.abort();return
+    }
+    store.delete(key)
+   }
+  }
+  t.oncomplete=()=>{for(const key of keys)records.delete(key);ok()};
+  t.onabort=()=>no(conflict?Error('다른 창에서 자료가 변경되었습니다. 새로고침 후 다시 시도하세요.'):t.error||Error('삭제 취소'));
+ })
+}
 let queue=Promise.resolve();
 function run(fn){queue=queue.then(async()=>{try{await fn()}catch(e){msg('처리 실패 · '+(e.name==='QuotaExceededError'?'저장 공간 부족':e.message))}});return queue}
 const date=t=>new Date(t).toLocaleString('ko-KR');
@@ -59,6 +77,7 @@ function home(){
  for(let b of bs)bankList.append(button(b.title+' · '+b.questions.filter(studyEligible).length+'문항',()=>{selected=b.id;filters={};home()},b===bank?'selected':''));
  let bankActions=E('div','','bank-actions');list.append(bankActions);
  bankActions.append(button('문제은행 가져오기',()=>pick('.zip',loadZips,true),'primary'),button('예제 가져오기',async()=>loadZip(await(await fetch('sample.zip')).blob()),'ghost'));
+ if(bank)bankActions.append(button('선택 문제은행 삭제',()=>deleteBank(bank),'ghost danger'));
  if(bank){
   let panel=section(left,'문제 풀이');const qs=bank.questions.filter(studyEligible);let opts={};
   let formGrid=E('div','','form-grid');panel.append(formGrid);
@@ -114,6 +133,23 @@ async function loadZips(files){
   home();
  }
  if(failures.length)msg('처리 실패 · '+failures.join(' / '));
+}
+async function deleteBank(bank){
+ const bKeys=[...records.entries()].filter(([k,v])=>k.startsWith('b:')&&v.id===bank.id).map(([k])=>k);
+ const sRows=[...records.entries()].filter(([k,v])=>k.startsWith('s:')&&v.bankId===bank.id);
+ const sKeys=sRows.map(([k])=>k);
+ const sIds=new Set(sRows.map(([,v])=>v.id));
+ const promptText=sKeys.length
+  ? bank.title+' 문제은행과 관련 학습 기록 '+sKeys.length+'건을 삭제할까요?\n이 작업은 되돌릴 수 없습니다.'
+  : bank.title+' 문제은행을 삭제할까요?';
+ if(!confirm(promptText))return;
+ const keys=[...bKeys,...sKeys];
+ if(sIds.has(records.get('active'))){keys.push('active');current=null}
+ await removeKeys(keys);
+ selected=banks()[0]?.id||'';
+ filters={};
+ home();
+ msg(bank.title+' · 삭제 완료');
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function merge(rows){

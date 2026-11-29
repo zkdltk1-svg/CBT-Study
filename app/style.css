@@ -205,6 +205,13 @@ button:disabled{opacity:.48;cursor:not-allowed}
   padding-top:10px;
   border-top:1px dashed var(--line);
 }
+button.danger{
+  color:#b91c1c;
+  border-color:#fecaca;
+}
+button.danger:hover{
+  background:#fef2f2;
+}
 
 /* Filter form grid */
 .form-grid{
