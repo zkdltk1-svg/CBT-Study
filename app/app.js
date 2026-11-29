@@ -75,7 +75,7 @@ function home(){
  if(!bank)list.append(E('p','교재에서 변환한 ZIP을 가져오거나 예제 3문항으로 시작하세요.','muted'));
  let bankList=E('div','','bank-list');
  const isPractical=b=>b.questions.some(q=>q.subject==='실기'||q.type!=='choice');
- const isWritten=b=>b.questions.some(q=>q.subject!=='실기'&&q.type==='choice');
+ const isWritten=b=>b.questions.every(q=>q.subject!=='실기'&&q.type==='choice');
  const renderBankList=()=>{
   const q=bankQuery.trim().toLowerCase();
   const shown=bs.filter(b=>(bankFilter==='all'||(bankFilter==='practical'?isPractical(b):isWritten(b)))&&(!q||b.title.toLowerCase().includes(q)));
