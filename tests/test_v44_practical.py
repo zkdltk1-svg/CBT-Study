@@ -148,6 +148,81 @@ class PracticalTest(unittest.TestCase):
         self.assertEqual(q['answerPage'], 2)
         self.assertIn({'code': 'prompt-continues'}, q['continuationWarnings'])
 
+    def test_solution_markers_before_first_number_require_review(self):
+        a, b = page(), page()
+        solution(ImageDraw.Draw(a), 300)
+        draw = ImageDraw.Draw(b)
+        body(draw, 120)
+        prompt(draw, 470, 1)
+        solution(draw, 680)
+        paths = [self.source / f'leading-{i}.png' for i in range(2)]
+        for image, path in zip((a, b), paths):
+            image.save(path)
+        manifest = analyze_sitting(paths, first_page=11, expected_count=1)
+        q, = manifest['questions']
+        self.assertEqual((q['number'], q['page'], q['answerPage']), (1, 12, 12))
+        self.assertEqual(q['qualityWarnings'], [])
+        self.assertEqual(manifest['warnings'], [{'code': 'unassigned-solution-markers'}])
+        self.assertFalse(manifest['automaticApproval'])
+        self.manifest = manifest
+        q['questionType'] = 'written'
+        review = self.reviewed()
+        review['items'][0]['resolutions'] = [
+            r for r in review['items'][0]['resolutions'] if r['code'] != 'unassigned-solution-markers'
+        ]
+        with self.assertRaisesRegex(ValueError, 'unresolved audit warning: unassigned-solution-markers'):
+            self.export(review)
+        self.assertFalse(self.output.exists())
+
+    def test_missing_or_duplicate_number_across_continuation(self):
+        for duplicate in (False, True):
+            with self.subTest(duplicate=duplicate):
+                a, b = page(), page()
+                draw = ImageDraw.Draw(a)
+                prompt(draw, 210, 1)
+                solution(draw, 400)
+                draw = ImageDraw.Draw(b)
+                body(draw, 120)
+                if duplicate:
+                    prompt(draw, 340, 1)
+                else:
+                    body(draw, 440)
+                solution(draw, 540)
+                prompt(draw, 975, 2 if duplicate else 3)
+                solution(draw, 1090)
+                paths = [self.source / f'sequence-{i}.png' for i in range(2)]
+                for image, path in zip((a, b), paths):
+                    image.save(path)
+                self.manifest = analyze_sitting(paths, first_page=11,
+                                                expected_count=2 if duplicate else 3)
+                questions = self.manifest['questions']
+                self.assertFalse(self.manifest['automaticApproval'])
+                self.assertEqual([q['number'] for q in questions], [1, 1, 2] if duplicate else [1, 3])
+                self.assertEqual(self.manifest['warnings'], [{'code': 'question-number-sequence'}])
+                first, last = questions[0], questions[-1]
+                self.assertEqual([r['page'] for r in first['explanations']], [11, 12])
+                boundary = questions[1]['numberBox'][1]
+                self.assertEqual(first['explanations'][-1]['box'][3], boundary)
+                self.assertEqual(first['qualityWarnings'], [] if duplicate else [
+                    {'code': 'ambiguous-divider'}, {'code': 'ambiguous-answer'},
+                    {'code': 'ambiguous-explanation'},
+                ])
+                self.assertEqual(last['qualityWarnings'], [])
+                for q in questions:
+                    q['questionType'] = 'written'
+                if duplicate:
+                    with self.assertRaisesRegex(ValueError, 'duplicate or unordered'):
+                        self.export()
+                else:
+                    review = self.reviewed()
+                    for decision in review['items']:
+                        decision['resolutions'] = [
+                            r for r in decision['resolutions'] if r['code'] != 'question-number-sequence'
+                        ]
+                    with self.assertRaisesRegex(ValueError, 'unresolved audit warning: question-number-sequence'):
+                        self.export(review)
+                self.assertFalse(self.output.exists())
+
     def test_export_structure_hashes_and_pixels(self):
         review = self.reviewed()
         result = self.export(review)

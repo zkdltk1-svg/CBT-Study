@@ -225,6 +225,12 @@ def analyze_sitting(paths, *, first_page=1, expected_count=20, content_band=(0, 
     warnings = []
     if [q['number'] for q in questions] != list(range(1, expected_count + 1)):
         warnings.append(dict(code='question-number-sequence'))
+    # Leading solution evidence can belong to an undetected question or to
+    # the preceding sitting. It has no candidate owner to carry a warning.
+    first_start = (starts[0][0], starts[0][1].box[1]) if starts else (len(pages), 0)
+    if any((i, m.box[1]) < first_start and m.kind in ('divider', 'answer', 'explanation')
+           for i, page in enumerate(marks) for m in page):
+        warnings.append(dict(code='unassigned-solution-markers'))
     if questions:
         questions[-1]['continuationWarnings'].append(dict(code='end-of-input-boundary'))
     return dict(schema=1, automaticApproval=False, expectedCount=expected_count,
