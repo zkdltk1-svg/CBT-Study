@@ -228,3 +228,71 @@ assert.deepEqual(
 );
 assert.match(batchStatus,/처리 실패/);
 assert.deepEqual(exec("records.get(noteKey('multi-written','mw-1'))"),noteBefore);
+
+// Exercise the deletion controller with a fresh store and real study sessions.
+disk.clear();
+exec("records.clear();selected='';filters={}");
+ctx.bridge.remove = keys => {
+ for (const key of keys) disk.delete(key);
+};
+exec('removeKeys=async keys=>{bridge.remove(keys);for(const key of keys)records.delete(key)}');
+await load('app/sample.zip');
+const targetBank = exec('banks()[0]');
+const targetQuestionCount = exec('banks()[0].questions.filter(studyEligible).length');
+ctx.newerBank = {...targetBank, version: targetBank.version + 1};
+await exec("commit([[bankKey(newerBank),newerBank]])");
+ctx.otherBank = {...writtenMulti, id:'delete-control', title:'삭제 대조 문제은행'};
+ctx.otherZip = await makeSyntheticZip(ctx.otherBank, {
+ 'images/w1.png':samplePngBytes,
+ 'images/w1e.png':samplePngBytes
+});
+await exec('loadZip(otherZip)');
+await click('학습 시작');
+const otherSessionKey = exec('sessionKey(active())');
+const otherBankKey = exec('bankKey(otherBank)');
+exec('home()');
+await click(targetBank.title + ' · ' + targetQuestionCount + '문항');
+await click('학습 시작');
+const targetSessionKey = exec('sessionKey(active())');
+exec("filters={year:'2000'};home()");
+
+const deleteLabel = '선택 문제은행 삭제';
+const inBankActions = () => tree().some(n => n.className === 'bank-actions' &&
+ walk(n).some(child => child.tagName === 'BUTTON' && child.textContent === deleteLabel));
+const memorySnapshot = () => structuredClone(Array.from(exec('records')));
+const beforeDelete = memorySnapshot();
+assert.equal(exec("all('b:').length"),3);
+assert.equal(exec("all('s:').length"),2);
+assert.equal(exec("records.get('active')"),targetSessionKey.slice(2));
+assert.ok(inBankActions());
+
+let acceptDelete = false;
+let deletePrompts = 0;
+ctx.confirm = () => { deletePrompts++; return acceptDelete; };
+await click(deleteLabel);
+assert.equal(deletePrompts,1);
+assert.deepEqual(memorySnapshot(),beforeDelete);
+assert.deepEqual([...disk],beforeDelete);
+assert.equal(exec('selected'),targetBank.id);
+
+acceptDelete = true;
+await click(deleteLabel);
+assert.equal(deletePrompts,2);
+const expectedRemaining = beforeDelete.filter(([key]) => key === otherBankKey || key === otherSessionKey);
+assert.ok(!exec("records.has('active') && current !== null"));
+assert.deepEqual(memorySnapshot().filter(([key]) => key !== 'active'),expectedRemaining);
+assert.deepEqual([...disk].filter(([key]) => key !== 'active'),expectedRemaining);
+assert.equal(exec('selected'),ctx.otherBank.id);
+assert.equal(exec('Object.keys(filters).length'),0);
+assert.ok(tree().some(n => n.tagName === 'BUTTON' && n.textContent === '학습 시작'));
+assert.ok(inBankActions());
+
+await click(deleteLabel);
+assert.equal(deletePrompts,3);
+assert.equal(exec("all('b:').length"),0);
+assert.equal(exec("all('s:').length"),0);
+assert.ok(![...disk.keys()].some(key => /^[bs]:/.test(key)));
+assert.equal(exec('selected'),'');
+assert.ok(tree().some(n => n.textContent === '교재에서 변환한 ZIP을 가져오거나 예제 3문항으로 시작하세요.'));
+assert.ok(!inBankActions());
+console.log('PASS bank deletion cancellation, version and session scoping, and empty state.');
