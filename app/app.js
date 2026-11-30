@@ -99,7 +99,13 @@ function home(){
   let panel=section(left,'문제 풀이');const qs=bank.questions.filter(studyEligible);let opts={};
   let formGrid=E('div','','form-grid');panel.append(formGrid);
   for(let [k,t] of [['year','연도'],['round','회차'],['subject','과목']]){
-   let vals=[...new Set(qs.map(q=>String(q[k])))];opts[k]=select(formGrid,t,[['','전체'],...vals.map(v=>[v,v])],filters[k]||'');opts[k].onchange=()=>filters[k]=opts[k].value}
+   let vals=[...new Set(qs.map(q=>String(q[k])))];opts[k]=select(formGrid,t,[['','전체'],...vals.map(v=>[v,v])],filters[k]||'')}
+  const fillOpts=(k,list)=>{let vals=[...new Set(list.map(q=>String(q[k])))],cur=opts[k].value;if(cur&&!vals.includes(cur))cur='';if(cur)filters[k]=cur;else delete filters[k];opts[k].replaceChildren(...[['','전체'],...vals.map(v=>[v,v])].map(([v,t])=>{let o=E('option',t);o.value=v;return o}));opts[k].value=cur};
+  const syncFilterOpts=()=>{let byYear=qs.filter(q=>!filters.year||String(q.year)===filters.year);fillOpts('round',byYear);fillOpts('subject',byYear.filter(q=>!filters.round||String(q.round)===filters.round))};
+  opts.year.onchange=()=>{filters.year=opts.year.value;syncFilterOpts()};
+  opts.round.onchange=()=>{filters.round=opts.round.value;syncFilterOpts()};
+  opts.subject.onchange=()=>{filters.subject=opts.subject.value};
+  syncFilterOpts();
   let search=E('input');search.type='search';search.placeholder='문항 번호·내용·태그';field(formGrid,'검색',search);
   let subset=select(formGrid,'복습 범위',[['all','전체'],['wrong','최근 오답'],['blank','최근 미응답'],['mark','북마크'],['flag','모르는 문제']],'all');
   let order=select(formGrid,'순서',[['ordered','원문 순서'],['random','무작위'],['errors','반복 오답 우선']],'ordered');
