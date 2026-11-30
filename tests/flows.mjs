@@ -364,3 +364,65 @@ exec('home()');
 await filterBanks('필기');
 assert.deepEqual(listedBanks(),[uiChoice],'필기 should contain choice-only banks');
 console.log('PASS bank type filters, title search, and practical study self-grade controls.');
+
+// Grade using the sample bank's first choice question (answer: 2).
+const scrollCalls = [];
+ctx.scrollTo = (...args) => scrollCalls.push(args);
+ctx.priorBankId = prior.id;
+exec('selected=priorBankId;filters={};home()');
+const instantSelect = () => {
+ const label = tree().find(n => n.tagName === 'LABEL' && n.textContent === '즉시 채점');
+ assert.ok(label, '즉시 채점 label');
+ const control = walk(label).find(n => n.tagName === 'SELECT');
+ assert.ok(control, '즉시 채점 select');
+ return control;
+};
+const setInstant = async value => {
+ const control = instantSelect();
+ control.value = value;
+ control.onchange?.({target:control,currentTarget:control});
+ await exec('queue');
+};
+const explanationShown = () => tree().some(n => /정답 및 해설/.test(n.textContent));
+const sampleResult = () => exec("active().results['demo-1']");
+assert.deepEqual(instantSelect().children.map(n => [n.value,n.textContent]), [
+ ['off','정답 확인 버튼'],
+ ['on','선택 즉시 정답 확인']
+]);
+assert.equal(instantSelect().value,'off');
+scrollCalls.length = 0;
+await click('학습 시작');
+assert.deepEqual(scrollCalls,[[0,0]]);
+assert.equal(exec("active().ids[active().index]"),'demo-1');
+await click('2번');
+assert.equal(sampleResult(),undefined);
+assert.equal(explanationShown(),false);
+await click('정답 확인');
+assert.equal(sampleResult(),'정답');
+assert.equal(explanationShown(),true);
+scrollCalls.length = 0;
+await click('다음 →');
+assert.equal(exec('active().index'),1);
+assert.deepEqual(scrollCalls,[[0,0]]);
+
+exec('home()');
+await setInstant('on');
+await click('학습 시작');
+assert.equal(exec('active().instant'),true);
+assert.equal(explanationShown(),false);
+await click('2번');
+assert.equal(sampleResult(),'정답');
+assert.equal(explanationShown(),true);
+
+exec('home()');
+await setInstant('off');
+await click('학습 시작');
+const statusBeforeRapidClicks = get('#status').textContent;
+const chooseFourth = click('4번');
+const confirmAnswer = click('정답 확인');
+await Promise.all([chooseFourth,confirmAnswer]);
+assert.equal(get('#status').textContent,statusBeforeRapidClicks);
+assert.equal(exec("active().answers['demo-1']"),4);
+assert.equal(sampleResult(),'오답');
+assert.equal(explanationShown(),true);
+console.log('PASS manual and instant grading, study scroll resets, and queued answer confirmation.');
