@@ -426,3 +426,60 @@ assert.equal(exec("active().answers['demo-1']"),4);
 assert.equal(sampleResult(),'오답');
 assert.equal(explanationShown(),true);
 console.log('PASS manual and instant grading, study scroll resets, and queued answer confirmation.');
+
+// Changing a parent filter narrows its dependents and clears stale selections.
+const cascadeBank = {
+ ...structuredClone(prior),
+ id: 'filter-cascade',
+ title: 'Synthetic cascade bank',
+ questions: [
+  ['2025','2회','회로이론'],
+  ['2024','1회','전기기기'],
+  ['2025','3회','전기자기학'],
+  ['2024','4회','전력공학']
+ ].map(([year,round,subject],index) => ({
+  ...structuredClone(prior.questions[0]),
+  id: `cascade-${index + 1}`,
+  number: index + 1,
+  year, round, subject
+ }))
+};
+ctx.cascadeBank = cascadeBank;
+await exec('merge([[bankKey(cascadeBank),cascadeBank]])');
+exec('selected=cascadeBank.id;filters={};home()');
+const cascadeSelect = label => {
+ const grid = tree().find(node => hasClass(node,'form-grid'));
+ assert.ok(grid,'문제 풀이 form grid');
+ const field = walk(grid).find(node => node.tagName === 'LABEL' && node.textContent === label);
+ assert.ok(field,label);
+ const control = walk(field).find(node => node.tagName === 'SELECT');
+ assert.ok(control,label);
+ return control;
+};
+const cascadeValues = label => walk(cascadeSelect(label))
+ .filter(node => node.tagName === 'OPTION').map(node => node.value);
+const changeCascade = async (label,value) => {
+ const control = cascadeSelect(label);
+ assert.ok(cascadeValues(label).includes(value),`${label}: ${value}`);
+ control.value = value;
+ await control.onchange({target:control,currentTarget:control});
+ await exec('queue');
+};
+
+await changeCascade('연도','2025');
+assert.deepEqual(cascadeValues('회차'),['','2회','3회']);
+assert.deepEqual(cascadeValues('과목'),['','회로이론','전기자기학']);
+await changeCascade('과목','전기자기학');
+await changeCascade('회차','2회');
+assert.deepEqual(cascadeValues('과목'),['','회로이론']);
+assert.equal(cascadeSelect('과목').value,'');
+assert.equal(exec('filters.subject'),'');
+await changeCascade('과목','회로이론');
+await changeCascade('연도','2024');
+assert.deepEqual(cascadeValues('회차'),['','1회','4회']);
+assert.equal(cascadeSelect('회차').value,'');
+assert.equal(exec('filters.round'),'');
+assert.deepEqual(cascadeValues('과목'),['','전기기기','전력공학']);
+assert.equal(cascadeSelect('과목').value,'');
+assert.equal(exec('filters.subject'),'');
+console.log('PASS cascading year, round, and subject filters.');
