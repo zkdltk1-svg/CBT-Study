@@ -22,9 +22,7 @@ from browser_study_ui_opt import (
 )
 
 SPLIT = ".split-workspace.is-split"
-QUESTION_IMAGE = ".split-left img.question"
-EXPLANATION_IMAGE = ".split-right .exp-box img"
-MEMO = "Split UI regression memo"
+IMAGES = {"question": ".question-pane img.question", "explanation": ".explanation-pane .exp-box img"}
 
 
 def button(page, name):
@@ -74,57 +72,127 @@ def loaded_image(page, selector):
     return image
 
 
-def grade_question(page, split):
-    if not split:
-        # The explanation tab may be disabled until the answer is graded.
-        explanation_tab = tab(page, "explanation")
-        if explanation_tab.is_enabled():
-            explanation_tab.click()
-            expect(page.locator(".exp-placeholder")).to_be_visible()
-            tab(page, "question").click()
-    else:
-        expect(page.locator(".split-right .exp-placeholder")).to_be_visible()
+def assert_no_notes(page):
+    expect(page.locator(".notes-box")).to_have_count(0)
 
-    explanation = page.locator(".exp-box")
-    expect(explanation).to_have_count(0)
-    answer = page.locator('[data-option="2"]')
-    answer.click()
+
+def select_unknown(page):
+    answer = page.locator('[data-option="5"]')
+    expect(answer).to_be_visible()
+    expect(answer).to_have_text("모르는 문제")
+    expect(page.locator('[data-option="4"] + [data-option="5"]')).to_have_count(1)
+    page.keyboard.press("5")
+    page.wait_for_function("active()?.answers[active().ids[active().index]] === '__unknown__'")
     expect(answer).to_have_class(SELECTED)
-    expect(explanation).to_have_count(0)
+    return answer
+
+
+def assert_concealed(page):
+    expect(page.locator(".exp-box")).to_have_count(0)
+    expect(page.locator(".exp-placeholder")).to_have_count(1)
+    assert page.evaluate("Object.keys(active().results).length") == 0
+    assert_no_notes(page)
+
+
+def show_pane(page, name):
+    target = tab(page, name)
+    if target.is_visible():
+        target.click()
+
+
+def assert_graded(page):
+    page.wait_for_function("active()?.results[active().ids[active().index]] === '오답'")
+    show_pane(page, "explanation")
+    result = page.locator(".exp-box.res-bad")
+    expect(result).to_be_visible()
+    expect(result).to_contain_text("오답")
+    expect(result).to_contain_text("모르는 문제")
+    assert_no_notes(page)
+
+
+def grade_question(page):
+    assert_concealed(page)
+    answer = select_unknown(page)
+    expect(answer).to_be_enabled()
+    assert_concealed(page)
     button(page, "정답 확인").click()
+    assert_graded(page)
     expect(answer).to_be_disabled()
-    if split:
-        expect(page.locator(".split-right .exp-box")).to_be_visible()
-        question = loaded_image(page, QUESTION_IMAGE)
-        image = loaded_image(page, EXPLANATION_IMAGE)
-        expect(question).to_be_in_viewport()
-        expect(image).to_be_in_viewport()
-    else:
-        tab(page, "explanation").click()
-        expect(explanation).to_be_visible()
-        loaded_image(page, ".exp-box img")
+
+
+def measure_images(page):
+    metrics = {}
+    for name, selector in IMAGES.items():
+        pane = page.locator(f".{name}-pane")
+        if not pane.is_visible():
+            continue
+        image = loaded_image(page, selector).bounding_box()
+        size = pane.evaluate("""pane => ({
+            client_width: pane.clientWidth,
+            scroll_width: pane.scrollWidth,
+            x: pane.getBoundingClientRect().x
+        })""")
+        size["image_width"] = image["width"]
+        assert 0 < size["image_width"] <= size["client_width"], (name, size)
+        assert size["scroll_width"] <= size["client_width"], (name, size)
+        if name == "question":
+            size["image_left_offset"] = image["x"] - size["x"]
+            assert 0 <= size["image_left_offset"] <= 24, size
+        metrics[name] = size
+
+    document = page.evaluate("""() => ({
+        client_width: document.documentElement.clientWidth,
+        scroll_width: document.documentElement.scrollWidth
+    })""")
+    assert document["scroll_width"] <= document["client_width"], document
+    return {**metrics, "document": document}
+
+
+def measure_both_panes(page):
+    show_pane(page, "question")
+    metrics = measure_images(page)
+    if "explanation" not in metrics:
+        show_pane(page, "explanation")
+        metrics.update(measure_images(page))
+    assert "question" in metrics and "explanation" in metrics, metrics
+    return metrics
 
 
 def verify_zoom(page):
-    def widths():
-        return [loaded_image(page, selector).bounding_box()["width"]
-                for selector in (QUESTION_IMAGE, EXPLANATION_IMAGE)]
+    metrics = {}
+    for name, prefix in (("question", "question"), ("explanation", "exp")):
+        show_pane(page, name)
+        zoom_in = page.locator(f'[data-zoom="{prefix}-in"]')
+        zoom_out = page.locator(f'[data-zoom="{prefix}-out"]')
+        label = zoom_in.locator("..").locator("span")
+        expect(label).to_have_text("100%")
+        expect(zoom_in).to_be_disabled()
+        initial = measure_images(page)[name]["image_width"]
+        percent, previous = 100, initial
+        sizes = {"out": [], "in": []}
 
-    initial = widths()
-    page.locator('[data-zoom="question-in"]').click()
-    question_zoomed = widths()
-    assert question_zoomed[0] > initial[0], (initial, question_zoomed)
-    assert math.isclose(question_zoomed[1], initial[1], abs_tol=1), (initial, question_zoomed)
-    page.locator('[data-zoom="exp-in"]').click()
-    both_zoomed = widths()
-    assert both_zoomed[1] > question_zoomed[1], (question_zoomed, both_zoomed)
-    assert math.isclose(both_zoomed[0], question_zoomed[0], abs_tol=1), (question_zoomed, both_zoomed)
-    return {"initial": initial, "question_zoomed": question_zoomed, "both_zoomed": both_zoomed}
+        for direction, control, endpoint in (("out", zoom_out, 40), ("in", zoom_in, 100)):
+            while percent != endpoint:
+                control.click()
+                new_percent = int(label.inner_text().strip().removesuffix("%"))
+                assert 40 <= new_percent <= 100, (name, new_percent)
+                width = measure_images(page)[name]["image_width"]
+                if direction == "out":
+                    assert new_percent < percent and width < previous, (name, percent, new_percent, previous, width)
+                else:
+                    assert new_percent > percent and previous < width <= initial + 1, (name, percent, new_percent, previous, width)
+                sizes[direction].append({"percent": new_percent, "image_width": width})
+                percent, previous = new_percent, width
+
+        expect(zoom_in).to_be_disabled()
+        assert math.isclose(previous, initial, abs_tol=1), (name, initial, previous)
+        metrics[name] = {"initial": initial, **sizes}
+    return metrics
 
 
 def verify_scroll_and_next(page):
     # Guarantee scrollable content even when the bundled sample fits both panes.
-    page.add_style_tag(content="""
+    spacer = page.add_style_tag(content="""
         .question-pane::after, .explanation-pane::after {
             content: "";
             display: block;
@@ -150,100 +218,84 @@ def verify_scroll_and_next(page):
     expect(page.locator(".split-right .exp-placeholder")).to_be_visible()
     for pane in (question, explanation):
         assert pane.evaluate("element => element.scrollTop") == 0, f"{pane} retained its scroll position"
+    spacer.evaluate("element => element.remove()")
+    assert_no_notes(page)
 
 
-def verify_resizer(page):
-    resizer = page.locator(".split-resizer")
-    left = page.locator(f"{SPLIT} .split-left")
-    expect(resizer).to_be_visible()
-    handle = resizer.bounding_box()
-    x = handle["x"] + handle["width"] / 2
-    y = handle["y"] + handle["height"] / 2
-
-    def ratio():
-        return page.evaluate(
-            "key => JSON.parse(localStorage.getItem(key) || '{}').splitRatio", SETTINGS_KEY
+def verify_ratios(page):
+    metrics = {}
+    workspace = page.locator(SPLIT)
+    left = workspace.locator(".split-left")
+    resizer = workspace.locator(".split-resizer")
+    for ratio in (30, 40, 50, 60, 70):
+        expect(resizer).to_be_visible()
+        handle = resizer.bounding_box()
+        bounds = workspace.bounding_box()
+        y = handle["y"] + handle["height"] / 2
+        page.mouse.move(handle["x"] + handle["width"] / 2, y)
+        page.mouse.down()
+        page.mouse.move(bounds["x"] + bounds["width"] * ratio / 100, y, steps=10)
+        page.mouse.up()
+        page.wait_for_function(
+            "([key, ratio]) => JSON.parse(localStorage.getItem(key) || '{}').splitRatio === ratio",
+            arg=[SETTINGS_KEY, ratio],
         )
-
-    before_ratio = ratio()
-    before_width = left.bounding_box()["width"]
-    shift = page.viewport_size["width"] * 0.10
-    if x > page.viewport_size["width"] * 0.55:
-        shift = -shift
-    page.mouse.move(x, y)
-    page.mouse.down()
-    page.mouse.move(x + shift, y, steps=10)
-    page.mouse.up()
-    page.wait_for_function(
-        "([key, before]) => { const value = JSON.parse(localStorage.getItem(key) || '{}').splitRatio;"
-        " return Number.isFinite(value) && value !== before; }",
-        arg=[SETTINGS_KEY, before_ratio],
-    )
-    after_ratio = ratio()
-    after_width = left.bounding_box()["width"]
-    assert abs(after_width - before_width) > 1, (before_width, after_width)
+        verify_layout(page, split=True)
+        left_width = left.bounding_box()["width"]
+        # The splitter and grid padding can take a few pixels out of the track budget.
+        assert abs(left_width / bounds["width"] * 100 - ratio) <= 2, (ratio, left_width, bounds)
+        metrics[f"{ratio}:{100 - ratio}"] = {"left_width": left_width, **measure_both_panes(page)}
 
     page.reload()
     current_index(page, 0)
-    verify_layout(page, split=True)
-    assert ratio() == after_ratio
-    reloaded_width = left.bounding_box()["width"]
-    assert math.isclose(reloaded_width, after_width, abs_tol=2), (after_width, reloaded_width)
-    return {"before_width": before_width, "after_width": after_width,
-            "reloaded_width": reloaded_width, "split_ratio": after_ratio}
+    assert_graded(page)
+    assert math.isclose(left.bounding_box()["width"], left_width, abs_tol=2)
+    return metrics
 
 
-def verify_toggle(page):
-    memo = page.get_by_placeholder("이 문항에 메모 남기기")
-    memo.fill(MEMO)
-    expect(page.locator(".toast:visible").filter(has_text="메모 저장 완료")).to_be_visible()
-    answer = page.locator('[data-option="2"]')
-    result = page.locator(".exp-box")
-    expect(page.locator(".exp-box.res-ok")).to_be_visible()
-    result_text = result.text_content()
-    toggle = page.locator('[data-action="toggle-split"]')
-    settings = page.locator("#studySettings")
+def verify_resize(page):
+    metrics = {}
+    for name in ("fold7_unfolded_768x900", "fold7_folded_344x882"):
+        width, height = VIEWPORTS[name]
+        page.set_viewport_size({"width": width, "height": height})
+        layout = verify_layout(page, width >= 720)
+        current_index(page, 0)
+        assert_graded(page)
+        expect(page.locator('[data-option="5"]')).to_have_class(SELECTED)
+        metrics[name] = {**layout, **measure_both_panes(page)}
+    return metrics
 
-    def switch():
-        if not toggle.is_visible():
-            page.locator('[data-action="toggle-settings"]').click()
-        toggle.click()
-        if settings.is_visible():
-            settings.get_by_role("button", name="닫기", exact=True).click()
 
-    switch()
-    verify_layout(page, split=False)
-    tab(page, "explanation").click()
-    expect(result).to_be_visible()
-    expect(page.locator("img.question").first).to_be_hidden()
-    expect(result).to_have_text(result_text)
-    if not memo.is_visible():
-        tab(page, "question").click()
-        expect(page.locator("img.question").first).to_be_visible()
-    expect(memo).to_have_value(MEMO)
-    expect(answer).to_have_class(SELECTED)
-    expect(answer).to_be_disabled()
+def start_study(page, instant):
+    page.locator("#view label").filter(has_text="즉시 채점").locator("select").select_option(
+        "on" if instant else "off"
+    )
+    button(page, "학습 시작").click()
+    page.wait_for_function(
+        "instant => active()?.mode === 'study' && active().instant === instant", arg=instant
+    )
+    show_pane(page, "question")
 
-    switch()
-    verify_layout(page, split=True)
-    expect(result).to_be_visible()
-    expect(result).to_have_text(result_text)
-    expect(memo).to_have_value(MEMO)
-    expect(answer).to_have_class(SELECTED)
-    expect(answer).to_be_disabled()
+
+def verify_instant(page):
+    page.locator("#home").click()
+    start_study(page, instant=True)
+    assert_concealed(page)
+    expect(button(page, "정답 확인")).to_have_count(0)
+    select_unknown(page)
+    assert_graded(page)
 
 
 def verify_exam(page):
     page.locator("#home").click()
     button(page, "모의시험 시작").click()
     page.wait_for_function("active()?.mode === 'exam' && !active().done")
-    answer = page.locator('[data-option="2"]')
-    answer.click()
-    expect(answer).to_have_class(SELECTED)
+    show_pane(page, "question")
+    assert_concealed(page)
+    answer = select_unknown(page)
     expect(answer).to_be_enabled()
-    expect(page.locator(".exp-box")).to_have_count(0)
     expect(button(page, "정답 확인")).to_have_count(0)
-    assert page.evaluate("Object.keys(active().results).length") == 0
+    assert_concealed(page)
 
     submit = button(page, "제출하기")
     if not submit.is_visible():
@@ -251,44 +303,33 @@ def verify_exam(page):
     page.once("dialog", lambda dialog: dialog.accept())
     submit.click()
     page.wait_for_function("active()?.done")
-    if tab(page, "explanation").is_visible():
-        tab(page, "explanation").click()
-    expect(page.locator(".exp-box")).to_be_visible()
-    loaded_image(page, ".exp-box img")
+    assert_graded(page)
+    expect(answer).to_be_disabled()
 
 
 def verify_study(page, name, metrics, out_dir):
     page.once("dialog", lambda dialog: dialog.accept())
     button(page, "예제 가져오기").click()
-    page.locator("#view label").filter(has_text="즉시 채점").locator("select").select_option("off")
-    button(page, "학습 시작").click()
+    start_study(page, instant=False)
     current_index(page, 0)
     split = page.viewport_size["width"] >= 720
     metrics.update(verify_layout(page, split))
-    grade_question(page, split)
+    grade_question(page)
+    metrics["manual"] = "오답"
+    metrics["initial_images"] = measure_both_panes(page)
     if out_dir:
         page.screenshot(path=out_dir / f"{name}.png")
+    metrics["zoom"] = verify_zoom(page)
     if split:
-        metrics["resizer"] = verify_resizer(page)
-        verify_toggle(page)
-        metrics["image_widths"] = verify_zoom(page)
+        metrics["ratios"] = verify_ratios(page)
         verify_scroll_and_next(page)
+        metrics["independent_scroll"] = True
     else:
-        metrics["resize"] = []
-        for target in ("fold7_unfolded_768x900", name):
-            width, height = VIEWPORTS[target]
-            page.set_viewport_size({"width": width, "height": height})
-            metrics["resize"].append(verify_layout(page, width >= 720))
-            current_index(page, 0)
-            if width < 720:
-                tab(page, "explanation").click()
-                expect(page.locator(".exp-box")).to_be_visible()
-                expect(page.locator("img.question").first).to_be_hidden()
-                tab(page, "question").click()
-                expect(page.locator(".exp-box")).to_be_hidden()
-            expect(page.locator("img.question").first).to_be_visible()
-            expect(page.locator('[data-option="2"]')).to_have_class(SELECTED)
+        metrics["resize"] = verify_resize(page)
+    verify_instant(page)
+    metrics["instant"] = "오답"
     verify_exam(page)
+    metrics["exam"] = "오답"
 
 
 def main():

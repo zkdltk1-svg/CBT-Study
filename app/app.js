@@ -249,19 +249,19 @@ async function restore(file){
 }
 const active=()=>records.get('s:'+current);
 async function change(mut){let old=active(),s=structuredClone(old);mut(s);s.updated=Date.now();s.resultTimes??={};for(let id of s.ids)if(s.results[id]!==old.results[id])s.resultTimes[id]=s.updated;await commit([[sessionKey(s),s]]);show()}
-function grade(q,a){if(!auditAllowsStudy(q))return '채점 제외';if(a===undefined||a==='')return '미응답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
+function grade(q,a){if(!auditAllowsStudy(q))return '채점 제외';if(a===undefined||a==='')return '미응답';if(a==='__unknown__')return '오답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
 async function finish(auto=false){let s=active();if(!s||s.done)return;
  let blank=s.ids.filter(id=>s.answers[id]===undefined||s.answers[id]==='').length;if(!auto&&!confirm('미응답 '+blank+'문항 · 제출할까요?'))return;
  saveSettings({omrOpen:false});
  let bank=records.get(s.bank);await change(t=>{t.done=true;for(let id of t.ids){let q=bank.questions.find(q=>q.id===id);t.results[id]??=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id])}});msg(auto?'제한시간 종료 · 자동 제출':'제출 완료')}
 async function clock(){let s=active();if(s&&!s.done&&s.deadline){let sec=Math.ceil((s.deadline-Date.now())/1000);if(sec<=0)await finish(true);else{let t=document.querySelector('#timer');if(t)t.textContent='남은 시간 '+Math.floor(sec/60)+'분 '+sec%60+'초'}}}
+const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
 function picture(parent,b,path,alt,zoomPct=100){
+ const pct=clampZoom(zoomPct);
  let im=E('img','','question');im.src=b.images[path];im.alt=alt;im.tabIndex=0;
- if(zoomPct&&zoomPct!==100){
-  im.style.width=zoomPct+'%';
-  im.style.maxWidth=zoomPct>100?'none':'100%';
-  im.style.maxHeight=zoomPct>100?'none':'';
- }
+ im.style.width=pct+'%';
+ im.style.maxWidth='100%';
+ im.style.height='auto';
  im.onclick=()=>{let z=im.cloneNode();z.className='';z.style.width=Math.max(im.naturalWidth||600,(typeof innerWidth!=='undefined'?innerWidth:800)*1.5)+'px';zoomBody.replaceChildren(z);zoom.showModal()};
  im.onkeydown=e=>{if(e.key==='Enter')im.click()};
  parent.append(im);
@@ -302,14 +302,12 @@ function renderSettingsPanel(s){
  addSeg('화면 모드',[['focus','집중 모드'],['normal','일반 모드'],['auto','자동']],uiSettings.layoutMode,v=>{saveSettings({layoutMode:v});show()});
  addSeg('이미지 맞춤',[['fit','자동 맞춤'],['width','너비 맞춤'],['original','원본 크기']],uiSettings.imageFit,v=>{saveSettings({imageFit:v});show()});
  const mkZoomRow=(label,key,val)=>{
+  const cur=clampZoom(val);
   const zRow=E('div','','setting-row');zRow.append(E('small',label));
   const zCtl=E('div','','zoom-controls');
-  zCtl.append(
-   button('−',()=>{saveSettings({[key]:Math.max(60,val-15)});show()},'ghost'),
-   E('span',val+'%'),
-   button('+',()=>{saveSettings({[key]:Math.min(200,val+15)});show()},'ghost'),
-   button('100%',()=>{saveSettings({[key]:100});show()},'ghost')
-  );
+  const outBtn=button('−',()=>{saveSettings({[key]:clampZoom(cur-15)});show()},'ghost');outBtn.disabled=cur<=40;
+  const inBtn=button('+',()=>{saveSettings({[key]:clampZoom(cur+15)});show()},'ghost');inBtn.disabled=cur>=100;
+  zCtl.append(outBtn,E('span',cur>=100?'100% (최대)':cur+'%'),inBtn,button('자동맞춤',()=>{saveSettings({[key]:100});show()},'ghost'));
   zRow.append(zCtl);panel.append(zRow);
  };
  mkZoomRow('문제 이미지 확대/축소','imageZoom',uiSettings.imageZoom);
@@ -372,6 +370,8 @@ function show(){
  const nav=async i=>{await clock();await change(t=>t.index=Math.max(0,Math.min(t.ids.length-1,i)))};
  const answer=async value=>{
   await clock();const cur=active();if(!cur||cur.done||cur.results[id])return;
+  const isUnknown=value==='__unknown__';
+  if(isUnknown)await commit([[key,{...records.get(key),flag:true}]]);
   let graded=null;
   await change(t=>{
    t.answers[id]=value;
@@ -382,7 +382,7 @@ function show(){
    }
   });
   const after=active();
-  if(after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
+  if(!isUnknown&&after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
    if(!after.instant||graded==='정답')await nav(after.index+1);
   }
  };
@@ -408,10 +408,11 @@ function show(){
  let qScroll=E('div','','pane-scroll question-pane');
  let qBar=E('div','','pane-toolbar');
  qBar.append(E('span','문항 '+(s.index+1)+' / '+s.ids.length+' · 원문 '+q.number+'번'));
+ const qZoomVal=clampZoom(uiSettings.imageZoom);
  let qZoom=E('div','','pane-zoom');
- const qzOut=button('−',()=>{saveSettings({imageZoom:Math.max(60,uiSettings.imageZoom-15)});show()},'ghost');qzOut.dataset.zoom='question-out';
- const qzIn=button('+',()=>{saveSettings({imageZoom:Math.min(200,uiSettings.imageZoom+15)});show()},'ghost');qzIn.dataset.zoom='question-in';
- qZoom.append(qzOut,E('span',uiSettings.imageZoom+'%'),qzIn);
+ const qzOut=button('−',()=>{saveSettings({imageZoom:clampZoom(qZoomVal-15)});show()},'ghost');qzOut.dataset.zoom='question-out';qzOut.disabled=qZoomVal<=40;
+ const qzIn=button('+',()=>{saveSettings({imageZoom:clampZoom(qZoomVal+15)});show()},'ghost');qzIn.dataset.zoom='question-in';qzIn.disabled=qZoomVal>=100;
+ qZoom.append(qzOut,E('span',qZoomVal+'%'),qzIn);
  qBar.append(qZoom);
  qScroll.append(qBar);
 
@@ -434,6 +435,8 @@ function show(){
  ansBar.append(buttons);
  if(q.type==='choice'){
   for(let opt of q.options){let btn=button(opt+'번',()=>answer(opt),s.answers[id]===opt?'selected':'');btn.disabled=locked;btn.dataset.option=opt;buttons.append(btn)}
+  let unkBtn=button('모르는 문제',()=>answer('__unknown__'),(s.answers[id]==='__unknown__'?'selected ':'ghost ')+'unknown-btn');
+  unkBtn.disabled=locked;unkBtn.dataset.option='5';buttons.append(unkBtn);
  }else{
   let entry=E('textarea');entry.placeholder='풀이 또는 답안 입력';entry.value=s.answers[id]||'';entry.disabled=locked;buttons.append(entry);
   entry.oninput=()=>{let value=entry.value;run(async()=>{let t=structuredClone(records.get(sessionKey(s)));if(t.done||t.results[id])return;t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})};
@@ -470,17 +473,18 @@ function show(){
  if(revealed){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,s.results[id]+' · 정답 및 해설','section',resCls);
-  const myAns=s.answers[id]!==undefined&&s.answers[id]!==''?(q.type==='choice'?s.answers[id]+'번':String(s.answers[id])):'미응답';
+  const myAns=s.answers[id]==='__unknown__'?'모르는 문제':s.answers[id]!==undefined&&s.answers[id]!==''?(q.type==='choice'?s.answers[id]+'번':String(s.answers[id])):'미응답';
   const ansTxt={single:q.answer.ids.join(', ')+'번',multiple:q.answer.ids.join(', ')+'번 인정',all:'모두 정답',none:'정답 없음',self:'원문 답안으로 자기 채점'}[q.answer.kind]||'미확정';
   let sumRow=E('div','','exp-summary-row');
   sumRow.append(E('span','내 답안: '+myAns,'chip neutral'),E('span','정답: '+ansTxt,'chip'));
   exp.append(sumRow);
   let eBar=E('div','','pane-toolbar');
   eBar.append(E('span','출처 PDF '+q.answer.page+'쪽'));
+  const eZoomVal=clampZoom(uiSettings.expZoom);
   let eZoom=E('div','','pane-zoom');
-  const ezOut=button('−',()=>{saveSettings({expZoom:Math.max(60,uiSettings.expZoom-15)});show()},'ghost');ezOut.dataset.zoom='exp-out';
-  const ezIn=button('+',()=>{saveSettings({expZoom:Math.min(200,uiSettings.expZoom+15)});show()},'ghost');ezIn.dataset.zoom='exp-in';
-  eZoom.append(ezOut,E('span',uiSettings.expZoom+'%'),ezIn);
+  const ezOut=button('−',()=>{saveSettings({expZoom:clampZoom(eZoomVal-15)});show()},'ghost');ezOut.dataset.zoom='exp-out';ezOut.disabled=eZoomVal<=40;
+  const ezIn=button('+',()=>{saveSettings({expZoom:clampZoom(eZoomVal+15)});show()},'ghost');ezIn.dataset.zoom='exp-in';ezIn.disabled=eZoomVal>=100;
+  eZoom.append(ezOut,E('span',eZoomVal+'%'),ezIn);
   eBar.append(eZoom);
   exp.append(eBar);
   let eStage=E('div','','exp-stage');
@@ -491,13 +495,6 @@ function show(){
   let ph=E('div','','exp-placeholder');
   ph.textContent=s.mode==='exam'?'모의시험 진행 중입니다. 제출 후 정답과 해설이 표시됩니다.':'답안을 선택하고 정답을 확인하면 이곳에 채점 결과와 해설이 표시됩니다.';
   eScroll.append(ph);
- }
- if(!(s.mode==='exam'&&!s.done)){
-  let notes=section(eScroll,'복습 메모','section','notes-box');let noteBar=E('div','','notes-bar');notes.append(noteBar);
-  for(let [k,label] of [['mark','북마크'],['flag','모르는 문제']])noteBar.append(button(label+(note[k]?' ✓':''),async()=>{await commit([[key,{...records.get(key),[k]:!records.get(key)?.[k]}]]);show()},note[k]?'selected':'ghost'));
-  let memo=E('textarea');memo.placeholder='이 문항에 메모 남기기';memo.value=note.memo||'';notes.append(memo);
-  memo.oninput=()=>{let value=memo.value;run(async()=>{await commit([[key,{...records.get(key),memo:value}]]);msg('메모 저장 완료')})};
-  if(s.mode!=='exam'||s.done)notes.append(E('p','풀이 이력 · '+(history(b.id,id).join(' / ')||'없음'),'muted'));
  }
  rightPane.append(eScroll);
  workspace.append(rightPane);
