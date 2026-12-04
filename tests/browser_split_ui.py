@@ -194,11 +194,9 @@ def verify_resizer(page):
 
 
 def verify_toggle(page):
-    expect(page.locator(".notes-box")).to_have_count(0)
-    expect(page.locator('[data-option="5"]')).to_have_text("모르는 문제")
-    q_pane = page.locator(".question-pane").bounding_box()
-    q_img = page.locator(".question-pane img.question").first.bounding_box()
-    assert q_img["x"] - q_pane["x"] <= 24, (q_pane["x"], q_img["x"])
+    memo = page.get_by_placeholder("이 문항에 메모 남기기")
+    memo.fill(MEMO)
+    expect(page.locator(".toast:visible").filter(has_text="메모 저장 완료")).to_be_visible()
     answer = page.locator('[data-option="2"]')
     result = page.locator(".exp-box")
     expect(page.locator(".exp-box.res-ok")).to_be_visible()
@@ -219,8 +217,10 @@ def verify_toggle(page):
     expect(result).to_be_visible()
     expect(page.locator("img.question").first).to_be_hidden()
     expect(result).to_have_text(result_text)
-    tab(page, "question").click()
-    expect(page.locator("img.question").first).to_be_visible()
+    if not memo.is_visible():
+        tab(page, "question").click()
+        expect(page.locator("img.question").first).to_be_visible()
+    expect(memo).to_have_value(MEMO)
     expect(answer).to_have_class(SELECTED)
     expect(answer).to_be_disabled()
 
@@ -228,6 +228,7 @@ def verify_toggle(page):
     verify_layout(page, split=True)
     expect(result).to_be_visible()
     expect(result).to_have_text(result_text)
+    expect(memo).to_have_value(MEMO)
     expect(answer).to_have_class(SELECTED)
     expect(answer).to_be_disabled()
 

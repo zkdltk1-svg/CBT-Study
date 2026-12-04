@@ -249,7 +249,7 @@ async function restore(file){
 }
 const active=()=>records.get('s:'+current);
 async function change(mut){let old=active(),s=structuredClone(old);mut(s);s.updated=Date.now();s.resultTimes??={};for(let id of s.ids)if(s.results[id]!==old.results[id])s.resultTimes[id]=s.updated;await commit([[sessionKey(s),s]]);show()}
-function grade(q,a){if(!auditAllowsStudy(q))return '채점 제외';if(a===undefined||a==='')return '미응답';if(a==='__unknown__')return '오답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
+function grade(q,a){if(!auditAllowsStudy(q))return '채점 제외';if(a===undefined||a==='')return '미응답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
 async function finish(auto=false){let s=active();if(!s||s.done)return;
  let blank=s.ids.filter(id=>s.answers[id]===undefined||s.answers[id]==='').length;if(!auto&&!confirm('미응답 '+blank+'문항 · 제출할까요?'))return;
  saveSettings({omrOpen:false});
@@ -259,9 +259,8 @@ function picture(parent,b,path,alt,zoomPct=100){
  let im=E('img','','question');im.src=b.images[path];im.alt=alt;im.tabIndex=0;
  if(zoomPct&&zoomPct!==100){
   im.style.width=zoomPct+'%';
-  im.style.maxWidth='none';
-  im.style.maxHeight='none';
-  im.style.height='auto';
+  im.style.maxWidth=zoomPct>100?'none':'100%';
+  im.style.maxHeight=zoomPct>100?'none':'';
  }
  im.onclick=()=>{let z=im.cloneNode();z.className='';z.style.width=Math.max(im.naturalWidth||600,(typeof innerWidth!=='undefined'?innerWidth:800)*1.5)+'px';zoomBody.replaceChildren(z);zoom.showModal()};
  im.onkeydown=e=>{if(e.key==='Enter')im.click()};
@@ -373,21 +372,17 @@ function show(){
  const nav=async i=>{await clock();await change(t=>t.index=Math.max(0,Math.min(t.ids.length-1,i)))};
  const answer=async value=>{
   await clock();const cur=active();if(!cur||cur.done||cur.results[id])return;
-  const isUnknown=value==='__unknown__';
-  if(isUnknown){
-   await commit([[key,{...records.get(key),flag:true}]]);
-  }
   let graded=null;
   await change(t=>{
    t.answers[id]=value;
-   if(t.mode==='study'&&(isUnknown||(t.instant&&q.type==='choice'))){
-    graded=isUnknown?'오답':grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},value);
+   if(t.mode==='study'&&t.instant&&q.type==='choice'){
+    graded=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},value);
     t.results[id]=graded;
     if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    }
   });
   const after=active();
-  if(!isUnknown&&after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
+  if(after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
    if(!after.instant||graded==='정답')await nav(after.index+1);
   }
  };
@@ -439,8 +434,6 @@ function show(){
  ansBar.append(buttons);
  if(q.type==='choice'){
   for(let opt of q.options){let btn=button(opt+'번',()=>answer(opt),s.answers[id]===opt?'selected':'');btn.disabled=locked;btn.dataset.option=opt;buttons.append(btn)}
-  let unkBtn=button('모르는 문제',()=>answer('__unknown__'),(s.answers[id]==='__unknown__'?'selected ':'ghost ')+'unknown-btn');
-  unkBtn.disabled=locked;unkBtn.dataset.option='5';buttons.append(unkBtn);
  }else{
   let entry=E('textarea');entry.placeholder='풀이 또는 답안 입력';entry.value=s.answers[id]||'';entry.disabled=locked;buttons.append(entry);
   entry.oninput=()=>{let value=entry.value;run(async()=>{let t=structuredClone(records.get(sessionKey(s)));if(t.done||t.results[id])return;t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})};
@@ -477,7 +470,7 @@ function show(){
  if(revealed){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,s.results[id]+' · 정답 및 해설','section',resCls);
-  const myAns=s.answers[id]==='__unknown__'?'모르는 문제':s.answers[id]!==undefined&&s.answers[id]!==''?(q.type==='choice'?s.answers[id]+'번':String(s.answers[id])):'미응답';
+  const myAns=s.answers[id]!==undefined&&s.answers[id]!==''?(q.type==='choice'?s.answers[id]+'번':String(s.answers[id])):'미응답';
   const ansTxt={single:q.answer.ids.join(', ')+'번',multiple:q.answer.ids.join(', ')+'번 인정',all:'모두 정답',none:'정답 없음',self:'원문 답안으로 자기 채점'}[q.answer.kind]||'미확정';
   let sumRow=E('div','','exp-summary-row');
   sumRow.append(E('span','내 답안: '+myAns,'chip neutral'),E('span','정답: '+ansTxt,'chip'));
@@ -498,6 +491,13 @@ function show(){
   let ph=E('div','','exp-placeholder');
   ph.textContent=s.mode==='exam'?'모의시험 진행 중입니다. 제출 후 정답과 해설이 표시됩니다.':'답안을 선택하고 정답을 확인하면 이곳에 채점 결과와 해설이 표시됩니다.';
   eScroll.append(ph);
+ }
+ if(!(s.mode==='exam'&&!s.done)){
+  let notes=section(eScroll,'복습 메모','section','notes-box');let noteBar=E('div','','notes-bar');notes.append(noteBar);
+  for(let [k,label] of [['mark','북마크'],['flag','모르는 문제']])noteBar.append(button(label+(note[k]?' ✓':''),async()=>{await commit([[key,{...records.get(key),[k]:!records.get(key)?.[k]}]]);show()},note[k]?'selected':'ghost'));
+  let memo=E('textarea');memo.placeholder='이 문항에 메모 남기기';memo.value=note.memo||'';notes.append(memo);
+  memo.oninput=()=>{let value=memo.value;run(async()=>{await commit([[key,{...records.get(key),memo:value}]]);msg('메모 저장 완료')})};
+  if(s.mode!=='exam'||s.done)notes.append(E('p','풀이 이력 · '+(history(b.id,id).join(' / ')||'없음'),'muted'));
  }
  rightPane.append(eScroll);
  workspace.append(rightPane);
