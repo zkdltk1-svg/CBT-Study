@@ -41,7 +41,7 @@ def assert_no_overflow(page, width):
 
 def measure_layout(page, width, height):
     header = page.locator(".study-header")
-    bar = page.locator(".study-bottom-bar")
+    bar = page.locator(".study-footer-bar")
     expect(header).to_be_visible()
     expect(bar).to_be_in_viewport(ratio=1)
     header_height = header.bounding_box()["height"]
@@ -49,7 +49,7 @@ def measure_layout(page, width, height):
     assert header_height <= limit, f"Study header {header_height}px exceeds {limit}px"
 
     buttons = bar.locator("button:visible")
-    assert buttons.count(), "Study bottom bar has no visible buttons"
+    assert buttons.count(), "Study footer bar has no visible buttons"
     sizes = [button.bounding_box() for button in buttons.all()]
     for size in sizes:
         assert size["width"] >= 44 and size["height"] >= 44, size
@@ -65,14 +65,11 @@ def measure_layout(page, width, height):
 
 
 def verify_focus_and_keyboard(page):
-    focus = page.get_by_role("button", name=re.compile(r"집중|focus", re.I))
-    normal = page.get_by_role("button", name=re.compile(r"일반|집중.*해제|normal", re.I))
-    memo = page.get_by_placeholder("이 문항에 메모 남기기")
     page.keyboard.press("ArrowRight")
     current_index(page, 1)
     page.keyboard.press("ArrowLeft")
     current_index(page, 0)
-    for number in range(1, 5):
+    for number in range(1, 6):
         page.keyboard.press(str(number))
         expect(page.locator(f'[data-option="{number}"]')).to_have_class(SELECTED)
 
@@ -81,45 +78,28 @@ def verify_focus_and_keyboard(page):
     page.keyboard.press("4")
     selected_answer = page.locator('[data-option="4"].selected')
     expect(selected_answer).to_be_visible()
-    memo.fill(MEMO)
-    toast = page.locator(".toast:visible").filter(has_text="메모 저장 완료")
-    expect(toast).to_be_visible()
-    expect(toast).to_be_hidden(timeout=6000)
+    bookmark = page.locator('[data-action="toggle-bookmark"]')
+    bookmark.click()
+    expect(bookmark).to_have_text("★ 북마크")
 
-    settings_btn = page.locator('[data-action="toggle-settings"]')
-    settings_panel = page.locator("#studySettings")
-    def open_settings():
-        if not settings_panel.is_visible():
-            settings_btn.click()
-            expect(settings_panel).to_be_visible()
-
-    before = settings(page)
-    open_settings()
-    focus.click()
+    split_toggle = page.locator('[data-action="toggle-split"]')
+    split_toggle.click()
     saved = settings(page)
-    assert isinstance(saved, dict) and saved.get("layoutMode") == "focus", saved
+    assert isinstance(saved, dict) and saved.get("splitView") is False, saved
     current_index(page, 1)
     expect(selected_answer).to_be_visible()
+    expect(bookmark).to_have_text("★ 북마크")
 
-    open_settings()
-    normal.click()
-    assert settings(page).get("layoutMode") == "normal"
-    current_index(page, 1)
-    expect(selected_answer).to_be_visible()
-    expect(memo).to_have_value(MEMO)
-
-    open_settings()
-    focus.click()
-    saved = settings(page)
     page.reload()
     assert settings(page) == saved
     current_index(page, 1)
     expect(selected_answer).to_be_visible()
-    open_settings()
-    normal.click()
-    expect(memo).to_have_value(MEMO)
-    if settings_panel.is_visible():
-        settings_btn.click()
+    expect(bookmark).to_have_text("★ 북마크")
+
+    split_toggle.click()
+    assert settings(page).get("splitView") is True
+    current_index(page, 1)
+    expect(selected_answer).to_be_visible()
 
 
 def omr_opener(page):
@@ -152,14 +132,13 @@ def verify_images(page):
     image = page.locator("#view img.question").first
     expect(image).to_be_visible()
     page.wait_for_function("() => document.querySelector('#view img.question')?.naturalWidth > 0")
-    settings_btn = page.locator('[data-action="toggle-settings"]')
-    settings_panel = page.locator("#studySettings")
-    if not settings_panel.is_visible():
-        settings_btn.click()
-        expect(settings_panel).to_be_visible()
-    fit = settings_panel.get_by_role("button", name="너비 맞춤", exact=True)
-    fit.click()
-    settings_btn.click()
+    z_out = page.locator('[data-zoom="question-out"]')
+    z_in = page.locator('[data-zoom="question-in"]')
+    expect(z_in).to_be_disabled()
+    z_out.click()
+    expect(z_in).to_be_enabled()
+    z_in.click()
+    expect(z_in).to_be_disabled()
     assert_no_overflow(page, page.viewport_size["width"])
     image.click()
     zoom = page.locator("#zoom")
@@ -188,6 +167,9 @@ def verify_exam(page):
         omr_opener(page).click()
     page.once("dialog", lambda dialog: dialog.accept())
     submit.click()
+    exp_tab = page.locator('[data-tab="explanation"]')
+    if exp_tab.is_visible():
+        exp_tab.click()
     expect(explanation).to_be_visible()
 
 
@@ -212,7 +194,7 @@ def verify_study(page, name, size, metrics, out_dir):
             page.wait_for_function("width => window.innerWidth === width", arg=width)
             metrics["resize"].append(measure_layout(page, width, height))
             current_index(page, 0)
-            expect(page.locator('[data-option="4"]')).to_have_class(SELECTED)
+            expect(page.locator('[data-option="5"]')).to_have_class(SELECTED)
     verify_exam(page)
 
 

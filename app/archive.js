@@ -46,6 +46,6 @@ function checkBank(b){
  insist(Array.isArray(q.options)&&q.options.every(Number.isInteger)&&new Set(q.options).size===q.options.length,'선택지 형식 오류');
  const a=q.answer;insist(a&&['single','multiple','all','none','unknown','self'].includes(a.kind)&&Array.isArray(a.ids)&&a.ids.every(i=>q.options.includes(i)),'정답 형식 오류');
  if(q.sourceReviewAudit!==undefined||q.provenance?.reviewPolicy){insist(auditAllowsStudy(q),'현재 추출 결과에 대한 원본 재검수 또는 오류 해소 근거가 없습니다.');insist([...q.images,...q.explanations].every(p=>q.sourceReviewAudit.imageHashes[p]===b.hashes[p]),'검수 이미지와 내보낸 이미지가 다릅니다.');}
- if(q.status==='ready'){insist(a.page>0&&a.kind!=='unknown'&&(q.type==='choice'?(q.options.length>=2&&(['all','none'].includes(a.kind)||(['single','multiple'].includes(a.kind)&&a.ids.length>0))):(a.kind==='self'&&q.explanations.length)),'검증 완료 문항에 출처 또는 정답 누락')}
+ if(q.status==='ready'){insist(a.page>0&&a.kind!=='unknown'&&(q.type==='choice'?(q.options.length>=2&&(['all','none'].includes(a.kind)||(a.kind==='single'&&a.ids.length===1)||(a.kind==='multiple'&&a.ids.length>0&&new Set(a.ids).size===a.ids.length))):(a.kind==='self'&&q.explanations.length)),'검증 완료 문항에 출처 또는 정답 누락')}
  }}
 

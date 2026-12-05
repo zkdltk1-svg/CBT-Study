@@ -19,16 +19,27 @@ const ctx=vm.createContext({document,TextDecoder,TextEncoder,Blob,FileReader:Rea
  download:(name,b)=>downloads.push(b)
 }});
 const exec=s=>vm.runInContext(s,ctx);
-for(const f of ['archive.js','exam-rules.js','app.js']){
+for(const f of ['archive.js','exam-rules.js','taxonomy.js','app.js']){
  let source=fs.readFileSync('app/'+f,'utf8');if(f==='app.js')source=source.slice(0,source.lastIndexOf('run(async()=>{await openDB()'));exec(source)
 }
 exec('commit=async items=>{bridge.save(items);for(let [k,v] of items)records.set(k,v)};download=(name,b)=>bridge.download(name,b);home()');
 function walk(n){return [n,...n.children.flatMap(walk)]}
 const tree=()=>walk(get('#view'));
 async function click(t){let n=tree().find(n=>n.tagName==='BUTTON'&&n.textContent===t);assert.ok(n,t);await n.click();await exec('queue')}
+function bookmarkControl() {
+ const buttons = [get('#studyHeaderSlot'),get('#view')].flatMap(walk)
+  .filter(node => node.tagName === 'BUTTON' &&
+   (node.dataset.action === 'toggle-bookmark' || /^[☆★] 북마크$/.test(node.textContent)));
+ assert.equal(buttons.length,1,'one persistent bookmark control');
+ return buttons[0];
+}
+async function toggleBookmark() {
+ await bookmarkControl().click();
+ await exec('queue');
+}
 async function load(path){ctx.file=new Blob([fs.readFileSync(path)]);await exec('loadZip(file)')}
 await load('app/sample.zip');await load('app/sample.zip');assert.equal(exec("all('b:').length"),1);assert.match(dialogs.at(-1),/중복 1/);
-await click('학습 시작');await click('1번');await click('정답 확인');assert.equal(exec("active().results['demo-1']"),'오답');await click('북마크');await click('다음 →');await click('3번');await click('정답 확인');await click('다음 →');await click('원문 답안 확인');await click('자기 채점 · 정답');await click('제출하기');
+await click('학습 시작');await click('1번');await click('정답 확인');assert.equal(exec("active().results['demo-1']"),'오답');await toggleBookmark();await click('다음 →');await click('3번');await click('정답 확인');await click('다음 →');await click('원문 답안 확인');await click('자기 채점 · 정답');await click('제출하기');
 assert.equal(exec("active().results['demo-3']"),'정답');exec('home()');
 tree().find(n=>n.tagName==='SELECT'&&n.children.some(c=>c.value==='wrong')).value='wrong';await click('학습 시작');assert.equal(exec('active().ids.length'),1);assert.equal(exec('active().ids[0]'),'demo-1');
 exec('home()');await click('모의시험 시작');assert.equal(exec('active().ids.length'),2);await click('2번');await click('다음 →');assert.ok(!tree().some(n=>/정답 및 해설/.test(n.textContent)));exec("records=bridge.load();current=records.get('active');show()");assert.equal(exec('active().index'),1);assert.equal(exec("active().answers['demo-1']"),2);
@@ -161,7 +172,7 @@ await click('학습 시작');
 await click('2번');
 await click('정답 확인');
 assert.equal(exec("active().results['mw-1']"),'정답');
-await click('북마크');
+await toggleBookmark();
 exec('home()');
 const sessionsBefore=exec("all('s:').length");
 const noteBefore=exec("records.get(noteKey('multi-written','mw-1'))");
@@ -209,14 +220,14 @@ assert.equal(exec("active().results['mp-1']"),'오답');
 console.log('PASS multi-ZIP import, duplicate progress preservation, bad ZIP status, and written vs practical behavior.');
 
 // A new bank selected twice is counted once, even before it exists in storage.
-const repeatedBank={...writtenMulti,id:'batch-duplicate'};
+const repeatedBank={...writtenMulti,id:'batch-duplicate',certificate:'Batch duplicate fixture'};
 const repeatedZip=await makeSyntheticZip(repeatedBank,{'images/w1.png':samplePngBytes,'images/w1e.png':samplePngBytes});
 ctx.repeatedZip=repeatedZip;
 await exec('loadZips([repeatedZip,repeatedZip])');
 const duplicateSummary=dialogs.at(-1);
 
 // A damaged file at the front of a batch must leave the valid file importable.
-const validBank={...writtenMulti,id:'batch-valid'};
+const validBank={...writtenMulti,id:'batch-valid',certificate:'Batch valid fixture'};
 ctx.validZip=await makeSyntheticZip(validBank,{'images/w1.png':samplePngBytes,'images/w1e.png':samplePngBytes});
 ctx.badZip.name='damaged.zip';
 await exec('run(()=>loadZips([badZip,validZip]))');
@@ -427,59 +438,107 @@ assert.equal(sampleResult(),'오답');
 assert.equal(explanationShown(),true);
 console.log('PASS manual and instant grading, study scroll resets, and queued answer confirmation.');
 
-// Changing a parent filter narrows its dependents and clears stale selections.
+// Normalized years and rounds share a group across differently labeled ZIPs.
 const cascadeBank = {
- ...structuredClone(prior),
+ ...structuredClone(writtenMulti),
  id: 'filter-cascade',
  title: 'Synthetic cascade bank',
  questions: [
-  ['2025','2회','회로이론'],
+  ['2025년','제2회 (2025-05-21)','회로이론'],
   ['2024','1회','전기기기'],
   ['2025','3회','전기자기학'],
-  ['2024','4회','전력공학']
+  ['2024','1-2 combined','전력공학'],
+  ['2025','2회','전력공학']
  ].map(([year,round,subject],index) => ({
-  ...structuredClone(prior.questions[0]),
+  ...structuredClone(writtenMulti.questions[0]),
+  certificate:'합성 자격증',
   id: `cascade-${index + 1}`,
   number: index + 1,
   year, round, subject
  }))
 };
 ctx.cascadeBank = cascadeBank;
-await exec('merge([[bankKey(cascadeBank),cascadeBank]])');
-exec('selected=cascadeBank.id;filters={};home()');
-const cascadeSelect = label => {
- const grid = tree().find(node => hasClass(node,'form-grid'));
- assert.ok(grid,'문제 풀이 form grid');
- const field = walk(grid).find(node => node.tagName === 'LABEL' && node.textContent === label);
- assert.ok(field,label);
- const control = walk(field).find(node => node.tagName === 'SELECT');
- assert.ok(control,label);
- return control;
-};
-const cascadeValues = label => walk(cascadeSelect(label))
- .filter(node => node.tagName === 'OPTION').map(node => node.value);
-const changeCascade = async (label,value) => {
- const control = cascadeSelect(label);
- assert.ok(cascadeValues(label).includes(value),`${label}: ${value}`);
- control.value = value;
- await control.onchange({target:control,currentTarget:control});
- await exec('queue');
-};
+const plainResult = source => JSON.parse(JSON.stringify(exec(source)));
+assert.equal(exec("normalizeYear('２０２５년')"),'2025');
+assert.deepEqual(plainResult("normalizeRound('제1회 (2025-02-07)')"),
+ {key:'1회',label:'1회 (2025-02-07)',order:1,raw:'제1회 (2025-02-07)'});
+assert.deepEqual(plainResult("normalizeRound('1-2 combined')"),
+ {key:'1·2회 통합',label:'1·2회 통합',order:1.5,raw:'1-2 combined'});
+assert.deepEqual(plainResult('classifyBank(cascadeBank)'), {cert:'합성 자격증',track:'필기'});
+assert.deepEqual(plainResult(`buildTaxonomyTree(cascadeBank).years.map(year =>
+ [year.year, year.rounds.map(round => [round.roundKey, round.total])])`),
+ [['2025',[['2회',2],['3회',1]]],['2024',[['1회',1],['1·2회 통합',1]]]]);
+assert.deepEqual(plainResult(`filterQuestionsBySelection(cascadeBank.questions,{
+ years:new Set(['2025','2024']), rounds:['2회','1-2 combined'], subjects:['전력공학']
+ }).questions.map(q => q.id)`),['cascade-4','cascade-5']);
+assert.equal(exec("filterQuestionsBySelection(cascadeBank.questions,{year:'2025',round:'2회'}).isSingleFullSitting"),true);
+assert.equal(exec("filterQuestionsBySelection(cascadeBank.questions,{year:'2025',round:'2회',subject:'전력공학'}).isSingleFullSitting"),false);
+assert.equal(exec("filterQuestionsBySelection(cascadeBank.questions,{year:'1999'}).isSingleFullSitting"),false);
 
-await changeCascade('연도','2025');
-assert.deepEqual(cascadeValues('회차'),['','2회','3회']);
-assert.deepEqual(cascadeValues('과목'),['','회로이론','전기자기학']);
-await changeCascade('과목','전기자기학');
-await changeCascade('회차','2회');
-assert.deepEqual(cascadeValues('과목'),['','회로이론']);
-assert.equal(cascadeSelect('과목').value,'');
-assert.equal(exec("filters.subject || ''"),'');
-await changeCascade('과목','회로이론');
-await changeCascade('연도','2024');
-assert.deepEqual(cascadeValues('회차'),['','1회','4회']);
-assert.equal(cascadeSelect('회차').value,'');
-assert.equal(exec("filters.round || ''"),'');
-assert.deepEqual(cascadeValues('과목'),['','전기기기','전력공학']);
-assert.equal(cascadeSelect('과목').value,'');
-assert.equal(exec("filters.subject || ''"),'');
-console.log('PASS cascading year, round, and subject filters.');
+// Compare parsed ZIP content with different bank IDs, question IDs and round labels.
+const fixtureImages = {'images/w1.png':samplePngBytes,'images/w1e.png':samplePngBytes};
+ctx.unifiedZip = await makeSyntheticZip(cascadeBank,fixtureImages);
+const singleSitting = {
+ ...cascadeBank, id:'individual-sitting', title:'2025년 제2회',
+ questions:[cascadeBank.questions[0],cascadeBank.questions[4]]
+  .map((q,i) => ({...q,id:'individual-'+i,year:2025,round:'2회'}))
+};
+ctx.sittingZip = await makeSyntheticZip(singleSitting,fixtureImages);
+ctx.unifiedBank = await exec('readBank(unifiedZip)');
+ctx.sittingBank = await exec('readBank(sittingZip)');
+assert.deepEqual(plainResult(`(({duplicateCount,totalCount,isFullyCovered,overlappingBanks}) =>
+ [duplicateCount,totalCount,isFullyCovered,overlappingBanks.map(b => b.id)])
+ (detectDuplicateQuestions([unifiedBank],sittingBank))`),[2,2,true,[cascadeBank.id]]);
+assert.deepEqual(plainResult(`(({duplicateCount,totalCount,isFullyCovered}) =>
+ [duplicateCount,totalCount,isFullyCovered])
+ (detectDuplicateQuestions([sittingBank],unifiedBank))`),[2,5,false]);
+console.log('PASS taxonomy normalization, scope filtering, and unified versus individual ZIP overlap.');
+
+// Unknown answers are attempts, and a later correct result clears only the unknown flag.
+exec("selected='multi-written';filters={};home()");
+const note = () => exec("records.get(noteKey('multi-written','mw-1'))");
+const latestResult = () => exec("active().results['mw-1']");
+const answerUnknown = async () => {
+ await click('모르는 문제');
+ assert.equal(exec("active().answers['mw-1']"),'__unknown__');
+};
+await setInstant('on');
+await click('학습 시작');
+await toggleBookmark();
+assert.equal(note().mark,true);
+assert.equal(bookmarkControl().textContent,'★ 북마크');
+await answerUnknown();
+assert.equal(latestResult(),'오답');
+assert.equal(note().flag,true);
+
+exec('home()');
+await setInstant('on');
+await click('학습 시작');
+await click('2번');
+assert.equal(latestResult(),'정답');
+assert.equal(Boolean(note().flag),false);
+assert.equal(note().mark,true);
+
+exec('home()');
+await setInstant('on');
+await click('학습 시작');
+await answerUnknown();
+assert.equal(latestResult(),'오답');
+exec('home()');
+await click('모의시험 시작');
+await click('2번');
+assert.equal(latestResult(),undefined);
+assert.equal(note().flag,true);
+await click('제출하기');
+assert.equal(latestResult(),'정답');
+assert.equal(Boolean(note().flag),false);
+assert.equal(note().mark,true);
+assert.ok(exec("buildHistoryIndex(all('s:'),'multi-written').get('mw-1').wrongCount") >= 2);
+
+// Simulate a dangling active session left by a stale tab after the bank was removed.
+assert.equal(exec('findOrphanedSessions(records).length'),0);
+exec('records.delete(active().bank)');
+assert.ok(exec('findOrphanedSessions(records).some(s => s.id === current)'));
+assert.doesNotThrow(() => exec('show()'));
+assert.ok(exec('homeShown'));
+console.log('PASS persistent bookmark, unknown grading and clearing, retained wrong history, and orphan recovery.');

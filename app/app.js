@@ -38,7 +38,7 @@ const isFocusMode=()=>{
 };
 const isOmrOverlay=()=>true;
 const isOmrOpen=()=>Boolean(uiSettings.omrOpen);
-let db,records=new Map(),current=null,selected='',busy=false,filters={},homeShown=true,bankFilter='all',bankQuery='',instantDefault=uiSettings.instant==='on'?'on':'off',lastShown='',settingsOpen=false,metaOpen=false,omrPage=0,activeTab='question',savedPaneScroll={q:0,e:0};
+let db,records=new Map(),current=null,selected='',busy=false,filters={},scopeSel={bankId:'',roundKeys:new Set(),subjects:new Set(),expandedYears:new Set(),initialized:false},homeShown=true,bankFilter='all',bankQuery='',instantDefault=uiSettings.instant==='on'?'on':'off',lastShown='',settingsOpen=false,metaOpen=false,omrPage=0,activeTab='question',savedPaneScroll={q:0,e:0};
 const bankKey=b=>'b:'+JSON.stringify([b.id,b.version]), sessionKey=s=>'s:'+s.id;
 const all=p=>[...records].filter(([k])=>k.startsWith(p)).map(([,v])=>v);
 const banks=()=>all('b:').filter(b=>!all('b:').some(o=>o.id===b.id&&o.version>b.version));
@@ -78,6 +78,35 @@ function removeKeys(keys){
   t.onabort=()=>no(conflict?Error('다른 창에서 자료가 변경되었습니다. 새로고침 후 다시 시도하세요.'):t.error||Error('삭제 취소'));
  })
 }
+function deleteBankTransactional(bankId){
+ if(!db){
+  const keys=[...records.entries()].filter(([k,v])=>(k.startsWith('b:')&&v?.id===bankId)||(k.startsWith('s:')&&v?.bankId===bankId)).map(([k])=>k);
+  const sIds=new Set([...records.entries()].filter(([k,v])=>k.startsWith('s:')&&v?.bankId===bankId).map(([,v])=>v.id));
+  if(sIds.has(records.get('active')))keys.push('active');
+  return removeKeys(keys);
+ }
+ return new Promise((ok,no)=>{
+  const t=db.transaction('items','readwrite'),store=t.objectStore('items');
+  const delKeys=[],delSessionIds=new Set();
+  let activeId=null;
+  const req=store.openCursor();
+  req.onsuccess=()=>{
+   const cur=req.result;
+   if(cur){
+    const k=cur.key,v=cur.value;
+    if(k==='active')activeId=v;
+    else if(k.startsWith('b:')&&v?.id===bankId){delKeys.push(k);cur.delete()}
+    else if(k.startsWith('s:')&&v?.bankId===bankId){delKeys.push(k);delSessionIds.add(v.id);cur.delete()}
+    cur.continue();
+   }else{
+    if(activeId&&delSessionIds.has(activeId)){delKeys.push('active');store.delete('active')}
+   }
+  };
+  req.onerror=()=>no(req.error);
+  t.oncomplete=()=>{for(const k of delKeys)records.delete(k);if(delSessionIds.has(current))current=null;ok(delKeys)};
+  t.onabort=()=>no(t.error||Error('삭제 취소'));
+ });
+}
 let queue=Promise.resolve();
 function run(fn){queue=queue.then(async()=>{try{await fn()}catch(e){msg('처리 실패 · '+(e.name==='QuotaExceededError'?'저장 공간 부족':e.message))}});return queue}
 const date=t=>new Date(t).toLocaleString('ko-KR');
@@ -86,6 +115,20 @@ function select(parent,name,values,chosen){let el=E('select');for(let [v,t] of v
 function number(parent,name,value){let n=E('input');n.type='number';n.min=1;n.value=value;return field(parent,name,n)}
 function history(bid,qid){return all('s:').filter(s=>s.bankId===bid&&s.results[qid]).sort((a,b)=>(b.resultTimes?.[qid]||b.updated)-(a.resultTimes?.[qid]||a.updated)).map(s=>s.results[qid])}
 const noteKey=(b,q)=>'n:'+JSON.stringify([b,q]);
+const isBookmarked=(bid,qid,s)=>Boolean(records.get(noteKey(bid,qid))?.mark||s?.marked?.[qid]);
+async function syncUnknownFlagOnGrade(bid,qid,result){
+ if(result!=='정답')return;
+ const k=noteKey(bid,qid),cur=records.get(k);
+ if(cur?.flag)await commit([[k,{...cur,flag:false}]]);
+}
+async function toggleBookmark(bid,qid){
+ const s=active(),k=noteKey(bid,qid),cur=records.get(k)||{};
+ const next=!Boolean(cur.mark||s?.marked?.[qid]);
+ const items=[[k,{...cur,mark:next}]];
+ if(s){let t=structuredClone(s);t.marked[qid]=next;t.updated=Date.now();items.push([sessionKey(t),t])}
+ await commit(items);
+ show();
+}
 function kpiCard(parent,label,value){let box=E('div','','kpi');box.append(E('span',label,'kpi-label'),E('span',String(value),'kpi-value'));parent.append(box)}
 function progressRow(parent,label,rightText,pct){let row=E('div','','sub-row'),head=E('div','','sub-head'),bar=E('div','','bar'),fill=E('div','','bar-fill');head.append(E('span',label),E('span',rightText));fill.style.width=Math.max(0,Math.min(100,pct))+'%';bar.append(fill);row.append(head,bar);parent.append(row)}
 function syncHeaderMode(inStudy,focus=false){
@@ -104,11 +147,14 @@ function syncHeaderMode(inStudy,focus=false){
 function home(){
  homeShown=true;current=null;lastShown='';settingsOpen=false;metaOpen=false;syncHeaderMode(false,false);view.replaceChildren(E('h1','학습 서재'));
  let bs=banks();let bank=bs.find(b=>b.id===selected)||bs[0];
+ let hIdx=null;
+ const getHist=(bid,qid)=>hIdx?(hIdx.get(qid)?.results||[]):history(bid,qid);
  if(bank){
   const qs=bank.questions.filter(studyEligible);
-  const solved=qs.filter(q=>history(bank.id,q.id).length).length;
-  const correct=qs.filter(q=>history(bank.id,q.id)[0]==='정답').length;
-  const wrong=qs.filter(q=>history(bank.id,q.id)[0]==='오답').length;
+  hIdx=typeof buildHistoryIndex==='function'?buildHistoryIndex(all('s:'),bank.id):null;
+  const solved=qs.filter(q=>getHist(bank.id,q.id).length).length;
+  const correct=qs.filter(q=>getHist(bank.id,q.id)[0]==='정답').length;
+  const wrong=qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length;
   const rated=correct+wrong;
   let hero=E('div','','hero-stats');
   kpiCard(hero,'선택 문제은행',qs.length+'문항');
@@ -128,7 +174,7 @@ function home(){
   const shown=bs.filter(b=>(bankFilter==='all'||(bankFilter==='practical'?isPractical(b):isWritten(b)))&&(!q||b.title.toLowerCase().includes(q)));
   bankList.replaceChildren();
   if(!shown.length&&bs.length)bankList.append(E('p','검색 조건에 맞는 문제은행이 없습니다.','muted'));
-  for(let b of shown)bankList.append(button(b.title+' · '+b.questions.filter(studyEligible).length+'문항',()=>{selected=b.id;filters={};home()},b===bank?'selected':''));
+  for(let b of shown)bankList.append(button(b.title+' · '+b.questions.filter(studyEligible).length+'문항',()=>{selected=b.id;filters={};scopeSel.initialized=false;home()},b===bank?'selected':''));
  };
  if(bs.length){
   let tb=E('div','','bank-toolbar'),pills=E('div','','bank-filter-pills');
@@ -144,44 +190,186 @@ function home(){
  if(bank)bankActions.append(button('선택 문제은행 삭제',()=>deleteBank(bank),'ghost danger'));
  if(bank){
   let panel=section(left,'문제 풀이');const qs=bank.questions.filter(studyEligible);let opts={};
+  const tree=typeof buildTaxonomyTree==='function'?buildTaxonomyTree(bank,qs,hIdx):null;
+  if(tree&&(scopeSel.bankId!==bank.id||!scopeSel.initialized)){
+   scopeSel={
+    bankId:bank.id,
+    roundKeys:new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey))),
+    subjects:new Set(tree.subjects.map(s=>s.subject)),
+    expandedYears:new Set(tree.years.slice(0,1).map(y=>y.year)),
+    initialized:true
+   };
+  }
+  const hasQuickFilter=()=>Boolean(filters.year||filters.round||filters.subject);
+  const getScopedResult=()=>{
+   if(typeof filterQuestionsBySelection==='function'&&tree){
+    return filterQuestionsBySelection(qs,{
+     roundKeys:hasQuickFilter()?null:scopeSel.roundKeys,
+     subjects:hasQuickFilter()?null:scopeSel.subjects,
+     year:filters.year||'',
+     round:filters.round||'',
+     subject:filters.subject||''
+    });
+   }
+   const filtered=qs.filter(q=>Object.keys(opts).every(k=>!opts[k].value||String(q[k])===opts[k].value));
+   return {questions:filtered,isSingleFullSitting:false,sittingLabel:''};
+  };
+  let scopeSummaryEl=null,scopeKindEl=null,search=null,subset=null;
+  const getFilteredQuestions=(mode='study')=>{
+   const scoped=getScopedResult();
+   const qText=(search?.value||'').trim().toLowerCase();
+   const subVal=subset?.value||'all';
+   const hasChoice=qs.some(q=>q.type==='choice'&&!['none','unknown'].includes(q.answer.kind));
+   let arr=scoped.questions.filter(q=>(!qText||[q.number,q.text,...(q.tags||[])].join(' ').toLowerCase().includes(qText))&&(mode==='study'||(hasChoice?q.type==='choice'&&!['none','unknown'].includes(q.answer.kind):q.answer.kind==='self')));
+   arr=arr.filter(q=>{let h=getHist(bank.id,q.id),n=records.get(noteKey(bank.id,q.id))||{};return subVal==='all'||(subVal==='wrong'&&h[0]==='오답')||(subVal==='blank'&&h[0]==='미응답')||n[subVal]===true});
+   return {arr,scoped};
+  };
+  const updateScopeIndicators=()=>{
+   if(!scopeSummaryEl&&!scopeKindEl)return;
+   const {arr,scoped}=getFilteredQuestions('study');
+   if(scopeSummaryEl)scopeSummaryEl.textContent='선택: '+arr.length+'문항 / 전체 '+qs.length+'문항';
+   if(scopeKindEl){
+    const official=scoped.isSingleFullSitting&&(subset?.value||'all')==='all'&&!(search?.value||'').trim();
+    scopeKindEl.textContent=official?'정규 회차 모의시험':'사용자 지정 범위';
+    if(scopeKindEl.classList)scopeKindEl.classList.toggle('custom',!official);
+   }
+  };
+  if(tree&&tree.years.length){
+   let taxBox=E('div','','taxonomy-tree');
+   let taxHead=E('div','','tax-header'),titleRow=E('div','','tax-title-row'),taxAct=E('div','','tax-actions');
+   titleRow.append(E('span',tree.cert+' · '+tree.track,'chip'));
+   scopeSummaryEl=E('span','','chip neutral');scopeSummaryEl.dataset.scopeSummary='1';
+   scopeKindEl=E('span','','scope-badge');scopeKindEl.dataset.examScopeKind='1';
+   titleRow.append(scopeSummaryEl,scopeKindEl);
+   const selAllBtn=button('전체 선택',()=>{
+    filters={};
+    scopeSel.roundKeys=new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey)));
+    scopeSel.subjects=new Set(tree.subjects.map(s=>s.subject));
+    home();
+   },'ghost');selAllBtn.dataset.action='select-all-scopes';
+   const clrAllBtn=button('선택 해제',()=>{
+    filters={};
+    scopeSel.roundKeys=new Set();
+    scopeSel.subjects=new Set();
+    home();
+   },'ghost');clrAllBtn.dataset.action='clear-all-scopes';
+   taxAct.append(selAllBtn,clrAllBtn);
+   taxHead.append(titleRow,taxAct);
+   taxBox.append(taxHead);
+   if(tree.subjects.length>1){
+    let subRow=E('div','','tax-subjects');
+    for(const sub of tree.subjects){
+     const activeSub=scopeSel.subjects.has(sub.subject);
+     let sLbl=E('label','','tax-sub-chip'+(activeSub?' selected':''));
+     let sCb=E('input');sCb.type='checkbox';sCb.checked=activeSub;sCb.dataset.taxSubject=sub.subject;
+     sCb.onchange=()=>{
+      filters={};
+      if(sCb.checked)scopeSel.subjects.add(sub.subject);
+      else scopeSel.subjects.delete(sub.subject);
+      home();
+     };
+     sLbl.append(sCb,E('span',sub.subject+' ('+sub.total+')'));
+     subRow.append(sLbl);
+    }
+    taxBox.append(subRow);
+   }
+   let yearsWrap=E('div','','tax-years');
+   for(const y of tree.years){
+    let yDet=E('details','','tax-year');
+    yDet.dataset.year=y.year;
+    if(scopeSel.expandedYears.has(y.year))yDet.open=true;
+    yDet.ontoggle=()=>{if(yDet.open)scopeSel.expandedYears.add(y.year);else scopeSel.expandedYears.delete(y.year)};
+    let ySum=E('summary');
+    let yLbl=E('label','','tax-check-label');
+    let yCb=E('input');yCb.type='checkbox';yCb.dataset.taxYear=y.year;
+    const yRoundKeys=y.rounds.map(r=>y.year+'::'+r.roundKey);
+    const yCheckedCount=yRoundKeys.filter(rk=>scopeSel.roundKeys.has(rk)).length;
+    yCb.checked=yCheckedCount===yRoundKeys.length&&yRoundKeys.length>0;
+    yCb.indeterminate=yCheckedCount>0&&yCheckedCount<yRoundKeys.length;
+    yCb.onclick=e=>e.stopPropagation();
+    yCb.onchange=()=>{
+     filters={};
+     if(yCb.checked)for(const rk of yRoundKeys)scopeSel.roundKeys.add(rk);
+     else for(const rk of yRoundKeys)scopeSel.roundKeys.delete(rk);
+     home();
+    };
+    yLbl.append(yCb,E('span',y.year+'년 ('+y.rounds.length+'회차 · '+y.total+'문항)'));
+    const yPct=y.total?Math.round(100*y.solved/y.total):0;
+    ySum.append(yLbl,E('span',y.solved+'/'+y.total+' ('+yPct+'%)','tax-progress'));
+    yDet.append(ySum);
+    let rWrap=E('div','','tax-rounds');
+    for(const r of y.rounds){
+     const rk=y.year+'::'+r.roundKey;
+     let rDet=E('details','','tax-round');rDet.dataset.roundKey=rk;
+     let rSum=E('summary');
+     let rLbl=E('label','','tax-check-label');
+     let rCb=E('input');rCb.type='checkbox';rCb.dataset.taxRound=rk;
+     rCb.checked=scopeSel.roundKeys.has(rk);
+     rCb.onclick=e=>e.stopPropagation();
+     rCb.onchange=()=>{
+      filters={};
+      if(rCb.checked)scopeSel.roundKeys.add(rk);
+      else scopeSel.roundKeys.delete(rk);
+      home();
+     };
+     rLbl.append(rCb,E('span',r.label+' · '+r.total+'문항'));
+     const rPct=r.total?Math.round(100*r.solved/r.total):0;
+     rSum.append(rLbl,E('span',r.solved+'/'+r.total+' ('+rPct+'%)','tax-progress'));
+     rDet.append(rSum);
+     if(r.subjects.length>1){
+      let rsWrap=E('div','','tax-round-subjects');
+      for(const rs of r.subjects)rsWrap.append(E('span',rs.subject+' '+rs.solved+'/'+rs.total,'chip neutral'));
+      rDet.append(rsWrap);
+     }
+     rWrap.append(rDet);
+    }
+    yDet.append(rWrap);
+    yearsWrap.append(yDet);
+   }
+   taxBox.append(yearsWrap);
+   panel.append(taxBox);
+  }
   let formGrid=E('div','','form-grid');panel.append(formGrid);
   for(let [k,t] of [['year','연도'],['round','회차'],['subject','과목']]){
    let vals=[...new Set(qs.map(q=>String(q[k])))];opts[k]=select(formGrid,t,[['','전체'],...vals.map(v=>[v,v])],filters[k]||'')}
   const fillOpts=(k,list)=>{let vals=[...new Set(list.map(q=>String(q[k])))],cur=opts[k].value;if(cur&&!vals.includes(cur))cur='';if(cur)filters[k]=cur;else delete filters[k];opts[k].replaceChildren(...[['','전체'],...vals.map(v=>[v,v])].map(([v,t])=>{let o=E('option',t);o.value=v;return o}));opts[k].value=cur};
-  const syncFilterOpts=()=>{let byYear=qs.filter(q=>!filters.year||String(q.year)===filters.year);fillOpts('round',byYear);fillOpts('subject',byYear.filter(q=>!filters.round||String(q.round)===filters.round))};
+  const syncFilterOpts=()=>{let byYear=qs.filter(q=>!filters.year||String(q.year)===filters.year);fillOpts('round',byYear);fillOpts('subject',byYear.filter(q=>!filters.round||String(q.round)===filters.round));updateScopeIndicators()};
   opts.year.onchange=()=>{filters.year=opts.year.value;syncFilterOpts()};
   opts.round.onchange=()=>{filters.round=opts.round.value;syncFilterOpts()};
-  opts.subject.onchange=()=>{filters.subject=opts.subject.value};
+  opts.subject.onchange=()=>{filters.subject=opts.subject.value;updateScopeIndicators()};
   syncFilterOpts();
-  let search=E('input');search.type='search';search.placeholder='문항 번호·내용·태그';field(formGrid,'검색',search);
-  let subset=select(formGrid,'복습 범위',[['all','전체'],['wrong','최근 오답'],['blank','최근 미응답'],['mark','북마크'],['flag','모르는 문제']],'all');
+  search=E('input');search.type='search';search.placeholder='문항 번호·내용·태그';search.oninput=updateScopeIndicators;field(formGrid,'검색',search);
+  subset=select(formGrid,'복습 범위',[['all','전체'],['wrong','최근 오답'],['blank','최근 미응답'],['mark','북마크'],['flag','모르는 문제']],'all');
+  subset.onchange=updateScopeIndicators;
+  updateScopeIndicators();
   let order=select(formGrid,'순서',[['ordered','원문 순서'],['random','무작위'],['errors','반복 오답 우선']],'ordered');
-  let preset=select(formGrid,'시험 기준',[['','자유 연습'],...examRules.map(r=>[r.id,r.name])],'');
+  const matchingRules=examRules.filter(r=>!isPractical(bank)&&qs.length>=r.count&&/소방설비기사|소방/.test(bank.title||''));
+  let preset=select(formGrid,'시험 기준',[['','자유 연습'],...matchingRules.map(r=>[r.id,r.name])],'');
   let instant=select(formGrid,'즉시 채점',[['off','정답 확인 버튼'],['on','선택 즉시 정답 확인']],instantDefault);instant.onchange=()=>{instantDefault=instant.value;saveSettings({instant:instant.value})};
   let count=number(formGrid,'최대 문항 수',Math.max(1,qs.length)),minutes=number(formGrid,'시험 시간(분)',30);
-  preset.onchange=()=>{let r=examRules.find(r=>r.id===preset.value);if(r){count.value=r.count;minutes.value=r.minutes}};
+  preset.onchange=()=>{let r=matchingRules.find(r=>r.id===preset.value);if(r){count.value=r.count;minutes.value=r.minutes}};
   async function start(mode){
-   const hasChoice=qs.some(q=>q.type==='choice'&&!['none','unknown'].includes(q.answer.kind));
-   let arr=qs.filter(q=>[q.number,q.text,...(q.tags||[])].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())&&Object.keys(opts).every(k=>!opts[k].value||String(q[k])===opts[k].value)&& (mode==='study'||(hasChoice?q.type==='choice'&&!['none','unknown'].includes(q.answer.kind):q.answer.kind==='self')));
-   arr=arr.filter(q=>{let h=history(bank.id,q.id),n=records.get(noteKey(bank.id,q.id))||{};return subset.value==='all'||(subset.value==='wrong'&&h[0]==='오답')||(subset.value==='blank'&&h[0]==='미응답')||n[subset.value]===true});
+   let {arr,scoped}=getFilteredQuestions(mode);
    if(order.value==='random')for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
-   if(order.value==='errors'){let errors=q=>history(bank.id,q.id).filter(r=>r==='오답').length;arr.sort((a,b)=>errors(b)-errors(a))}
+   if(order.value==='errors'){let errors=q=>getHist(bank.id,q.id).filter(r=>r==='오답').length;arr.sort((a,b)=>errors(b)-errors(a))}
    insist(arr.length,'조건에 해당하는 사용 가능 문항이 없습니다.');insist(count.validity.valid&&+count.value>=1&&minutes.validity.valid&&+minutes.value>=1,'문항 수와 시간을 확인하세요.');
-   let s={id:crypto.randomUUID(),bankId:bank.id,bank:bankKey(bank),mode,instant:mode==='study'&&instant.value==='on',ids:arr.slice(0,+count.value).map(q=>q.id),index:0,answers:{},results:{},marked:{},done:false,updated:Date.now(),deadline:mode==='exam'?Date.now()+minutes.value*60000:null};
-   s.rule=mode==='exam'?structuredClone(examRules.find(r=>r.id===preset.value)||null):null;
-   s.snapshot=Object.fromEntries(arr.slice(0,+count.value).map(q=>[q.id,{rev:q.rev,answer:q.answer}]));
+   const picked=arr.slice(0,+count.value);
+   const isOfficialSitting=mode==='exam'&&scoped.isSingleFullSitting&&subset.value==='all'&&!search.value.trim()&&picked.length===scoped.questions.length;
+   let s={id:crypto.randomUUID(),bankId:bank.id,bank:bankKey(bank),mode,scopeKind:isOfficialSitting?'official-sitting':'custom',instant:mode==='study'&&instant.value==='on',ids:picked.map(q=>q.id),index:0,answers:{},results:{},marked:{},done:false,updated:Date.now(),deadline:mode==='exam'?Date.now()+minutes.value*60000:null};
+   s.rule=mode==='exam'?structuredClone(matchingRules.find(r=>r.id===preset.value)||null):null;
+   s.snapshot=Object.fromEntries(picked.map(q=>[q.id,{rev:q.rev,answer:q.answer}]));
    await commit([[sessionKey(s),s],['active',s.id]]);current=s.id;show()}
   let cta=E('div','','cta-row');panel.append(cta);
   cta.append(button('학습 시작',()=>start('study'),'primary'),button('모의시험 시작',()=>start('exam')));
   let stat=section(right,'과목별 현황');
-  for(let sub of new Set(qs.map(q=>q.subject))){let group=qs.filter(q=>q.subject===sub),doneCount=group.filter(q=>history(bank.id,q.id).length).length;progressRow(stat,sub,doneCount+' / '+group.length+' 풀이',group.length?100*doneCount/group.length:0)}
-  stat.append(E('small','최근 오답 '+qs.filter(q=>history(bank.id,q.id)[0]==='오답').length+' · 북마크 '+qs.filter(q=>records.get(noteKey(bank.id,q.id))?.mark).length+' · 검토 대기 '+(bank.questions.length-qs.length)));
+  for(let sub of new Set(qs.map(q=>q.subject))){let group=qs.filter(q=>q.subject===sub),doneCount=group.filter(q=>getHist(bank.id,q.id).length).length;progressRow(stat,sub,doneCount+' / '+group.length+' 풀이',group.length?100*doneCount/group.length:0)}
+  stat.append(E('small','최근 오답 '+qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length+' · 북마크 '+qs.filter(q=>records.get(noteKey(bank.id,q.id))?.mark).length+' · 모르는 문제 '+qs.filter(q=>records.get(noteKey(bank.id,q.id))?.flag).length+' · 검토 대기 '+(bank.questions.length-qs.length)));
  }
  let recent=section(right,'학습 기록');
  let sessList=E('div','','session-list');recent.append(sessList);
- const sessions=all('s:').sort((a,b)=>b.updated-a.updated);
+ const sessions=all('s:').filter(s=>records.has(s.bank)).sort((a,b)=>b.updated-a.updated);
  if(!sessions.length)sessList.append(E('p','아직 학습 기록이 없습니다.','muted'));
- for(let s of sessions){sessList.append(button((s.mode==='exam'?'모의시험':'학습')+' · '+(s.done?'결과':'이어하기')+' · '+date(s.updated),async()=>{await commit([['active',s.id]]);current=s.id;await clock();show()},'ghost'))}
+ for(let s of sessions){sessList.append(button((s.mode==='exam'?(s.scopeKind==='official-sitting'?'정규 모의시험':'사용자 모의시험'):'학습')+' · '+(s.done?'결과':'이어하기')+' · '+date(s.updated),async()=>{await commit([['active',s.id]]);current=s.id;await clock();show()},'ghost'))}
  let backups=section(left,'백업 및 복원');
  let backupRow=E('div','','bank-actions');backups.append(backupRow);
  backupRow.append(button('학습 기록 백업',()=>backup(false),'ghost'),button('전체 백업',()=>backup(true),'ghost'),button('백업 복원',()=>pick('.json',restore),'ghost'));
@@ -206,33 +394,39 @@ async function loadZips(files){
  if(failures.length)msg('처리 실패 · '+failures.join(' / '));
 }
 async function deleteBank(bank){
- const bKeys=[...records.entries()].filter(([k,v])=>k.startsWith('b:')&&v.id===bank.id).map(([k])=>k);
- const sRows=[...records.entries()].filter(([k,v])=>k.startsWith('s:')&&v.bankId===bank.id);
- const sKeys=sRows.map(([k])=>k);
- const sIds=new Set(sRows.map(([,v])=>v.id));
- const promptText=sKeys.length
-  ? bank.title+' 문제은행과 관련 학습 기록 '+sKeys.length+'건을 삭제할까요?\n이 작업은 되돌릴 수 없습니다.'
+ const sCount=[...records.entries()].filter(([k,v])=>k.startsWith('s:')&&v.bankId===bank.id).length;
+ const promptText=sCount
+  ? bank.title+' 문제은행과 관련 학습 기록 '+sCount+'건을 삭제할까요?\n이 작업은 되돌릴 수 없습니다.'
   : bank.title+' 문제은행을 삭제할까요?';
  if(!confirm(promptText))return;
- const keys=[...bKeys,...sKeys];
- if(sIds.has(records.get('active'))){keys.push('active');current=null}
- await removeKeys(keys);
+ await deleteBankTransactional(bank.id);
  selected=banks()[0]?.id||'';
  filters={};
+ scopeSel.initialized=false;
  home();
  msg(bank.title+' · 삭제 완료');
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function merge(rows){
- let add=[],conf=[],dup=0,pending=new Map();
+ let add=[],conf=[],dup=0,overlapSkipped=0,pending=new Map();
+ const existingBanks=banks();
  for(let [k,v] of rows){
   let existing=records.has(k)?records:pending;
-  if(!existing.has(k)){pending.set(k,v);add.push([k,v])}
+  if(!existing.has(k)){
+   if(k.startsWith('b:')&&typeof detectDuplicateQuestions==='function'){
+    const otherBanks=[...existingBanks,...[...pending.entries()].filter(([pk])=>pk.startsWith('b:')).map(([,pv])=>pv)].filter(ob=>ob.id!==v.id);
+    const dupInfo=detectDuplicateQuestions(otherBanks,v);
+    if(dupInfo.isFullyCovered&&dupInfo.totalCount>0){
+     overlapSkipped++;dup++;continue;
+    }
+   }
+   pending.set(k,v);add.push([k,v]);
+  }
   else if(same(existing.get(k),v))dup++;
   else conf.push([k,v]);
  }
  const describe=([k,v])=>k.startsWith('b:')?v.title+' v'+v.version:k.startsWith('s:')?(v.mode==='exam'?'모의시험 ':'학습 ')+date(v.updated):'문항 메모 '+k.slice(2);
- let summary='추가 '+add.length+' · 중복 '+dup+' · 충돌 '+conf.length;
+ let summary='추가 '+add.length+' · 중복 '+dup+(overlapSkipped?'(중복 회차 '+overlapSkipped+')':'')+' · 충돌 '+conf.length;
  let details=[['추가',add],['충돌',conf]].flatMap(([label,list])=>list.slice(0,5).map(row=>label+' · '+describe(row))).join('\n');
  if(!confirm(summary+'\n'+details+'\n추가 항목을 저장할까요? 충돌 항목은 기존 값을 유지합니다.'))return;
  if(conf.some(([k])=>k.startsWith('b:')))throw Error('같은 버전의 문제은행 내용이 다릅니다. 변환기에서 버전을 올려 주세요.');
@@ -251,9 +445,13 @@ const active=()=>records.get('s:'+current);
 async function change(mut){let old=active(),s=structuredClone(old);mut(s);s.updated=Date.now();s.resultTimes??={};for(let id of s.ids)if(s.results[id]!==old.results[id])s.resultTimes[id]=s.updated;await commit([[sessionKey(s),s]]);show()}
 function grade(q,a){if(!auditAllowsStudy(q))return '채점 제외';if(a===undefined||a==='')return '미응답';if(a==='__unknown__')return '오답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
 async function finish(auto=false){let s=active();if(!s||s.done)return;
+ let bank=records.get(s.bank);if(!bank){current=null;await commit([['active',null]]);home();msg('연결된 문제은행이 없어 학습 서재로 이동했습니다.');return}
  let blank=s.ids.filter(id=>s.answers[id]===undefined||s.answers[id]==='').length;if(!auto&&!confirm('미응답 '+blank+'문항 · 제출할까요?'))return;
  saveSettings({omrOpen:false});
- let bank=records.get(s.bank);await change(t=>{t.done=true;for(let id of t.ids){let q=bank.questions.find(q=>q.id===id);t.results[id]??=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id])}});msg(auto?'제한시간 종료 · 자동 제출':'제출 완료')}
+ const newlyCorrect=[];
+ await change(t=>{t.done=true;for(let id of t.ids){let q=bank.questions.find(q=>q.id===id);t.results[id]??=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]);if(t.results[id]==='정답')newlyCorrect.push(id)}});
+ for(const qid of newlyCorrect)await syncUnknownFlagOnGrade(bank.id,qid,'정답');
+ msg(auto?'제한시간 종료 · 자동 제출':'제출 완료')}
 async function clock(){let s=active();if(s&&!s.done&&s.deadline){let sec=Math.ceil((s.deadline-Date.now())/1000);if(sec<=0)await finish(true);else{let t=document.querySelector('#timer');if(t)t.textContent='남은 시간 '+Math.floor(sec/60)+'분 '+sec%60+'초'}}}
 const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
 function picture(parent,b,path,alt,zoomPct=100){
@@ -262,7 +460,7 @@ function picture(parent,b,path,alt,zoomPct=100){
  im.style.width=pct+'%';
  im.style.maxWidth='100%';
  im.style.height='auto';
- im.onclick=()=>{let z=im.cloneNode();z.className='';z.style.width=Math.max(im.naturalWidth||600,(typeof innerWidth!=='undefined'?innerWidth:800)*1.5)+'px';zoomBody.replaceChildren(z);zoom.showModal()};
+ im.onclick=()=>{let z=im.cloneNode();z.className='';z.style.maxWidth='none';z.style.width=Math.max(im.naturalWidth||600,(typeof innerWidth!=='undefined'?innerWidth:800)*1.5)+'px';zoomBody.replaceChildren(z);zoom.showModal()};
  im.onkeydown=e=>{if(e.key==='Enter')im.click()};
  parent.append(im);
 }
@@ -299,8 +497,6 @@ function renderSettingsPanel(s){
   row.append(grp);panel.append(row);
  };
  addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],uiSettings.splitView?'on':'off',v=>{saveSettings({splitView:v==='on'});show()});
- addSeg('화면 모드',[['focus','집중 모드'],['normal','일반 모드'],['auto','자동']],uiSettings.layoutMode,v=>{saveSettings({layoutMode:v});show()});
- addSeg('이미지 맞춤',[['fit','자동 맞춤'],['width','너비 맞춤'],['original','원본 크기']],uiSettings.imageFit,v=>{saveSettings({imageFit:v});show()});
  const mkZoomRow=(label,key,val)=>{
   const cur=clampZoom(val);
   const zRow=E('div','','setting-row');zRow.append(E('small',label));
@@ -352,6 +548,14 @@ function attachResizer(resizer,workspace){
 }
 function show(){
  let s=active();if(!s)return home();
+ let b=records.get(s.bank);
+ if(!b){
+  current=null;
+  run(async()=>{await commit([['active',null]])});
+  home();
+  msg('연결된 문제은행이 없어 학습 서재로 이동했습니다.');
+  return;
+ }
  const showKey=s.id+':'+s.index,shouldScroll=homeShown||lastShown!==showKey;
  if(!shouldScroll&&typeof document.querySelector==='function'){
   const qp=document.querySelector('.question-pane'),ep=document.querySelector('.explanation-pane');
@@ -363,7 +567,8 @@ function show(){
  homeShown=false;lastShown=showKey;
  const focus=isFocusMode(),overlayOmr=isOmrOverlay(),omrShown=isOmrOpen(),splitActive=isSplitActive();
  syncHeaderMode(true,focus);
- let b=records.get(s.bank),id=s.ids[s.index],q=b.questions.find(x=>x.id===id),key=noteKey(b.id,id),note=records.get(key)||{},locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
+ let id=s.ids[s.index],q=b.questions.find(x=>x.id===id),key=noteKey(b.id,id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
+ if(!q){current=null;home();msg('문항 정보를 찾을 수 없어 학습 서재로 이동했습니다.');return}
  if(shouldScroll){omrPage=Math.floor(s.index/100)}
  renderStudyHeader(s,b,q,focus,omrShown,splitActive);
  view.replaceChildren();
@@ -381,6 +586,7 @@ function show(){
     if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    }
   });
+  if(graded==='정답')await syncUnknownFlagOnGrade(b.id,id,'정답');
   const after=active();
   if(!isUnknown&&after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
    if(!after.instant||graded==='정답')await nav(after.index+1);
@@ -446,7 +652,9 @@ function show(){
    const cur=active();
    if(q.type==='choice')insist(cur?.answers?.[id]!==undefined,'답을 먼저 선택하세요.');
    if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
-   await change(t=>t.results[id]=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외');
+   let res=null;
+   await change(t=>{res=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외';t.results[id]=res});
+   if(res==='정답')await syncUnknownFlagOnGrade(b.id,id,'정답');
   },'primary confirm-btn');
   buttons.append(cbtn);
  }
@@ -490,7 +698,7 @@ function show(){
   let eStage=E('div','','exp-stage');
   for(let path of q.explanations)picture(eStage,b,path,'원문 해설',uiSettings.expZoom);
   exp.append(eStage);
-  if(q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,()=>change(t=>t.results[id]=result),s.results[id]===result?'selected':''));exp.append(srow)}
+  if(q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result);if(result==='정답')await syncUnknownFlagOnGrade(b.id,id,'정답')},s.results[id]===result?'selected':''));exp.append(srow)}
  }else{
   let ph=E('div','','exp-placeholder');
   ph.textContent=s.mode==='exam'?'모의시험 진행 중입니다. 제출 후 정답과 해설이 표시됩니다.':'답안을 선택하고 정답을 확인하면 이곳에 채점 결과와 해설이 표시됩니다.';
@@ -507,7 +715,9 @@ function show(){
  omrBtn.dataset.action='toggle-omr';
  sfLeft.append(omrBtn);
  const prevBtn=button('← 이전',()=>nav(s.index-1),'ghost');prevBtn.disabled=s.index===0;
- const markBtn=button(s.marked[id]?'★ 표시':'☆ 표시',()=>change(t=>t.marked[id]=!t.marked[id]),'ghost mark-btn'+(s.marked[id]?' marked':''));
+ const bmActive=isBookmarked(b.id,id,s);
+ const markBtn=button(bmActive?'★ 북마크':'☆ 북마크',()=>toggleBookmark(b.id,id),'ghost mark-btn'+(bmActive?' marked':''));
+ markBtn.dataset.action='toggle-bookmark';
  const nextBtn=button('다음 →',()=>nav(s.index+1),'ghost');nextBtn.disabled=s.index===s.ids.length-1;
  sfRight.append(prevBtn,markBtn,nextBtn);
  footerBar.append(sfLeft,sfRight);
@@ -542,11 +752,11 @@ function show(){
  for(let i=startIdx;i<endIdx;i++){
   const qid=s.ids[i];
   let cls=i===s.index?'selected':s.done?(s.results[qid]==='정답'?'res-ok':s.results[qid]==='오답'?'res-bad':''):(s.answers[qid]!==undefined&&s.answers[qid]!==''?'answered':'');
-  omr.append(button((i+1)+(s.marked[qid]?' ⚑':'')+' '+(s.done?s.results[qid]:s.answers[qid]!==undefined?'응답':'미응답'),()=>{saveSettings({omrOpen:false});nav(i)},cls));
+  omr.append(button((i+1)+(isBookmarked(b.id,qid,s)?' ⚑':'')+' '+(s.done?s.results[qid]:s.answers[qid]!==undefined?'응답':'미응답'),()=>{saveSettings({omrOpen:false});nav(i)},cls));
  }
  if(!s.done){
   let actions=E('div','','aside-actions');
-  actions.append(button('표시 '+(s.marked[id]?'해제':'하기'),()=>change(t=>t.marked[id]=!t.marked[id]),'ghost'),button('제출하기',()=>finish(),'primary'));
+  actions.append(button(isBookmarked(b.id,id,s)?'북마크 해제':'북마크 하기',()=>toggleBookmark(b.id,id),'ghost'),button('제출하기',()=>finish(),'primary'));
   side.append(actions);
  }
  view.append(side);
@@ -567,7 +777,21 @@ if(typeof addEventListener==='function'){
  let resizeT;
  addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(!homeShown&&active())show()},120)});
 }
-async function expireAll(){let prior=current;for(let s of all('s:'))if(!s.done&&s.deadline&&Date.now()>=s.deadline){current=s.id;await finish(true)}current=prior;if(prior)show();else home()}
+async function expireAll(){
+ let prior=current;
+ for(let s of all('s:')){
+  if(!s.done&&s.deadline&&Date.now()>=s.deadline){
+   if(!records.has(s.bank))continue;
+   current=s.id;await finish(true);
+  }
+ }
+ if(prior&&(!records.has('s:'+prior)||!records.has(records.get('s:'+prior)?.bank))){
+  prior=null;current=null;
+  if(records.get('active'))await commit([['active',null]]);
+ }
+ current=prior;
+ if(prior)show();else home();
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)run(expireAll)});
 setInterval(()=>{if(active()?.deadline&&!active().done)run(clock);else if(homeShown&&all('s:').some(s=>s.deadline&&!s.done&&s.deadline<=Date.now()))run(expireAll)},500);
 async function prepareOffline(){

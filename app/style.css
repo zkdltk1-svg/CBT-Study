@@ -468,19 +468,6 @@ aside.aside{
 }
 .aside-actions button{flex:1;margin:0}
 
-/* Notes */
-.notes-box{
-  margin-top:16px;
-  background:var(--surface-soft);
-  box-shadow:none;
-}
-.notes-bar{
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-  margin-bottom:10px;
-}
-
 /* Zoom dialog */
 dialog{
   max-width:96vw;
@@ -1244,10 +1231,6 @@ body.in-study footer.toast{
   height:auto;
   object-fit:contain;
 }
-.split-right .notes-box{
-  margin-top:10px;
-  padding:10px 12px;
-}
 
 /* Global fixed bottom navigation bar */
 .study-footer-bar{
@@ -1300,4 +1283,159 @@ body.in-study footer.toast{
     padding:6px 8px;
     font-size:12.5px;
   }
+}
+
+/* === Unified Bank Taxonomy Explorer === */
+.taxonomy-tree{
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface-soft);
+  padding:10px 12px;
+  margin-bottom:14px;
+}
+.tax-header{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.tax-title-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+}
+.tax-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.tax-actions button{
+  min-height:34px;
+  padding:4px 10px;
+  margin:0;
+  font-size:12.5px;
+}
+.tax-subjects{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-bottom:8px;
+}
+.tax-sub-chip{
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:650;
+  cursor:pointer;
+}
+.tax-sub-chip.selected{
+  background:var(--primary);
+  border-color:var(--primary);
+  color:#fff;
+}
+.tax-sub-chip input[type=checkbox]{
+  width:14px;
+  height:14px;
+  margin:0;
+  accent-color:#fff;
+}
+.tax-years{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  max-height:300px;
+  overflow-y:auto;
+  padding-right:2px;
+}
+details.tax-year{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:6px 10px;
+}
+details.tax-year > summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:13.5px;
+  font-weight:700;
+  list-style:none;
+}
+details.tax-year > summary::-webkit-details-marker{display:none}
+.tax-check-label{
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  gap:6px;
+  color:var(--ink);
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.tax-check-label input[type=checkbox]{
+  width:17px;
+  height:17px;
+  margin:0;
+  accent-color:var(--primary);
+}
+.tax-progress{
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.tax-rounds{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  margin-top:6px;
+  padding-left:18px;
+}
+details.tax-round{
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:4px 8px;
+}
+details.tax-round > summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:13px;
+  list-style:none;
+}
+details.tax-round > summary::-webkit-details-marker{display:none}
+.tax-round-subjects{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:5px;
+  padding-left:22px;
+}
+.scope-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  background:var(--primary-soft);
+  color:var(--primary);
+}
+.scope-badge.custom{
+  background:var(--warn-bg);
+  color:#92400e;
 }
