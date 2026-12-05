@@ -176,7 +176,7 @@ def verify_exam(page):
 def verify_study(page, name, size, metrics, out_dir):
     page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button", name="예제 가져오기", exact=True).click()
-    page.locator("#view label").filter(has_text="즉시 채점").locator("select").select_option("off")
+    page.locator('[data-instant="1"]').uncheck()
     page.get_by_role("button", name="학습 시작", exact=True).click()
     current_index(page, 0)
     metrics.update(measure_layout(page, *size))

@@ -1,6 +1,5 @@
 """Exercise V4.5 study controls in headless Chrome with a disposable context."""
 
-import re
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -30,11 +29,8 @@ def verify_study(page):
 
     page.once("dialog", lambda dialog: dialog.accept())
     button("예제 가져오기").click()
-    instant = page.locator("#view label").filter(has_text="즉시 채점").locator("select")
-    expect(instant).to_have_value("off")
-    assert instant.locator("option").evaluate_all(
-        "options => options.map(o => [o.value, o.textContent])"
-    ) == [["off", "정답 확인 버튼"], ["on", "선택 즉시 정답 확인"]]
+    instant = page.locator('[data-instant="1"]')
+    expect(page.get_by_role("checkbox", name="선택 즉시 정답 확인")).not_to_be_checked()
 
     # Keep both screens tall enough that replacing #view cannot clamp scrollY
     # to zero. Disable anchoring so layout changes cannot fake a reset.
@@ -43,14 +39,14 @@ def verify_study(page):
     expect(button("2번")).to_be_visible()
     assert page.evaluate("window.scrollY") == 0
 
-    explanation = page.get_by_role("heading", name=re.compile(r"정답 및 해설$"))
+    explanation = page.locator(".exp-box")
     button("2번").click()
     page.evaluate("() => queue")
     assert page.evaluate("active().answers['demo-1']") == 2
     assert page.evaluate("active().results['demo-1'] === undefined")
     expect(explanation).to_have_count(0)
     button("정답 확인").click()
-    expect(explanation).to_have_text("정답 · 정답 및 해설")
+    expect(page.locator(".exp-box.res-ok")).to_be_visible()
     expect(page.get_by_alt_text("원문 해설", exact=True)).to_be_visible()
 
     click_while_scrolled(button("다음 →"))
@@ -58,17 +54,17 @@ def verify_study(page):
     assert page.evaluate("window.scrollY") == 0
 
     page.locator("#home").click()
-    instant.select_option("on")
+    instant.check()
     start_study()
     assert page.evaluate("active().instant === true")
     expect(explanation).to_have_count(0)
     button("2번").click()
-    expect(explanation).to_have_text("정답 · 정답 및 해설")
+    expect(page.locator(".exp-box.res-ok")).to_be_visible()
     expect(page.get_by_alt_text("원문 해설", exact=True)).to_be_visible()
     assert page.evaluate("active().results['demo-1']") == "정답"
 
     page.locator("#home").click()
-    instant.select_option("off")
+    instant.uncheck()
     start_study()
     page.evaluate("""() => {
         const buttons = [...document.querySelectorAll('#view button')];
@@ -77,7 +73,7 @@ def verify_study(page):
         return queue;
     }""")
     assert "답을 먼저 선택하세요." not in page.locator("#status").text_content()
-    expect(explanation).to_have_text("오답 · 정답 및 해설")
+    expect(page.locator(".exp-box.res-bad")).to_be_visible()
     assert page.evaluate("active().results['demo-1']") == "오답"
 
 

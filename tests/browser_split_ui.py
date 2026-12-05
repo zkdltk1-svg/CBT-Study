@@ -105,8 +105,8 @@ def assert_graded(page):
     show_pane(page, "explanation")
     result = page.locator(".exp-box.res-bad")
     expect(result).to_be_visible()
-    expect(result).to_contain_text("오답")
-    expect(result).to_contain_text("모르는 문제")
+    expect(result.locator("h2, .exp-summary-row")).to_have_count(0)
+    expect(page.locator('[data-option="5"].answer-wrong')).to_have_count(1)
     assert_no_notes(page)
 
 
@@ -267,9 +267,7 @@ def verify_resize(page):
 
 
 def start_study(page, instant):
-    page.locator("#view label").filter(has_text="즉시 채점").locator("select").select_option(
-        "on" if instant else "off"
-    )
+    page.locator('[data-instant="1"]').set_checked(instant)
     button(page, "학습 시작").click()
     page.wait_for_function(
         "instant => active()?.mode === 'study' && active().instant === instant", arg=instant

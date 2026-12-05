@@ -50,7 +50,7 @@ def queue_idle(page):
 
 def assert_scope(page, count):
     expect(page.locator("[data-scope-summary]")).to_contain_text(
-        re.compile(rf"(?<!\d){count}\s*문항")
+        f"선택: {count}문항"
     )
 
 
@@ -87,8 +87,7 @@ def check_taxonomy(page):
 
 
 def check_bookmark_and_unknown(page):
-    instant = page.get_by_label("즉시 채점")
-    instant.select_option("on")
+    page.locator('[data-instant="1"]').check()
     button(page, "학습 시작").click()
     page.wait_for_function("active()?.ids[0] === 'stable-1'")
     settings = page.locator("#studySettings")
@@ -109,10 +108,11 @@ def check_bookmark_and_unknown(page):
     assert page.evaluate("records.get(noteKey('stabilization','stable-1')).flag")
     page.locator("#home").click()
 
-    review = page.get_by_label("복습 범위")
-    review.select_option("mark")
+    mark = page.locator('[data-subset="mark"]')
+    flag = page.locator('[data-subset="flag"]')
+    mark.check()
     assert_scope(page, 1)
-    review.select_option("flag")
+    flag.check()
     assert_scope(page, 1)
     button(page, "학습 시작").click()
     page.wait_for_function("active()?.ids.length === 1 && active().ids[0] === 'stable-1'")
@@ -123,10 +123,13 @@ def check_bookmark_and_unknown(page):
         "buildHistoryIndex(all('s:'),'stabilization').get('stable-1').results"
     ) == ["정답", "오답"]
     page.locator("#home").click()
-    review.select_option("flag")
+    flag.check()
     assert_scope(page, 0)
-    review.select_option("mark")
+    flag.uncheck()
+    mark.check()
     assert_scope(page, 1)
+    page.locator('[data-subset="all"]').check()
+    assert_scope(page, 5)
 
 
 def check_two_tabs(context, page, url, errors):

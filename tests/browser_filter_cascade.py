@@ -1,9 +1,8 @@
-"""Verify cascading study filters in headless Chrome with a disposable context."""
+"""Verify year, round, and subject tree filters in headless Chrome with a disposable context."""
 
 import hashlib
 import io
 import json
-import re
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -42,11 +41,6 @@ def synthetic_bank_zip():
 
 
 def verify_cascade(page):
-    def select(label):
-        return page.locator(".form-grid label").filter(
-            has_text=re.compile(rf"^{re.escape(label)}")
-        ).locator("select")
-
     page.once("dialog", lambda dialog: dialog.accept())
     with page.expect_file_chooser() as chooser:
         page.get_by_role("button", name="문제은행 가져오기", exact=True).click()
@@ -57,24 +51,36 @@ def verify_cascade(page):
     })
     expect(page.get_by_role("button", name="Synthetic cascade bank · 4문항")).to_be_visible()
 
-    year = select("연도")
-    round_select = select("회차")
-    subject = select("과목")
-    year.select_option("2025")
-    expect(round_select.locator("option")).to_have_text(["전체", "2회", "3회"])
-    expect(subject.locator("option")).to_have_text(["전체", "회로이론", "전기자기학"])
-    subject.select_option("전기자기학")
-    round_select.select_option("2회")
-    expect(round_select).to_have_value("2회")
-    expect(subject.locator("option")).to_have_text(["전체", "회로이론"])
-    expect(subject).to_have_value("")
-    subject.select_option("회로이론")
-    year.select_option("2024")
-    expect(round_select).to_have_value("")
-    expect(round_select.locator("option:checked")).to_have_text("전체")
-    expect(round_select.locator("option")).to_have_text(["전체", "1회", "4회"])
-    expect(subject).to_have_value("")
-    expect(subject.locator("option")).to_have_text(["전체", "전기기기", "전력공학"])
+    tree = page.locator(".taxonomy-tree")
+    expect(tree.locator("[data-tax-year]")).to_have_count(2)
+    expect(tree.locator('[data-year="2025"] [data-tax-round]')).to_have_count(2)
+    expect(tree.locator('[data-year="2024"] [data-tax-round]')).to_have_count(2)
+    expect(tree.locator("[data-tax-subject]")).to_have_count(4)
+    summary = tree.locator("[data-scope-summary]")
+    tree.locator('[data-action="clear-all-scopes"]').click()
+    expect(summary).to_contain_text("선택: 0문항")
+
+    tree.locator('[data-tax-year="2025"]').check()
+    year = tree.locator('[data-year="2025"]')
+    if year.get_attribute("open") is None:
+        year.locator(":scope > summary").click()
+    tree.locator('[data-tax-subject="전기자기학"]').check()
+    expect(summary).to_contain_text("선택: 1문항")
+    tree.locator('[data-tax-round="2025::3회"]').uncheck()
+    expect(tree.locator('[data-tax-year="2025"]')).to_have_js_property("indeterminate", True)
+    expect(summary).to_contain_text("선택: 0문항")
+    tree.locator('[data-tax-subject="회로이론"]').check()
+    expect(summary).to_contain_text("선택: 1문항")
+
+    tree.locator('[data-tax-round="2025::2회"]').uncheck()
+    tree.locator('[data-tax-year="2024"]').check()
+    expect(summary).to_contain_text("선택: 0문항")
+    tree.locator('[data-tax-subject="전기기기"]').check()
+    tree.locator('[data-tax-subject="전력공학"]').check()
+    expect(summary).to_contain_text("선택: 2문항")
+    page.get_by_role("button", name="학습 시작", exact=True).click()
+    page.wait_for_function("active()?.ids.length === 2")
+    assert page.evaluate("active().ids") == ["cascade-2", "cascade-4"]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

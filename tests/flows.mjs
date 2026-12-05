@@ -41,8 +41,8 @@ async function load(path){ctx.file=new Blob([fs.readFileSync(path)]);await exec(
 await load('app/sample.zip');await load('app/sample.zip');assert.equal(exec("all('b:').length"),1);assert.match(dialogs.at(-1),/중복 1/);
 await click('학습 시작');await click('1번');await click('정답 확인');assert.equal(exec("active().results['demo-1']"),'오답');await toggleBookmark();await click('다음 →');await click('3번');await click('정답 확인');await click('다음 →');await click('원문 답안 확인');await click('자기 채점 · 정답');await click('제출하기');
 assert.equal(exec("active().results['demo-3']"),'정답');exec('home()');
-tree().find(n=>n.tagName==='SELECT'&&n.children.some(c=>c.value==='wrong')).value='wrong';await click('학습 시작');assert.equal(exec('active().ids.length'),1);assert.equal(exec('active().ids[0]'),'demo-1');
-exec('home()');await click('모의시험 시작');assert.equal(exec('active().ids.length'),2);await click('2번');await click('다음 →');assert.ok(!tree().some(n=>/정답 및 해설/.test(n.textContent)));exec("records=bridge.load();current=records.get('active');show()");assert.equal(exec('active().index'),1);assert.equal(exec("active().answers['demo-1']"),2);
+const wrongSubset=tree().find(n=>n.dataset.subset==='wrong');wrongSubset.checked=true;wrongSubset.onchange();await click('학습 시작');assert.equal(exec('active().ids.length'),1);assert.equal(exec('active().ids[0]'),'demo-1');
+exec('home()');await click('모의시험 시작');assert.equal(exec('active().ids.length'),2);await click('2번');await click('다음 →');assert.ok(!tree().some(n=>n.className?.split(' ').some(c=>['exp-box','answer-correct','answer-wrong'].includes(c))));exec("records=bridge.load();current=records.get('active');show()");assert.equal(exec('active().index'),1);assert.equal(exec("active().answers['demo-1']"),2);
 await exec('change(s=>s.deadline=Date.now()-1)');await exec('clock()');assert.ok(exec('active().done'));assert.equal(exec("active().results['demo-2']"),'미응답');
 await exec('backup(true)');let saved=downloads.at(-1);disk.clear();exec('records=bridge.load();home()');ctx.saved=saved;await exec('restore(saved)');assert.equal(exec("all('s:').length"),3);await exec('restore(saved)');assert.equal(exec("all('s:').length"),3);
 ctx.bad=new Blob(['{"format":1,"sha256":"x","payload":"[]"}']);await assert.rejects(exec('restore(bad)'));
@@ -100,7 +100,7 @@ exec('checkBank(practical)');
 await exec('merge([[bankKey(practical),practical]])');
 exec("selected=practical.id;home()");
 await click('모의시험 시작');
-assert.ok(!tree().some(n=>/정답 및 해설/.test(n.textContent)));
+assert.ok(!tree().some(n=>n.className?.split(' ').some(c=>['exp-box','answer-correct','answer-wrong'].includes(c))));
 await click('제출하기');
 assert.ok(exec('active().done'));
 assert.equal(exec("active().results['prac-1']"),'미응답');
@@ -212,7 +212,7 @@ await click('모의시험 시작');
 const textarea=tree().find(n=>n.tagName==='TEXTAREA');
 assert.ok(textarea);
 await exec("change(t=>t.answers['mp-1']='합성 서술 답안')");
-assert.ok(!tree().some(n=>/정답 및 해설/.test(n.textContent)));
+assert.ok(!tree().some(n=>n.className?.split(' ').some(c=>['exp-box','answer-correct','answer-wrong'].includes(c))));
 await click('제출하기');
 assert.equal(exec("active().results['mp-1']"),'채점 제외');
 await click('자기 채점 · 오답');
@@ -242,7 +242,7 @@ assert.deepEqual(exec("records.get(noteKey('multi-written','mw-1'))"),noteBefore
 
 // Exercise the deletion controller with a fresh store and real study sessions.
 disk.clear();
-exec("records.clear();selected='';filters={}");
+exec("records.clear();selected=''");
 ctx.bridge.remove = keys => {
  for (const key of keys) disk.delete(key);
 };
@@ -265,7 +265,7 @@ exec('home()');
 await click(targetBank.title + ' · ' + targetQuestionCount + '문항');
 await click('학습 시작');
 const targetSessionKey = exec('sessionKey(active())');
-exec("filters={year:'2000'};home()");
+exec("scopeSel.roundKeys.clear();home()");
 
 const deleteLabel = '선택 문제은행 삭제';
 const inBankActions = () => tree().some(n => n.className === 'bank-actions' &&
@@ -294,7 +294,7 @@ assert.ok(!exec("records.has('active') && current !== null"));
 assert.deepEqual(memorySnapshot().filter(([key]) => key !== 'active'),expectedRemaining);
 assert.deepEqual([...disk].filter(([key]) => key !== 'active'),expectedRemaining);
 assert.equal(exec('selected'),ctx.otherBank.id);
-assert.equal(exec('Object.keys(filters).length'),0);
+assert.ok(exec('scopeSel.roundKeys.size')>0);
 assert.ok(tree().some(n => n.tagName === 'BUTTON' && n.textContent === '학습 시작'));
 assert.ok(inBankActions());
 
@@ -380,27 +380,22 @@ console.log('PASS bank type filters, title search, and practical study self-grad
 const scrollCalls = [];
 ctx.scrollTo = (...args) => scrollCalls.push(args);
 ctx.priorBankId = prior.id;
-exec('selected=priorBankId;filters={};home()');
-const instantSelect = () => {
- const label = tree().find(n => n.tagName === 'LABEL' && n.textContent === '즉시 채점');
- assert.ok(label, '즉시 채점 label');
- const control = walk(label).find(n => n.tagName === 'SELECT');
- assert.ok(control, '즉시 채점 select');
+exec('selected=priorBankId;home()');
+const instantCheckbox = () => {
+ const control = tree().find(n => n.dataset.instant === '1');
+ assert.ok(control, '즉시 채점 checkbox');
+ assert.equal(control.type,'checkbox');
  return control;
 };
 const setInstant = async value => {
- const control = instantSelect();
- control.value = value;
- control.onchange?.({target:control,currentTarget:control});
+ const control = instantCheckbox();
+ control.checked = value==='on';
+ control.onchange();
  await exec('queue');
 };
-const explanationShown = () => tree().some(n => /정답 및 해설/.test(n.textContent));
+const explanationShown = () => tree().some(n => hasClass(n,'exp-box'));
 const sampleResult = () => exec("active().results['demo-1']");
-assert.deepEqual(instantSelect().children.map(n => [n.value,n.textContent]), [
- ['off','정답 확인 버튼'],
- ['on','선택 즉시 정답 확인']
-]);
-assert.equal(instantSelect().value,'off');
+assert.equal(instantCheckbox().checked,false);
 scrollCalls.length = 0;
 await click('학습 시작');
 assert.deepEqual(scrollCalls,[[0,0]]);
@@ -495,7 +490,7 @@ assert.deepEqual(plainResult(`(({duplicateCount,totalCount,isFullyCovered}) =>
 console.log('PASS taxonomy normalization, scope filtering, and unified versus individual ZIP overlap.');
 
 // Unknown answers are attempts, and a later correct result clears only the unknown flag.
-exec("selected='multi-written';filters={};home()");
+exec("selected='multi-written';home()");
 const note = () => exec("records.get(noteKey('multi-written','mw-1'))");
 const latestResult = () => exec("active().results['mw-1']");
 const answerUnknown = async () => {
