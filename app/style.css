@@ -470,15 +470,22 @@ aside.aside{
 
 /* Zoom dialog */
 dialog{
+  width:min(96vw,1100px);
   max-width:96vw;
-  max-height:92vh;
+  max-height:92dvh;
   border:0;
   border-radius:14px;
   padding:0;
+  overflow:hidden;
   box-shadow:0 24px 60px rgba(0,0,0,.35);
+}
+dialog[open]{
+  display:flex;
+  flex-direction:column;
 }
 dialog::backdrop{background:rgba(10,24,20,.65);backdrop-filter:blur(3px)}
 .zoom-bar{
+  flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -488,8 +495,25 @@ dialog::backdrop{background:rgba(10,24,20,.65);backdrop-filter:blur(3px)}
   font-weight:600;
 }
 .zoom-bar button{min-height:34px;margin:0;padding:4px 12px}
-#zoomBody{overflow:auto;max-height:80vh;padding:12px;background:#f8faf9}
-dialog img{max-width:none;border-radius:6px}
+#zoomBody{
+  flex:1;
+  min-height:0;
+  min-width:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:12px;
+  background:#f8faf9;
+}
+dialog img,
+#zoomBody img{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  object-fit:contain;
+  border-radius:6px;
+  margin:0 auto;
+}
 
 footer.toast{
   position:fixed;

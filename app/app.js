@@ -495,7 +495,7 @@ function picture(parent,b,path,alt,zoomPct=100){
  im.style.width=pct+'%';
  im.style.maxWidth='100%';
  im.style.height='auto';
- im.onclick=()=>{let z=im.cloneNode();z.className='';z.style.maxWidth='none';z.style.width=Math.max(im.naturalWidth||600,(typeof innerWidth!=='undefined'?innerWidth:800)*1.5)+'px';zoomBody.replaceChildren(z);zoom.showModal()};
+ im.onclick=()=>{let z=E('img');z.src=im.src;z.alt=im.alt;zoomBody.replaceChildren(z);zoomBody.scrollTop=0;zoom.showModal()};
  im.onkeydown=e=>{if(e.key==='Enter')im.click()};
  parent.append(im);
 }

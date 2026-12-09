@@ -145,7 +145,25 @@ def verify_images(page):
     expect(zoom).to_be_visible()
     expanded = zoom.locator("img")
     expect(expanded).to_be_visible()
-    assert expanded.bounding_box()["width"] > image.bounding_box()["width"]
+    zoom_metrics = page.evaluate("""() => {
+        const body = document.querySelector('#zoomBody');
+        const img = body.querySelector('img');
+        const br = body.getBoundingClientRect();
+        const ir = img.getBoundingClientRect();
+        return {
+            scrollW: body.scrollWidth,
+            clientW: body.clientWidth,
+            imgW: ir.width,
+            imgH: ir.height,
+            natW: img.naturalWidth,
+            natH: img.naturalHeight,
+            rightClip: ir.right > br.right + 1,
+        };
+    }""")
+    assert zoom_metrics["scrollW"] <= zoom_metrics["clientW"] + 1, zoom_metrics
+    assert not zoom_metrics["rightClip"], zoom_metrics
+    if page.viewport_size["width"] >= 720:
+        assert zoom_metrics["imgW"] > image.bounding_box()["width"], zoom_metrics
     zoom.get_by_role("button", name="닫기", exact=True).click()
     expect(zoom).to_be_hidden()
 
