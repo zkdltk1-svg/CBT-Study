@@ -489,13 +489,24 @@ async function finish(auto=false){let s=active();if(!s||s.done)return;
  msg(auto?'제한시간 종료 · 자동 제출':'제출 완료')}
 async function clock(){let s=active();if(s&&!s.done&&s.deadline){let sec=Math.ceil((s.deadline-Date.now())/1000);if(sec<=0)await finish(true);else{let t=document.querySelector('#timer');if(t)t.textContent='남은 시간 '+Math.floor(sec/60)+'분 '+sec%60+'초'}}}
 const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
-function picture(parent,b,path,alt,zoomPct=100){
+function picture(parent,b,path,alt,zoomPct=100,groupPaths=null){
  const pct=clampZoom(zoomPct);
  let im=E('img','','question');im.src=b.images[path];im.alt=alt;im.tabIndex=0;
  im.style.width=pct+'%';
  im.style.maxWidth='100%';
  im.style.height='auto';
- im.onclick=()=>{let z=E('img');z.src=im.src;z.alt=im.alt;z.title='클릭하여 닫기';z.onclick=()=>zoom.close();zoomBody.replaceChildren(z);zoomBody.scrollTop=0;zoom.showModal()};
+ const paths=Array.isArray(groupPaths)&&groupPaths.length?groupPaths:[path];
+ im.onclick=()=>{
+  const imgs=paths.map(p=>{
+   let z=E('img');z.src=b.images[p];z.alt=alt;z.title='클릭하여 닫기';z.onclick=()=>zoom.close();
+   return z;
+  });
+  zoomBody.replaceChildren(...imgs);
+  zoomBody.scrollTop=0;
+  zoom.showModal();
+  const idx=paths.indexOf(path);
+  if(idx>0&&typeof imgs[idx]?.scrollIntoView==='function')imgs[idx].scrollIntoView({block:'start'});
+ };
  im.onkeydown=e=>{if(e.key==='Enter')im.click()};
  parent.append(im);
 }
@@ -666,7 +677,7 @@ function show(){
  );
  qScroll.append(metaDetails);
  let stage=E('div','','question-stage fit-'+uiSettings.imageFit);qScroll.append(stage);
- for(let path of q.images)picture(stage,b,path,q.text||'문제 원본 이미지 · 확대 가능',uiSettings.imageZoom);
+ for(let path of q.images)picture(stage,b,path,q.text||'문제 원본 이미지 · 확대 가능',uiSettings.imageZoom,q.images);
  leftPane.append(qScroll);
 
  // Answer bar fixed at bottom of left pane
@@ -733,7 +744,7 @@ function show(){
   eBar.append(eZoom);
   exp.append(eBar);
   let eStage=E('div','','exp-stage');
-  for(let path of q.explanations)picture(eStage,b,path,'원문 해설',uiSettings.expZoom);
+  for(let path of q.explanations)picture(eStage,b,path,'원문 해설',uiSettings.expZoom,q.explanations);
   exp.append(eStage);
   if(q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result);if(result==='정답')await syncUnknownFlagOnGrade(b.id,id,'정답')},s.results[id]===result?'selected':''));exp.append(srow)}
  }else{

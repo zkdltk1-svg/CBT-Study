@@ -515,6 +515,9 @@ dialog img,
   margin:0 auto;
   cursor:zoom-out;
 }
+#zoomBody img+img{
+  margin-top:8px;
+}
 
 footer.toast{
   position:fixed;
