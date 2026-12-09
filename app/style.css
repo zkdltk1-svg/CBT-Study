@@ -513,6 +513,7 @@ dialog img,
   object-fit:contain;
   border-radius:6px;
   margin:0 auto;
+  cursor:zoom-out;
 }
 
 footer.toast{

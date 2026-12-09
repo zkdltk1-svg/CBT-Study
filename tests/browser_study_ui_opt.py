@@ -164,7 +164,7 @@ def verify_images(page):
     assert not zoom_metrics["rightClip"], zoom_metrics
     if page.viewport_size["width"] >= 720:
         assert zoom_metrics["imgW"] > image.bounding_box()["width"], zoom_metrics
-    zoom.get_by_role("button", name="닫기", exact=True).click()
+    expanded.click()
     expect(zoom).to_be_hidden()
 
 

@@ -495,7 +495,7 @@ function picture(parent,b,path,alt,zoomPct=100){
  im.style.width=pct+'%';
  im.style.maxWidth='100%';
  im.style.height='auto';
- im.onclick=()=>{let z=E('img');z.src=im.src;z.alt=im.alt;zoomBody.replaceChildren(z);zoomBody.scrollTop=0;zoom.showModal()};
+ im.onclick=()=>{let z=E('img');z.src=im.src;z.alt=im.alt;z.title='클릭하여 닫기';z.onclick=()=>zoom.close();zoomBody.replaceChildren(z);zoomBody.scrollTop=0;zoom.showModal()};
  im.onkeydown=e=>{if(e.key==='Enter')im.click()};
  parent.append(im);
 }
