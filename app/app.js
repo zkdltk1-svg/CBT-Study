@@ -54,74 +54,6 @@ const isFocusMode=()=>{
 const isOmrOverlay=()=>true;
 const isOmrOpen=()=>Boolean(uiSettings.omrOpen);
 let db,records=new Map(),current=null,selected='',busy=false,scopeSel={bankId:'',roundKeys:new Set(),subjects:new Set(),expandedYears:new Set(),initialized:false},homeShown=true,bankFilter='all',bankQuery='',lastShown='',settingsOpen=false,metaOpen=false,omrPage=0,activeTab='question',savedPaneScroll={q:0,e:0};
-const bankKey=b=>'b:'+JSON.stringify([b.id,b.version]), sessionKey=s=>'s:'+s.id;
-const all=p=>[...records].filter(([k])=>k.startsWith(p)).map(([,v])=>v);
-const banks=()=>all('b:').filter(b=>!all('b:').some(o=>o.id===b.id&&o.version>b.version));
-function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('certificate-cbt',1);r.onupgradeneeded=()=>r.result.createObjectStore('items');r.onerror=()=>no(r.error);r.onsuccess=()=>{db=r.result;let c=db.transaction('items').objectStore('items').openCursor();c.onsuccess=()=>{let x=c.result;if(x){records.set(x.key,x.value);x.continue()}else ok()};c.onerror=()=>no(c.error)}})}
-function commit(items){
- return new Promise((ok,no)=>{
-  const t=db.transaction('items','readwrite'),store=t.objectStore('items');let conflict=false;
-  for(const [key,value] of items){
-   const read=store.get(key);
-   read.onsuccess=()=>{
-    if(conflict)return;
-    if(!['active','last'].includes(key)&&!same(read.result,records.get(key))){
-     conflict=true;t.abort();return
-    }
-    store.put(value,key)
-   }
-  }
-  t.oncomplete=()=>{for(const [key,value] of items)records.set(key,value);ok()};
-  t.onabort=()=>no(conflict?Error('다른 창에서 자료가 변경되었습니다. 새로고침 후 다시 시도하세요.'):t.error||Error('저장 취소'));
- })
-}
-function removeKeys(keys){
- if(!keys.length)return Promise.resolve();
- return new Promise((ok,no)=>{
-  const t=db.transaction('items','readwrite'),store=t.objectStore('items');let conflict=false;
-  for(const key of keys){
-   const read=store.get(key);
-   read.onsuccess=()=>{
-    if(conflict)return;
-    if(!['active','last'].includes(key)&&!same(read.result,records.get(key))){
-     conflict=true;t.abort();return
-    }
-    store.delete(key)
-   }
-  }
-  t.oncomplete=()=>{for(const key of keys)records.delete(key);ok()};
-  t.onabort=()=>no(conflict?Error('다른 창에서 자료가 변경되었습니다. 새로고침 후 다시 시도하세요.'):t.error||Error('삭제 취소'));
- })
-}
-function deleteBankTransactional(bankId){
- if(!db){
-  const keys=[...records.entries()].filter(([k,v])=>(k.startsWith('b:')&&v?.id===bankId)||(k.startsWith('s:')&&v?.bankId===bankId)).map(([k])=>k);
-  const sIds=new Set([...records.entries()].filter(([k,v])=>k.startsWith('s:')&&v?.bankId===bankId).map(([,v])=>v.id));
-  if(sIds.has(records.get('active')))keys.push('active');
-  return removeKeys(keys);
- }
- return new Promise((ok,no)=>{
-  const t=db.transaction('items','readwrite'),store=t.objectStore('items');
-  const delKeys=[],delSessionIds=new Set();
-  let activeId=null;
-  const req=store.openCursor();
-  req.onsuccess=()=>{
-   const cur=req.result;
-   if(cur){
-    const k=cur.key,v=cur.value;
-    if(k==='active')activeId=v;
-    else if(k.startsWith('b:')&&v?.id===bankId){delKeys.push(k);cur.delete()}
-    else if(k.startsWith('s:')&&v?.bankId===bankId){delKeys.push(k);delSessionIds.add(v.id);cur.delete()}
-    cur.continue();
-   }else{
-    if(activeId&&delSessionIds.has(activeId)){delKeys.push('active');store.delete('active')}
-   }
-  };
-  req.onerror=()=>no(req.error);
-  t.oncomplete=()=>{for(const k of delKeys)records.delete(k);if(delSessionIds.has(current))current=null;ok(delKeys)};
-  t.onabort=()=>no(t.error||Error('삭제 취소'));
- });
-}
 let queue=Promise.resolve();
 function run(fn){queue=queue.then(async()=>{try{await fn()}catch(e){msg('처리 실패 · '+(e.name==='QuotaExceededError'?'저장 공간 부족':e.message))}});return queue}
 const date=t=>new Date(t).toLocaleString('ko-KR');
@@ -429,19 +361,6 @@ async function loadZips(files){
  }
  if(failures.length)msg('처리 실패 · '+failures.join(' / '));
 }
-async function deleteBank(bank){
- const sCount=[...records.entries()].filter(([k,v])=>k.startsWith('s:')&&v.bankId===bank.id).length;
- const promptText=sCount
-  ? bank.title+' 문제은행과 관련 학습 기록 '+sCount+'건을 삭제할까요?\n이 작업은 되돌릴 수 없습니다.'
-  : bank.title+' 문제은행을 삭제할까요?';
- if(!confirm(promptText))return;
- await deleteBankTransactional(bank.id);
- selected=banks()[0]?.id||'';
- scopeSel.initialized=false;
- home();
- msg(bank.title+' · 삭제 완료');
-}
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function merge(rows){
  let add=[],conf=[],dup=0,overlapSkipped=0,pending=new Map();
  const existingBanks=banks();
@@ -469,7 +388,6 @@ async function merge(rows){
  await commit(add);msg(summary+' · 처리 완료');return true
 }
 function download(name,blob){let a=E('a');let url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-async function backup(full){let rows=[...records].filter(([k])=>k!=='last'&&k!=='active'&&(full||!k.startsWith('b:')));let payload=JSON.stringify(rows);download('CBT-'+(full?'전체':'기록')+'-'+Date.now()+'.backup.json',new Blob([JSON.stringify({format:1,payload,sha256:await digest(new TextEncoder().encode(payload))})],{type:'application/json'}));await commit([['last',Date.now()]]);home()}
 async function restore(file){
  let pack=JSON.parse(await file.text());insist(pack.format===1&&await digest(new TextEncoder().encode(pack.payload))===pack.sha256,'손상되거나 호환되지 않는 백업');let rows=JSON.parse(pack.payload),merged=new Map(records),keys=new Set();
  for(let [k,v] of rows){insist(!keys.has(k)&&/^[bsn]:/.test(k),'백업 키 오류');keys.add(k);if(k.startsWith('b:')){checkBank(v);insist(k===bankKey(v),'문제은행 ID 불일치');for(const [name,h] of Object.entries(v.hashes)){const url=v.images[name];insist(typeof url==='string'&&url.startsWith('data:image/png;base64,')&&await digest(await(await fetch(url)).arrayBuffer())===h,'백업 이미지 손상')}}merged.set(k,v)}

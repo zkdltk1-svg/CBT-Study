@@ -131,6 +131,8 @@ def question_errors(question, hashes):
             or not isinstance(ids, list)
             or any(type(item) is not int or item not in options for item in ids)):
         return [*errors, "answer kind/ids 값 오류"]
+    if answer_kind in ("none", "all", "self") and ids:
+        errors.append("정답 유형에 불필요한 번호")
     if status == "ready":
         valid_answer = (
             len(options) >= 2 and (
@@ -227,6 +229,14 @@ def inspect_bank(source, archive, size, names, document, rows):
         return
     document["bank_id"] = bank["id"]
     document["question_rows"] = len(bank["questions"])
+    # Our own three-item sample uses 예제/연습 in place of a real sitting.
+    # Do not extend this exception to unrelated banks with the same title.
+    sample = Path(__file__).resolve().parents[1] / 'app/sample.zip'
+    demo = False
+    if bank["id"] == "original-demo" and sample.is_file():
+        with zipfile.ZipFile(sample) as demo_zip:
+            demo = demo_zip.read("bank.json") == metadata
+    document["sample"] = demo
     seen_ids = set()
     for index, question in enumerate(bank["questions"], 1):
         errors = question_errors(question, bank["hashes"])
@@ -237,7 +247,9 @@ def inspect_bank(source, archive, size, names, document, rows):
                     errors.append(f"문항 ID 중복: {item_id}")
                 seen_ids.add(item_id)
             key = comparison_key(question, bank)
-            if key is None:
+            if demo:
+                pass
+            elif key is None:
                 errors.append("비교 필드 오류 (자격증·연도·회차·과목·번호)")
             elif not errors:
                 rows[key].append({
@@ -357,7 +369,12 @@ def audit_delivery(delivery):
                    failures=len(failures) + sum(len(doc["failures"]) for doc in documents),
                    matches=sum(group["status"] == "match" for group in groups),
                    holds=sum(group["status"] == "hold" for group in groups))
+    direct = [b for b in banks if len(b["archive"]) == 1]
+    direct_summary = dict(documents=len(direct), question_rows=sum(b["question_rows"] for b in direct),
+                          pngs=sum(b["pngs"] for b in direct),
+                          failures=sum(len(b["failures"]) for b in direct))
     return dict(schema=1, private=True, automatic_approval=False, summary=summary,
+                direct_summary=direct_summary,
                 failures=failures, archives=documents, cross_package_groups=groups)
 
 
