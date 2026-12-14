@@ -27,7 +27,7 @@ TEXT = {'.json', '.txt', '.jsonl', '.md', '.py', '.html', '.xml', '.csv',
         '.tsv', '.log', '.js', '.css', '.sqlite', '.sqlite3', '.db', '.ps1'}
 IGNORE_DIR = {'.git', '.venv', 'venv', 'node_modules', '__pycache__',
               '.pytest_cache', '.mypy_cache', '.codex', '.agents', '.aws'}
-IGNORE_FILE = {'.env', 'auth.json', 'credentials.json', 'id_rsa', 'id_ed25519',
+IGNORE_FILE = {'.git', '.env', 'auth.json', 'credentials.json', 'id_rsa', 'id_ed25519',
                'thumbs.db', 'desktop.ini', 'debug.log'}
 ID = re.compile(r'[a-zA-Z0-9][-a-zA-Z0-9_]{0,95}')
 HASH = re.compile('[a-f0-9]{64}')

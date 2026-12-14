@@ -101,9 +101,24 @@ def run(delivery):
             upload(separate,single)
             assert separate.evaluate("all('b:').length")==1
             separate.context.close()
+            blank=fresh()
+            upload(blank,next(delivery.glob("*/2019-round1-80.zip")))
+            click(blank,"모의시험 시작")
+            assert blank.evaluate("active().ids.length") == 80
+            click(blank,"문항 선택")
+            click(blank,"제출하기")
+            assert blank.evaluate("Object.values(active().results).filter(r=>r==='미응답').length") == 80
+            blank.locator("#home").click()
+            blank.evaluate("async()=>await queue")
+            blank.reload()
+            blank.evaluate("async()=>await queue")
+            assert "0 / 80 (0%)" in blank.locator(".hero-stats").inner_text()
+            blank.locator("[data-subset='blank']").check()
+            assert blank.locator("[data-scope-summary]").first.inner_text().startswith("선택: 80문항")
+            blank.context.close()
             browser.close()
         assert not errors,errors
-        print("PASS actual 2021 round 4, full and records-only imports twice, reverse order, aliases, snapshot, progress and exam rule")
+        print("PASS actual 2021 round 4, full and records-only imports twice, reverse order, aliases, snapshot, progress, blank 80/80 submission and exam rule")
     finally:
         server.shutdown()
         server.server_close()

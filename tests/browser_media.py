@@ -50,6 +50,23 @@ def main(delivery):
         with sync_playwright() as pw:
             browser=pw.chromium.launch(channel='chrome',headless=True)
             p=page()
+            # Force the second blob write to fail in the browser's real transaction.
+            # The simulated quota exception must roll back the first PNG and metadata.
+            p.evaluate("""async()=>{
+              const b=await convertMedia(await readBank(await (await fetch('sample.zip')).blob()));
+              const original=IDBObjectStore.prototype.put;
+              let writes=0, rejected=false;
+              IDBObjectStore.prototype.put=function(value,key) {
+                if (key?.startsWith('i:') && ++writes===2)
+                  throw new DOMException('fixture','QuotaExceededError');
+                return original.apply(this,arguments);
+              };
+              try { await commit([[bankKey(b),b]]); }
+              catch { rejected=true; }
+              finally { IDBObjectStore.prototype.put=original; }
+              if (!rejected || writes!==2 || records.has(bankKey(b))) throw Error('rollback failed');
+            }""")
+            assert count(p)[1:]==[0,0,0,0]
             # Legacy rows are loaded unchanged, then converted only on request.
             p.evaluate("""async()=>{
               const b=await readBank(await (await fetch('sample.zip')).blob());
