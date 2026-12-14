@@ -12,13 +12,58 @@ async function prepareBanks(snapshot) {
  return snapshot;
 }
 
+// A large answer snapshot is immutable. Give it a side row in the SAME
+// transaction. The API and exported records always contain the complete object.
+const frameToken=new WeakMap();
+const frameKey=id=>'r:'+id;
+const isFrame=value=>typeof value==='string' && value.startsWith('cbt:snapshot:');
+
+function writeValue(store,key,value,old) {
+ if (!key.startsWith('s:')) return store.put(value,key);
+ if (!value.snapshot || value.ids.length<128) {
+  if (isFrame(old?.snapshot)) store.delete(frameKey(value.id));
+  return store.put(value,key);
+ }
+ let token=frameToken.get(value.snapshot);
+ if (!token || token!==old?.snapshot) {
+  token='cbt:snapshot:'+crypto.randomUUID();
+  store.put({token,value:value.snapshot},frameKey(value.id));
+  frameToken.set(value.snapshot,token);
+ }
+ return store.put({...value,snapshot:token},key);
+}
+
+function unchanged(key,stored,cached) {
+ if (!key.startsWith('s:') || !isFrame(stored?.snapshot)) return same(stored,cached);
+ const token=cached?.snapshot && frameToken.get(cached.snapshot);
+ return token===stored.snapshot && same(stored,{...cached,snapshot:token});
+}
+
 function readSnapshot(store, done, filter=()=>true) {
- const result = new Map();
+ const result = new Map(), frames = new Map();
  const cursor = store.openCursor();
  cursor.onsuccess = () => {
   const row = cursor.result;
   if (!row) return done(result);
-  if (filter(row.key)) result.set(row.key, row.value);
+  if (typeof row.key==='string' && row.key.startsWith('i:')) {
+   row.continue('j:');
+   return;
+  }
+  if (row.key.startsWith('r:')) {
+   frames.set(row.key,row.value);
+  } else if (filter(row.key)) {
+   const value=row.value;
+   if (row.key.startsWith('s:') && isFrame(value.snapshot)) {
+    const frame=frames.get(frameKey(value.id));
+    if (!frame || frame.token!==value.snapshot || !plain(frame.value)) {
+     store.transaction.abort();
+     return;
+    }
+    value.snapshot=frame.value;
+    frameToken.set(frame.value,frame.token);
+   }
+   result.set(row.key,value);
+  }
   row.continue();
  };
 }
@@ -66,19 +111,21 @@ function commit(items) {
    tx.error || Error('저장 취소'));
   tx.oncomplete = () => {
    for (const [key,value] of items) {
-    if (key.startsWith('b:')) aliasCache=null;
+    if (key.startsWith('b:')) {aliasCache=null;pendingMedia.delete(value);}
     records.set(key,value);
    }
    resolve();
   };
+  try { stageBankMedia(store,items); }
+  catch(error) { tx.abort(); reject(error); return; }
   for (const [key,value] of items) {
    if (key.startsWith('s:')) required.add(value.bank);
    if (key === 'active' && value) required.add('s:' + value);
    const read = store.get(key);
    read.onsuccess = () => {
     if (conflict) return;
-    if (!['active','last'].includes(key) && !same(read.result, records.get(key))) return cancel();
-    try { store.put(value, key); } catch (e) { reject(e); tx.abort(); }
+    if (!['active','last'].includes(key) && !unchanged(key,read.result,records.get(key))) return cancel();
+    try { writeValue(store,key,value,read.result); } catch (e) { reject(e); tx.abort(); }
    };
   }
   // A stale tab cannot recreate a session after its bank has been deleted.
@@ -128,7 +175,9 @@ async function deleteBankTransactional(bankId, expected) {
     return;
    }
    if (removed.has(snapshot.get('active'))) actual.set('active',null);
+   collectUnusedMedia(store,snapshot,actual);
    for (const key of actual.keys()) {
+    if (key.startsWith('s:')) store.delete(frameKey(actual.get(key).id));
     store.delete(key);
     snapshot.delete(key);
    }

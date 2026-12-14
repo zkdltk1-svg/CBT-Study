@@ -55,7 +55,7 @@ const isOmrOverlay=()=>true;
 const isOmrOpen=()=>Boolean(uiSettings.omrOpen);
 let db,records=new Map(),current=null,selected='',busy=false,scopeSel={bankId:'',roundKeys:new Set(),subjects:new Set(),expandedYears:new Set(),initialized:false},homeShown=true,bankFilter='all',bankQuery='',lastShown='',settingsOpen=false,metaOpen=false,omrPage=0,activeTab='question',savedPaneScroll={q:0,e:0};
 let queue=Promise.resolve();
-function run(fn){queue=queue.then(async()=>{try{await fn()}catch(e){msg('처리 실패 · '+(e.name==='QuotaExceededError'?'저장 공간 부족':e.message))}});return queue}
+function run(fn){queue=queue.then(async()=>{try{await fn();await Promise.all(screenImages)}catch(e){msg('처리 실패 · '+(e.name==='QuotaExceededError'?'저장 공간 부족':e.message))}});return queue}
 const date=t=>new Date(t).toLocaleString('ko-KR');
 function kpiCard(parent,label,value){let box=E('div','','kpi');box.append(E('span',label,'kpi-label'),E('span',String(value),'kpi-value'));parent.append(box)}
 function progressRow(parent,label,rightText,pct){let row=E('div','','sub-row'),head=E('div','','sub-head'),bar=E('div','','bar'),fill=E('div','','bar-fill');head.append(E('span',label),E('span',rightText));fill.style.width=Math.max(0,Math.min(100,pct))+'%';bar.append(fill);row.append(head,bar);parent.append(row)}
@@ -75,6 +75,7 @@ function syncHeaderMode(inStudy,focus=false){
 const studySubsets=new Set();
 let studyOrder='ordered';
 function home(){
+ releaseImages();
  homeShown=true;current=null;lastShown='';settingsOpen=false;metaOpen=false;syncHeaderMode(false,false);view.replaceChildren(E('h1','학습 서재'));
  let bs=banks();let bank=bs.find(b=>b.id===selected)||bs[0];
  const hIdx = bank ? historyFor(bank) : new Map();
@@ -331,34 +332,10 @@ function home(){
  const sessions=all('s:').filter(s=>records.has(s.bank)).sort((a,b)=>b.updated-a.updated);
  if(!sessions.length)sessList.append(E('p','아직 학습 기록이 없습니다.','muted'));
  for(let s of sessions){sessList.append(button((s.mode==='exam'?(s.scopeKind==='official-sitting'?'정규 모의시험':'사용자 모의시험'):'학습')+' · '+(s.done?'결과':'이어하기')+' · '+date(s.updated),async()=>{await commit([['active',s.id]]);current=s.id;await clock();show()},'ghost'))}
- let backups=section(left,'백업 및 복원');
- let backupRow=E('div','','bank-actions');backups.append(backupRow);
- backupRow.append(button('학습 기록 백업',()=>backup(false),'ghost'),button('전체 백업',()=>backup(true),'ghost'),button('백업 복원',()=>pick('.json',restore),'ghost'));
- backups.append(E('p','최근 백업 파일 생성 · '+(records.get('last')?date(records.get('last')):'기록 없음'),'muted'));
+ recoveryPanel(left);
 }
 function pick(accept,handler,multiple=false){let f=E('input');f.type='file';f.accept=accept;if(multiple)f.multiple=true;f.onchange=()=>f.files.length&&run(()=>multiple?handler([...f.files]):handler(f.files[0]));f.click()}
 const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
-function picture(parent,b,path,alt,zoomPct=100,groupPaths=null){
- const pct=clampZoom(zoomPct);
- let im=E('img','','question');im.src=b.images[path];im.alt=alt;im.tabIndex=0;
- im.style.width=pct+'%';
- im.style.maxWidth='100%';
- im.style.height='auto';
- const paths=Array.isArray(groupPaths)&&groupPaths.length?groupPaths:[path];
- im.onclick=()=>{
-  const imgs=paths.map(p=>{
-   let z=E('img');z.src=b.images[p];z.alt=alt;z.title='클릭하여 닫기';z.onclick=()=>zoom.close();
-   return z;
-  });
-  zoomBody.replaceChildren(...imgs);
-  zoomBody.scrollTop=0;
-  zoom.showModal();
-  const idx=paths.indexOf(path);
-  if(idx>0&&typeof imgs[idx]?.scrollIntoView==='function')imgs[idx].scrollIntoView({block:'start'});
- };
- im.onkeydown=e=>{if(e.key==='Enter')im.click()};
- parent.append(im);
-}
 function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  const slot=document.querySelector('#studyHeaderSlot'),pfill=document.querySelector('#studyProgressFill');
  if(pfill)pfill.style.width=Math.round(100*(s.index+1)/s.ids.length)+'%';
@@ -462,8 +439,9 @@ function show(){
  homeShown=false;lastShown=showKey;
  const focus=isFocusMode(),overlayOmr=isOmrOverlay(),omrShown=isOmrOpen(),splitActive=isSplitActive();
  syncHeaderMode(true,focus);
- let id=s.ids[s.index],q=questionIndex(b).byId.get(id),key=noteKey(b.id,id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
+ let id=s.ids[s.index],q=questionIndex(b).byId.get(id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
  if(!q){current=null;home();msg('문항 정보를 찾을 수 없어 학습 서재로 이동했습니다.');return}
+ beginQuestion(b,s);
  if(shouldScroll){omrPage=Math.floor(s.index/100)}
  renderStudyHeader(s,b,q,focus,omrShown,splitActive);
  view.replaceChildren();
@@ -546,7 +524,7 @@ function show(){
   unkBtn.disabled=locked;unkBtn.dataset.option='5';buttons.append(unkBtn);
  }else{
   let entry=E('textarea');entry.placeholder='풀이 또는 답안 입력';entry.value=s.answers[id]||'';entry.disabled=locked;buttons.append(entry);
-  entry.oninput=()=>{let value=entry.value;run(async()=>{let t=structuredClone(records.get(sessionKey(s)));if(t.done||t.results[id])return;t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})};
+  entry.oninput=()=>{let value=entry.value;run(async()=>{let t=editSession(records.get(sessionKey(s)));if(t.done||t.results[id])return;t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})};
  }
  if(needConfirm){
   let cbtn=button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{

@@ -56,7 +56,7 @@ function checkSession(key,session,snapshot) {
   '기록에 대응하는 문제은행 버전을 먼저 가져오세요.');
  const byId=questionIndex(bank).byId;
  const ids=new Set(session.ids);
- insist(typeof session.id==='string' && session.id && ['study','exam'].includes(session.mode) &&
+ insist((session.snapshot===undefined || plain(session.snapshot)) && typeof session.id==='string' && session.id && ['study','exam'].includes(session.mode) &&
   Array.isArray(session.ids) && ids.size && ids.size===session.ids.length &&
   session.ids.every(id=>byId.has(id)) && Number.isSafeInteger(session.index) &&
   session.index>=0 && session.index<ids.size && Number.isFinite(session.updated) &&
@@ -76,7 +76,7 @@ function checkSession(key,session,snapshot) {
 async function merge(rows,{restoring=false}={}) {
  if (db) records=await freshRecords();
  await prepareBanks(rows);
- const add=[], conflicts=[], pending=new Map();
+ const add=[], repairs=[], conflicts=[], pending=new Map();
  let duplicates=0, skipped=0;
  const pinned=new Set(all('s:').map(s=>s.bank));
  const existing=banks();
@@ -95,6 +95,9 @@ async function merge(rows,{restoring=false}={}) {
    if (key.startsWith('b:')) existing.push(value);
   } else if (key.startsWith('b:') ? same(manifestOf(local.get(key)),manifestOf(value)) : same(local.get(key),value)) {
    duplicates++;
+   if (db && key.startsWith('b:') && records.has(key) && pendingMedia.has(value) && usesMedia(local.get(key))) {
+    repairs.push([key,value]);
+   }
   } else conflicts.push([key,value]);
  }
  if (conflicts.some(([key])=>key.startsWith('b:')))
@@ -110,6 +113,10 @@ async function merge(rows,{restoring=false}={}) {
  }
  // Resolve references AFTER filtering and conflict decisions. The write transaction
  // also checks every required bank to cover a deletion while the dialog was open.
+ if (repairs.length && confirm('동일한 대형 문제은행 '+repairs.length+
+     '개의 이미지도 원본에서 다시 저장할까요?\n표시되지 않거나 손상된 이미지를 복구할 때 선택하세요. 기록은 유지됩니다.')) {
+  add.push(...repairs);
+ }
  const finalRows=new Map([...records,...add]);
  for (const [k,s] of add) if (k.startsWith('s:')) checkSession(k,s,finalRows);
  for (const [k,s] of records) if (k.startsWith('s:') && !records.has(s.bank) && finalRows.has(s.bank))
@@ -145,16 +152,24 @@ async function recordEvidence(snapshot) {
 }
 
 async function backup(full) {
- const snapshot=await freshRecords();
+ const {snapshot,assets}=await backupSnapshot(full);
  const rows=[...snapshot].filter(([k])=>k.startsWith('s:') || k.startsWith('n:') || (full && k.startsWith('b:')));
- const payload=JSON.stringify(rows);
- const pack={format:1,payload,sha256:await textDigest(payload)};
- if (!full) {
-  pack.links=await recordEvidence(snapshot);
-  pack.linkHash=await textDigest(pack.sha256+JSON.stringify(pack.links));
+ const name='CBT-'+(full?'전체':'기록')+'-'+Date.now();
+ const banks=rows.filter(([k])=>k.startsWith('b:')).map(([,b])=>b);
+ const large=full && (banks.some(usesMedia) || banks.reduce((n,b)=>n+
+  Object.values(b.images).reduce((t,url)=>t+url.length,0),0)>16*1024**2);
+ if (large) {
+  msg('이미지와 기록을 검증하고 있습니다.');
+  download(name+'.cbtbackup',await binaryBackup(rows,assets));
+ } else {
+  const payload=JSON.stringify(rows);
+  const pack={format:1,payload,sha256:await textDigest(payload)};
+  if (!full) {
+   pack.links=await recordEvidence(snapshot);
+   pack.linkHash=await textDigest(pack.sha256+JSON.stringify(pack.links));
+  }
+  download(name+'.backup.json',new Blob([JSON.stringify(pack)],{type:'application/json'}));
  }
- download('CBT-'+(full?'전체':'기록')+'-'+Date.now()+'.backup.json',
-  new Blob([JSON.stringify(pack)],{type:'application/json'}));
  await commit([['last',Date.now()]]);
  if (db) records=await freshRecords();
  home();
@@ -164,8 +179,14 @@ async function backup(full) {
 
 // For a records-only restore, use one unambiguous target that can prove every
 // question. A full backup always retains the exact original sessions and banks.
-async function reconnect(rows,links,snapshot) {
+async function reconnect(rows,links,snapshot,inspectOnly=false) {
  const sources=new Map(links), replacements=new Map(), notes=new Map();
+ insist(sources.size===links.length,'중복된 기록 연결 정보입니다.');
+ const originals=new Set();
+ for(const [key] of rows){
+  insist(!originals.has(key),'백업 키 오류');
+  originals.add(key);
+ }
  let rebound=0;
  for (const [key,link] of sources) {
   insist(typeof key==='string' && key.startsWith('b:') && plain(link) && Array.isArray(link.questions),
@@ -184,7 +205,7 @@ async function reconnect(rows,links,snapshot) {
   replacements.set(key,{bank,ids});
   for (const [old,id] of ids) notes.set(noteKey(originalId,old),noteKey(bank.id,id));
  }
- const mapped=[];
+ const mapped=new Map();
  for (let [key,value] of rows) {
   if (key.startsWith('s:') && replacements.has(value.bank)) {
    const {bank,ids}=replacements.get(value.bank);
@@ -196,11 +217,15 @@ async function reconnect(rows,links,snapshot) {
    }
    rebound++;
   }
-  mapped.push([notes.get(key)||key,value]);
+  const dest=notes.get(key)||key;
+  if (mapped.has(dest)) {
+   insist(key.startsWith('n:') && same(mapped.get(dest),value),'겹치는 문항의 메모가 서로 다릅니다. 전체 백업을 사용하세요.');
+  }
+  mapped.set(dest,value);
  }
- if (rebound && !confirm('기존 문제은행과 일치하는 문항을 확인했습니다. 기록 '+rebound+
+ if (rebound && !inspectOnly && !confirm('기존 문제은행과 일치하는 문항을 확인했습니다. 기록 '+rebound+
     '건을 현재 문제은행에 연결할까요?\n원본 백업 파일과 당시 채점 결과는 유지됩니다.')) return null;
- return mapped;
+ return [...mapped];
 }
 
 async function validateBackupRows(rows,snapshot) {
@@ -213,11 +238,12 @@ async function validateBackupRows(rows,snapshot) {
   keys.add(k);
   if (k.startsWith('b:')) {
    checkBank(v);
-   insist(k===bankKey(v) && plain(v.images),'문제은행 ID 불일치');
-   for (const [name,h] of Object.entries(v.hashes)) {
-    const url=v.images[name];
-    insist(typeof url==='string' && url.startsWith('data:image/png;base64,') &&
-     await digest(await (await fetch(url)).arrayBuffer())===h,'백업 이미지 손상');
+   insist(k===bankKey(v),'문제은행 ID 불일치');
+   if (pendingMedia.has(v)) {
+    insist(Object.values(v.hashes).every(hash=>pendingMedia.get(v).has(hash)),'누락된 이미지입니다.');
+   } else {
+    insist(plain(v.images) && Object.keys(v.images).length===Object.keys(v.hashes).length,'백업 이미지 목록 오류');
+    await batched(Object.keys(v.hashes),name=>inlineBlob(v,name));
    }
   } else if (k.startsWith('n:')) {
    noteParts(k);
@@ -228,21 +254,85 @@ async function validateBackupRows(rows,snapshot) {
  for (const [k,s] of rows) if (k.startsWith('s:')) checkSession(k,s,merged);
 }
 
-async function restore(file) {
+async function decodeBackup(file) {
+ if (await file.slice(0,BACKUP_MAGIC.length).text()===BACKUP_MAGIC)
+  return {rows:await readBinaryBackup(file),format:2};
  const pack=JSON.parse(await file.text());
  insist(pack.format===1 && typeof pack.payload==='string' && await textDigest(pack.payload)===pack.sha256,
   '손상되거나 호환되지 않는 백업');
- let rows=JSON.parse(pack.payload);
- const snapshot=await freshRecords();
+ const rows=JSON.parse(pack.payload);
  if (pack.links!==undefined) {
   insist(Array.isArray(pack.links) && pack.linkHash===await textDigest(pack.sha256+JSON.stringify(pack.links)),
    '기록 연결 정보가 손상되었습니다.');
-  rows=await reconnect(rows,pack.links,snapshot);
+ }
+ return {rows,format:1,links:pack.links};
+}
+
+async function restore(file,inspectOnly=false) {
+ msg('백업 파일의 문항과 이미지를 확인하고 있습니다.');
+ let {rows,links}=await decodeBackup(file);
+ const snapshot=await freshRecords();
+ if (links) {
+  rows=await reconnect(rows,links,snapshot,inspectOnly);
   if (!rows) return;
  }
  await validateBackupRows(rows,snapshot);
+ if (inspectOnly) {
+  const count=prefix=>rows.filter(([key])=>key.startsWith(prefix)).length;
+  const notice='백업 검사 통과 · 문제은행 '+count('b:')+'개 · 학습 기록 '+count('s:')+'건 · 문항 메모 '+count('n:')+'건';
+  const result=document.querySelector('#backup-result');
+  if (result) result.textContent=notice+' · 저장된 내용은 변경되지 않았습니다.';
+  msg(notice);
+  return;
+ }
  if (await merge(rows,{restoring:true})) {
   scopeSel.initialized=false;
   home();
  }
+}
+
+async function inspectLibrary() {
+ msg('저장된 기록과 이미지의 무결성을 확인하고 있습니다.');
+ const {snapshot,assets}=await backupSnapshot(true);
+ const verified=new Set();
+ let banks=0, sessions=0;
+ for (const [key,value] of snapshot) {
+  if (key.startsWith('s:')) {
+   checkSession(key,value,snapshot);
+   sessions++;
+  } else if (key.startsWith('b:')) {
+   checkBank(value);
+   banks++;
+   await batched(Object.entries(value.hashes),async ([name,hash])=>{
+    if (!usesMedia(value)) await inlineBlob(value,name);
+    else if (!verified.has(hash)) await verifyImage(assets.get(hash),hash);
+    verified.add(hash);
+   });
+  }
+ }
+ const label='저장 자료 검사 통과 · 문제은행 '+banks+'개 · 기록 '+sessions+'건 · 이미지 '+verified.size+'종';
+ const result=document.querySelector('#backup-result');
+ if (result) result.textContent=label;
+ msg(label);
+}
+
+function recoveryPanel(parent) {
+ const panel=section(parent,'백업 및 복원');
+ const row=E('div','','bank-actions');
+ const inspect=E('div','','bank-actions');
+ const help=E('details','','recovery-help');
+ help.append(E('summary','어떤 백업을 보관해야 하나요?'),
+  E('p','전체 백업에 문제은행, 원문 이미지, 학습 기록과 메모가 모두 들어갑니다. 기록 전용 파일은 복원할 기기에 해당 문제은행이 있어야 합니다.'),
+  E('p','기기를 바꾸거나 브라우저 데이터를 지우기 전에 전체 백업 파일을 다른 저장장치에 보관하고 파일 검사를 실행하세요.'));
+ row.append(button('학습 기록 백업',()=>backup(false),'ghost'),button('전체 백업',()=>backup(true),'ghost'),
+  button('백업 복원',()=>pick('.json,.cbtbackup',file=>restore(file)),'ghost'));
+ inspect.append(button('백업 파일 검사',()=>pick('.json,.cbtbackup',file=>restore(file,true)),'ghost'));
+ if (db) inspect.append(button('저장 자료 검사',inspectLibrary,'ghost'));
+ if (db && all('b:').some(b=>b.images && Object.values(b.images).reduce((n,s)=>n+s.length,0)>INLINE_LIMIT))
+  inspect.append(button('저장 공간 최적화',optimizeStorage,'ghost'));
+ const checked=E('p','','muted');
+ checked.id='backup-result';
+ checked.setAttribute?.('role','status');
+ panel.append(row,E('p','최근 백업 파일 생성 · '+(records.get('last')?date(records.get('last')):'기록 없음'),'muted'),
+  inspect,checked,help);
 }

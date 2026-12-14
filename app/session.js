@@ -2,10 +2,18 @@
 
 const active=()=>records.get('s:'+current);
 
+function editSession(current) {
+ const next={...current};
+ for (const key of ['answers','marked','results','resultTimes','confidence','elapsed']) {
+  if (current[key]) next[key]={...current[key]};
+ }
+ return next;
+}
+
 async function change(mut,unknownId=null) {
  const old=active();
  if (!old) return;
- const session=structuredClone(old);
+ const session=editSession(old);
  mut(session);
  session.updated=Date.now();
  session.resultTimes??={};
@@ -23,6 +31,7 @@ async function change(mut,unknownId=null) {
  changes.set(sessionKey(session),session);
  await commit([...changes]);
  show();
+ await Promise.all(screenImages);
 }
 
 function grade(q,answer) {
