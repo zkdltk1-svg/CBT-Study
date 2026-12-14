@@ -57,22 +57,6 @@ let db,records=new Map(),current=null,selected='',busy=false,scopeSel={bankId:''
 let queue=Promise.resolve();
 function run(fn){queue=queue.then(async()=>{try{await fn()}catch(e){msg('처리 실패 · '+(e.name==='QuotaExceededError'?'저장 공간 부족':e.message))}});return queue}
 const date=t=>new Date(t).toLocaleString('ko-KR');
-function history(bid,qid){return all('s:').filter(s=>s.bankId===bid&&s.results[qid]).sort((a,b)=>(b.resultTimes?.[qid]||b.updated)-(a.resultTimes?.[qid]||a.updated)).map(s=>s.results[qid])}
-const noteKey=(b,q)=>'n:'+JSON.stringify([b,q]);
-const isBookmarked=(bid,qid,s)=>Boolean(records.get(noteKey(bid,qid))?.mark||s?.marked?.[qid]);
-async function syncUnknownFlagOnGrade(bid,qid,result){
- if(result!=='정답')return;
- const k=noteKey(bid,qid),cur=records.get(k);
- if(cur?.flag)await commit([[k,{...cur,flag:false}]]);
-}
-async function toggleBookmark(bid,qid){
- const s=active(),k=noteKey(bid,qid),cur=records.get(k)||{};
- const next=!Boolean(cur.mark||s?.marked?.[qid]);
- const items=[[k,{...cur,mark:next}]];
- if(s){let t=structuredClone(s);t.marked[qid]=next;t.updated=Date.now();items.push([sessionKey(t),t])}
- await commit(items);
- show();
-}
 function kpiCard(parent,label,value){let box=E('div','','kpi');box.append(E('span',label,'kpi-label'),E('span',String(value),'kpi-value'));parent.append(box)}
 function progressRow(parent,label,rightText,pct){let row=E('div','','sub-row'),head=E('div','','sub-head'),bar=E('div','','bar'),fill=E('div','','bar-fill');head.append(E('span',label),E('span',rightText));fill.style.width=Math.max(0,Math.min(100,pct))+'%';bar.append(fill);row.append(head,bar);parent.append(row)}
 function syncHeaderMode(inStudy,focus=false){
@@ -93,12 +77,11 @@ let studyOrder='ordered';
 function home(){
  homeShown=true;current=null;lastShown='';settingsOpen=false;metaOpen=false;syncHeaderMode(false,false);view.replaceChildren(E('h1','학습 서재'));
  let bs=banks();let bank=bs.find(b=>b.id===selected)||bs[0];
- let hIdx=null;
- const getHist=(bid,qid)=>hIdx?(hIdx.get(qid)?.results||[]):history(bid,qid);
+ const hIdx = bank ? historyFor(bank) : new Map();
+ const getHist = (bid,qid)=>hIdx.get(qid)?.graded.map(entry=>entry.result)||[];
  if(bank){
   const qs=bank.questions.filter(studyEligible);
-  hIdx=typeof buildHistoryIndex==='function'?buildHistoryIndex(all('s:'),bank.id):null;
-  const solved=qs.filter(q=>getHist(bank.id,q.id).length).length;
+  const solved=qs.filter(q=>hIdx.get(q.id)?.attempts).length;
   const correct=qs.filter(q=>getHist(bank.id,q.id)[0]==='정답').length;
   const wrong=qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length;
   const rated=correct+wrong;
@@ -130,6 +113,14 @@ function home(){
   tb.append(pills,bSearch);list.append(tb);
  }
  list.append(bankList);
+ const covered=catalogue(records).covered;
+ if(covered.length) {
+  const details=E('details','','versions');
+  details.append(E('summary','전권에 포함된 회차 · '+covered.length+'개'));
+  details.append(E('p','회차별 원본과 기록은 보관 중입니다. 같은 문항의 진도와 북마크는 전권에서도 볼 수 있습니다.','muted'));
+  for(const item of covered)details.append(E('p',item.bank.title+' · '+item.bank.questions.length+'문항'));
+  list.append(details);
+ }
  renderBankList();
  let bankActions=E('div','','bank-actions');list.append(bankActions);
  bankActions.append(button('문제은행 가져오기',()=>pick('.zip',loadZips,true),'primary'),button('예제 가져오기',async()=>loadZip(await(await fetch('sample.zip')).blob()),'ghost'));
@@ -157,8 +148,8 @@ function home(){
    const arr=scoped.questions.filter(q=>{
     if(mode==='exam'&&(hasChoice?q.type!=='choice'||['none','unknown'].includes(q.answer.kind):q.answer.kind!=='self'))return false;
     if(!subsets.size)return true;
-    const latest=getHist(bank.id,q.id)[0],note=records.get(noteKey(bank.id,q.id));
-    return (subsets.has('wrong')&&latest==='오답')||(subsets.has('blank')&&latest==='미응답')
+    const latest=getHist(bank.id,q.id)[0],note=linkedNote(bank.id,q.id);
+    return (subsets.has('wrong')&&latest==='오답')||(subsets.has('blank')&&hIdx.get(q.id)?.latestSubmission==='미응답')
      ||(subsets.has('flag')&&note?.flag===true)||(subsets.has('mark')&&note?.mark===true);
    });
    return {arr,scoped};
@@ -320,7 +311,7 @@ function home(){
    const isOfficialSitting=mode==='exam'&&scoped.isSingleFullSitting&&!subsets.size&&picked.length===scoped.questions.length;
    const minutes=isOfficialSitting&&picked.length===80?120:Math.max(10,Math.round(picked.length*1.5));
    const subjectCounts=new Map();
-   for(const q of picked)subjectCounts.set(q.subject,(subjectCounts.get(q.subject)||0)+1);
+   for(const q of picked)subjectCounts.set(subjectFor(q),(subjectCounts.get(subjectFor(q))||0)+1);
    const isVerifiedFireExam=isOfficialSitting&&tree.track==='필기'&&/소방설비기사.*전기/.test(tree.cert)
     &&picked.every(q=>q.type==='choice')&&subjectCounts.size===4&&[...subjectCounts.values()].every(n=>n===20);
    let s={id:crypto.randomUUID(),bankId:bank.id,bank:bankKey(bank),mode,scopeKind:isOfficialSitting?'official-sitting':'custom',instant:mode==='study'&&instant.checked,ids:picked.map(q=>q.id),index:0,answers:{},results:{},marked:{},done:false,updated:Date.now(),deadline:mode==='exam'?Date.now()+minutes*60000:null};
@@ -330,11 +321,13 @@ function home(){
   let cta=E('div','','cta-row');panel.append(cta);
   cta.append(button('학습 시작',()=>start('study'),'primary'),button('모의시험 시작',()=>start('exam')));
   let stat=section(right,'과목별 현황');
-  for(let sub of new Set(qs.map(q=>q.subject))){let group=qs.filter(q=>q.subject===sub),doneCount=group.filter(q=>getHist(bank.id,q.id).length).length;progressRow(stat,sub,doneCount+' / '+group.length+' 풀이',group.length?100*doneCount/group.length:0)}
-  stat.append(E('small','최근 오답 '+qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length+' · 북마크 '+qs.filter(q=>records.get(noteKey(bank.id,q.id))?.mark).length+' · 모르는 문제 '+qs.filter(q=>records.get(noteKey(bank.id,q.id))?.flag).length+' · 검토 대기 '+(bank.questions.length-qs.length)));
+  for(let sub of new Set(qs.map(subjectFor))){let group=qs.filter(q=>subjectFor(q)===sub),doneCount=group.filter(q=>getHist(bank.id,q.id).length).length;progressRow(stat,sub,doneCount+' / '+group.length+' 풀이',group.length?100*doneCount/group.length:0)}
+  stat.append(E('small','최근 오답 '+qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length+' · 북마크 '+qs.filter(q=>linkedNote(bank.id,q.id)?.mark).length+' · 모르는 문제 '+qs.filter(q=>linkedNote(bank.id,q.id)?.flag).length+' · 검토 대기 '+(bank.questions.length-qs.length)));
  }
  let recent=section(right,'학습 기록');
  let sessList=E('div','','session-list');recent.append(sessList);
+ const missing=findOrphanedSessions(records);
+ if(missing.length)recent.append(E('p','연결할 문제은행이 없는 기록 '+missing.length+'건 · 이전에 사용하던 동일 버전의 ZIP 또는 전체 백업을 가져오면 복구됩니다.','notice'));
  const sessions=all('s:').filter(s=>records.has(s.bank)).sort((a,b)=>b.updated-a.updated);
  if(!sessions.length)sessList.append(E('p','아직 학습 기록이 없습니다.','muted'));
  for(let s of sessions){sessList.append(button((s.mode==='exam'?(s.scopeKind==='official-sitting'?'정규 모의시험':'사용자 모의시험'):'학습')+' · '+(s.done?'결과':'이어하기')+' · '+date(s.updated),async()=>{await commit([['active',s.id]]);current=s.id;await clock();show()},'ghost'))}
@@ -344,68 +337,6 @@ function home(){
  backups.append(E('p','최근 백업 파일 생성 · '+(records.get('last')?date(records.get('last')):'기록 없음'),'muted'));
 }
 function pick(accept,handler,multiple=false){let f=E('input');f.type='file';f.accept=accept;if(multiple)f.multiple=true;f.onchange=()=>f.files.length&&run(()=>multiple?handler([...f.files]):handler(f.files[0]));f.click()}
-async function loadZip(file){let b=await readBank(file);await merge([[bankKey(b),b]]);selected=b.id;home()}
-async function loadZips(files){
- let rows=[],failures=[];
- for(let file of files){
-  try{
-   let bank=await readBank(file);
-   rows.push([bankKey(bank),bank]);
-  }catch(error){
-   failures.push((file.name||'ZIP')+' · '+error.message);
-  }
- }
- if(rows.length&&await merge(rows)){
-  selected=rows.at(-1)[1].id;
-  home();
- }
- if(failures.length)msg('처리 실패 · '+failures.join(' / '));
-}
-async function merge(rows){
- let add=[],conf=[],dup=0,overlapSkipped=0,pending=new Map();
- const existingBanks=banks();
- for(let [k,v] of rows){
-  let existing=records.has(k)?records:pending;
-  if(!existing.has(k)){
-   if(k.startsWith('b:')&&typeof detectDuplicateQuestions==='function'){
-    const otherBanks=[...existingBanks,...[...pending.entries()].filter(([pk])=>pk.startsWith('b:')).map(([,pv])=>pv)].filter(ob=>ob.id!==v.id);
-    const dupInfo=detectDuplicateQuestions(otherBanks,v);
-    if(dupInfo.isFullyCovered&&dupInfo.totalCount>0){
-     overlapSkipped++;dup++;continue;
-    }
-   }
-   pending.set(k,v);add.push([k,v]);
-  }
-  else if(same(existing.get(k),v))dup++;
-  else conf.push([k,v]);
- }
- const describe=([k,v])=>k.startsWith('b:')?v.title+' v'+v.version:k.startsWith('s:')?(v.mode==='exam'?'모의시험 ':'학습 ')+date(v.updated):'문항 메모 '+k.slice(2);
- let summary='추가 '+add.length+' · 중복 '+dup+(overlapSkipped?'(중복 회차 '+overlapSkipped+')':'')+' · 충돌 '+conf.length;
- let details=[['추가',add],['충돌',conf]].flatMap(([label,list])=>list.slice(0,5).map(row=>label+' · '+describe(row))).join('\n');
- if(!confirm(summary+'\n'+details+'\n추가 항목을 저장할까요? 충돌 항목은 기존 값을 유지합니다.'))return;
- if(conf.some(([k])=>k.startsWith('b:')))throw Error('같은 버전의 문제은행 내용이 다릅니다. 변환기에서 버전을 올려 주세요.');
- for(let [k,v] of conf){if(!k.startsWith('b:')&&confirm(k+' 충돌 · 기존 항목을 가져온 값으로 교체할까요?'))add.push([k,v])}
- await commit(add);msg(summary+' · 처리 완료');return true
-}
-function download(name,blob){let a=E('a');let url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-async function restore(file){
- let pack=JSON.parse(await file.text());insist(pack.format===1&&await digest(new TextEncoder().encode(pack.payload))===pack.sha256,'손상되거나 호환되지 않는 백업');let rows=JSON.parse(pack.payload),merged=new Map(records),keys=new Set();
- for(let [k,v] of rows){insist(!keys.has(k)&&/^[bsn]:/.test(k),'백업 키 오류');keys.add(k);if(k.startsWith('b:')){checkBank(v);insist(k===bankKey(v),'문제은행 ID 불일치');for(const [name,h] of Object.entries(v.hashes)){const url=v.images[name];insist(typeof url==='string'&&url.startsWith('data:image/png;base64,')&&await digest(await(await fetch(url)).arrayBuffer())===h,'백업 이미지 손상')}}merged.set(k,v)}
- for(let [k,s] of rows)if(k.startsWith('s:')){let b=merged.get(s.bank);insist(b&&s.bankId===b.id&&k===sessionKey(s)&&Array.isArray(s.ids)&&s.ids.length&&s.ids.every(id=>b.questions.some(q=>q.id===id))&&s.index>=0&&s.index<s.ids.length&&plain(s.results)&&plain(s.answers)&&plain(s.marked),'기록에 대응하는 문제은행 버전을 먼저 가져오세요.')}
- await merge(rows);home()
-}
-const active=()=>records.get('s:'+current);
-async function change(mut){let old=active(),s=structuredClone(old);mut(s);s.updated=Date.now();s.resultTimes??={};for(let id of s.ids)if(s.results[id]!==old.results[id])s.resultTimes[id]=s.updated;await commit([[sessionKey(s),s]]);show()}
-function grade(q,a){if(!auditAllowsStudy(q))return '채점 제외';if(a===undefined||a==='')return '미응답';if(a==='__unknown__')return '오답';if(q.type!=='choice'||q.answer.kind==='none')return '채점 제외';return q.answer.kind==='all'||q.answer.ids.includes(a)?'정답':'오답'}
-async function finish(auto=false){let s=active();if(!s||s.done)return;
- let bank=records.get(s.bank);if(!bank){current=null;await commit([['active',null]]);home();msg('연결된 문제은행이 없어 학습 서재로 이동했습니다.');return}
- let blank=s.ids.filter(id=>s.answers[id]===undefined||s.answers[id]==='').length;if(!auto&&!confirm('미응답 '+blank+'문항 · 제출할까요?'))return;
- saveSettings({omrOpen:false});
- const newlyCorrect=[];
- await change(t=>{t.done=true;for(let id of t.ids){let q=bank.questions.find(q=>q.id===id);t.results[id]??=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]);if(t.results[id]==='정답')newlyCorrect.push(id)}});
- for(const qid of newlyCorrect)await syncUnknownFlagOnGrade(bank.id,qid,'정답');
- msg(auto?'제한시간 종료 · 자동 제출':'제출 완료')}
-async function clock(){let s=active();if(s&&!s.done&&s.deadline){let sec=Math.ceil((s.deadline-Date.now())/1000);if(sec<=0)await finish(true);else{let t=document.querySelector('#timer');if(t)t.textContent='남은 시간 '+Math.floor(sec/60)+'분 '+sec%60+'초'}}}
 const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
 function picture(parent,b,path,alt,zoomPct=100,groupPaths=null){
  const pct=clampZoom(zoomPct);
@@ -433,7 +364,7 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  if(pfill)pfill.style.width=Math.round(100*(s.index+1)/s.ids.length)+'%';
  if(!slot)return;
  const left=E('div','','sh-left'),actions=E('div','','sh-actions');
- left.append(E('span',q.subject,'sh-subject'));
+ left.append(E('span',subjectFor(q),'sh-subject'));
  if(!s.done&&s.deadline){let tm=E('span','','sh-timer');tm.id='timer';left.append(tm)}
  const splitBtn=button(uiSettings.splitView?'화면분할 ON':'화면분할 OFF',()=>{saveSettings({splitView:!uiSettings.splitView});show()},'sh-btn'+(splitActive?' active':''));
  splitBtn.dataset.action='toggle-split';
@@ -531,7 +462,7 @@ function show(){
  homeShown=false;lastShown=showKey;
  const focus=isFocusMode(),overlayOmr=isOmrOverlay(),omrShown=isOmrOpen(),splitActive=isSplitActive();
  syncHeaderMode(true,focus);
- let id=s.ids[s.index],q=b.questions.find(x=>x.id===id),key=noteKey(b.id,id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
+ let id=s.ids[s.index],q=questionIndex(b).byId.get(id),key=noteKey(b.id,id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
  if(!q){current=null;home();msg('문항 정보를 찾을 수 없어 학습 서재로 이동했습니다.');return}
  if(shouldScroll){omrPage=Math.floor(s.index/100)}
  renderStudyHeader(s,b,q,focus,omrShown,splitActive);
@@ -540,7 +471,6 @@ function show(){
  const answer=async value=>{
   await clock();const cur=active();if(!cur||cur.done||cur.results[id])return;
   const isUnknown=value==='__unknown__';
-  if(isUnknown)await commit([[key,{...records.get(key),flag:true}]]);
   let graded=null;
   await change(t=>{
    t.answers[id]=value;
@@ -549,8 +479,7 @@ function show(){
     t.results[id]=graded;
     if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    }
-  });
-  if(graded==='정답')await syncUnknownFlagOnGrade(b.id,id,'정답');
+  },isUnknown?id:null);
   const after=active();
   if(!isUnknown&&after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
    if(!after.instant||graded==='정답')await nav(after.index+1);
@@ -590,7 +519,7 @@ function show(){
  metaDetails.append(
   E('span',b.title,'chip neutral'),
   E('span',q.year+'년 '+q.round,'chip'),
-  E('span',q.subject,'chip neutral'),
+  E('span',subjectFor(q),'chip neutral'),
   E('span','원문 '+q.number+'번 · PDF '+q.page+'쪽 · 책 '+(q.bookPage||'미확인'),'chip neutral')
  );
  qScroll.append(metaDetails);
@@ -626,7 +555,6 @@ function show(){
    if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    let res=null;
    await change(t=>{res=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외';t.results[id]=res});
-   if(res==='정답')await syncUnknownFlagOnGrade(b.id,id,'정답');
   },'primary confirm-btn');
   buttons.append(cbtn);
  }
@@ -643,13 +571,7 @@ function show(){
  let rightPane=E('div','','split-right');
  rightPane.hidden=!splitActive&&activeTab!=='explanation';
  let eScroll=E('div','','pane-scroll explanation-pane');
- if(s.done){
-  let stat=section(eScroll,'결과 요약');
-  if(s.rule){let rule=s.rule,groups=new Map();for(let qid of s.ids){let group=b.questions.find(x=>x.id===qid).subject;let v=groups.get(group)||[0,0];v[0]+=Number(s.results[qid]==='정답');v[1]++;groups.set(group,v)}
-   let yes=Object.values(s.results).filter(v=>v==='정답').length;let passed=yes*100/s.ids.length>=rule.passPercent&&[...groups.values()].every(([y,n])=>100*y/n>=rule.subjectFloorPercent);
-   stat.append(E('p',rule.name+' · '+yes*rule.points+'점 · 개인 설정 기준 '+(passed?'통과':'미달')))}
-  for(let sub of new Set(s.ids.map(qid=>b.questions.find(x=>x.id===qid).subject))){let vals=s.ids.filter(qid=>b.questions.find(x=>x.id===qid).subject===sub).map(qid=>s.results[qid]),total=vals.filter(v=>v!=='채점 제외').length,yes=vals.filter(v=>v==='정답').length;progressRow(stat,sub,'정답 '+yes+'/'+total+' ('+(total?Math.round(100*yes/total)+'%':'—')+') · 미응답 '+vals.filter(v=>v==='미응답').length,total?100*yes/total:0)}
- }
+ if(s.done)renderScore(eScroll,s,b);
  if(revealed){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,'','section',resCls);
@@ -664,7 +586,7 @@ function show(){
   let eStage=E('div','','exp-stage');
   for(let path of q.explanations)picture(eStage,b,path,'원문 해설',uiSettings.expZoom,q.explanations);
   exp.append(eStage);
-  if(q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result);if(result==='정답')await syncUnknownFlagOnGrade(b.id,id,'정답')},s.results[id]===result?'selected':''));exp.append(srow)}
+  if(q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result)},s.results[id]===result?'selected':''));exp.append(srow)}
  }else{
   let ph=E('div','','exp-placeholder');
   ph.textContent=s.mode==='exam'?'모의시험 진행 중입니다. 제출 후 정답과 해설이 표시됩니다.':'답안을 선택하고 정답을 확인하면 이곳에 채점 결과와 해설이 표시됩니다.';

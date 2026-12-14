@@ -4,7 +4,6 @@ Uses a fresh non-persistent Chrome context over localhost HTTP. Never touches
 any real user browser profile or IndexedDB.
 """
 import argparse
-import base64
 import json
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -45,11 +44,12 @@ def verify_practical_bank(zip_path: Path, expected_count: int) -> dict:
                 page.goto(url)
                 page.wait_for_function("!!db")
 
-                encoded = base64.b64encode(zip_path.read_bytes()).decode("ascii")
+                page.evaluate("() => { const input=document.createElement('input');input.type='file';input.id='bankFile';document.body.append(input); }")
+                page.locator("#bankFile").set_input_files(str(zip_path.resolve()))
                 imp = page.evaluate(
-                    """async d => {
+                    """async () => {
                         try {
-                            await loadZip(await (await fetch('data:application/zip;base64,' + d)).blob());
+                            await loadZip(document.querySelector('#bankFile').files[0]);
                             const b = banks()[0];
                             return {
                                 ok: true,
@@ -62,7 +62,6 @@ def verify_practical_bank(zip_path: Path, expected_count: int) -> dict:
                             return { ok: false, error: String(e) };
                         }
                     }""",
-                    encoded,
                 )
                 assert imp["ok"], imp
                 assert imp["total"] == expected_count, imp
@@ -72,9 +71,12 @@ def verify_practical_bank(zip_path: Path, expected_count: int) -> dict:
                 page.get_by_role("button", name="학습 시작", exact=True).click()
                 page.get_by_placeholder("풀이 또는 답안 입력").fill("실기 테스트 답안")
                 page.get_by_role("button", name="원문 답안 확인", exact=True).click()
-                page.get_by_role("heading", name="채점 제외 · 정답 및 해설", exact=True).wait_for()
-                exp_imgs = page.locator("section img.question").count()
-                assert exp_imgs >= 2, f"Expected problem + explanation images, got {exp_imgs}"
+                page.locator(".exp-stage img").first.wait_for()
+                page.wait_for_function('''() => {
+                  const images = [...document.querySelectorAll(".exp-stage img")];
+                  return images.length === banks()[0].questions[0].explanations.length &&
+                   images.length > 0 && images.every(im => im.complete && im.naturalWidth > 0);
+                }''')
                 page.get_by_role("button", name="자기 채점 · 정답", exact=True).click()
                 page.wait_for_function("active()?.results?.[active().ids[0]] === '정답'")
                 assert page.evaluate("active().results[active().ids[0]]") == "정답"
@@ -85,17 +87,23 @@ def verify_practical_bank(zip_path: Path, expected_count: int) -> dict:
                 page.get_by_role("button", name="모의시험 시작", exact=True).click()
                 page.wait_for_function("!!active() && active().mode === 'exam'")
                 assert page.evaluate("active().ids.length") == expected_count
-                assert page.get_by_text("정답 및 해설").count() == 0
+                page.get_by_placeholder("풀이 또는 답안 입력").fill("실기 모의시험 답안")
+                assert page.locator(".exp-stage img, .self-grade-row").count() == 0
+                page.get_by_role("button", name="문항 선택", exact=True).click()
                 page.get_by_role("button", name="제출하기", exact=True).click()
                 page.wait_for_function("active()?.done === true")
                 page.get_by_role("button", name="자기 채점 · 오답", exact=True).click()
                 page.wait_for_function("active()?.results?.[active().ids[0]] === '오답'")
                 assert page.evaluate("active().results[active().ids[0]]") == "오답"
 
-                # 3. Reload persistence
+                # 3. Reload persistence, without network.
+                page.wait_for_function("document.querySelector('#offline').dataset.ready==='1'")
+                ctx.set_offline(True)
                 page.reload()
                 page.wait_for_function("!!db && !!active()")
                 assert page.evaluate("active().results[active().ids[0]]") == "오답"
+                assert page.evaluate("active().answers[active().ids[0]]") == "실기 모의시험 답안"
+                page.wait_for_function("document.querySelector('.exp-stage img')?.naturalWidth > 0")
                 assert not errors, errors
                 ctx.close()
                 return {

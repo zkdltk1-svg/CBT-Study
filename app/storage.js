@@ -5,13 +5,12 @@ const bankKey = bank => 'b:' + JSON.stringify([bank.id, bank.version]);
 const sessionKey = session => 's:' + session.id;
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 const all = prefix => [...records].filter(([k]) => k.startsWith(prefix)).map(([,v]) => v);
-const banks = () => {
- const latest = new Map();
- for (const bank of all('b:')) {
-  if (!latest.has(bank.id) || latest.get(bank.id).version < bank.version) latest.set(bank.id, bank);
- }
- return [...latest.values()];
-};
+const banks = () => catalogue(records).visible;
+
+async function prepareBanks(snapshot) {
+ for (const [key,value] of snapshot) if (key.startsWith('b:')) await verifyEdition(value);
+ return snapshot;
+}
 
 function readSnapshot(store, done, filter=()=>true) {
  const result = new Map();
@@ -30,7 +29,7 @@ function freshRecords(filter) {
   const tx = db.transaction('items');
   let snapshot;
   readSnapshot(tx.objectStore('items'), map => { snapshot = map; }, filter);
-  tx.oncomplete = () => resolve(snapshot);
+  tx.oncomplete = () => resolve(prepareBanks(snapshot));
   tx.onabort = () => reject(tx.error || Error('저장된 자료를 확인할 수 없습니다.'));
  });
 }
@@ -66,7 +65,10 @@ function commit(items) {
    Error('다른 창에서 자료가 변경되었습니다. 새로고침 후 다시 시도하세요.') :
    tx.error || Error('저장 취소'));
   tx.oncomplete = () => {
-   for (const [key,value] of items) records.set(key,value);
+   for (const [key,value] of items) {
+    if (key.startsWith('b:')) aliasCache=null;
+    records.set(key,value);
+   }
    resolve();
   };
   for (const [key,value] of items) {
@@ -132,6 +134,7 @@ async function deleteBankTransactional(bankId, expected) {
    }
   });
  });
+ await prepareBanks(records);
  if (removed.has(current)) current = null;
 }
 
@@ -147,17 +150,4 @@ async function deleteBank(bank) {
  scopeSel.initialized = false;
  home();
  msg(bank.title+' · 삭제 완료');
-}
-
-async function backup(full) {
- const snapshot = await freshRecords(k=>k.startsWith('s:') || k.startsWith('n:') || (full && k.startsWith('b:')));
- const payload = JSON.stringify([...snapshot]);
- const sha256 = await digest(new TextEncoder().encode(payload));
- download('CBT-'+(full?'전체':'기록')+'-'+Date.now()+'.backup.json',
-  new Blob([JSON.stringify({format:1,payload,sha256})],{type:'application/json'}));
- await commit([['last',Date.now()]]);
- if (db) records = await freshRecords();
- home();
- const count = [...snapshot.keys()].filter(k=>k.startsWith('s:')).length;
- msg('학습 기록 '+count+'건 포함 · 내려받은 파일을 확인하세요.');
 }

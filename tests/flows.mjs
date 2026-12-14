@@ -19,7 +19,7 @@ const ctx=vm.createContext({document,TextDecoder,TextEncoder,Blob,FileReader:Rea
  download:(name,b)=>downloads.push(b)
 }});
 const exec=s=>vm.runInContext(s,ctx);
-for(const f of ['archive.js','exam-rules.js','taxonomy.js','storage.js','app.js']){
+for(const f of ['archive.js','exam-rules.js','taxonomy.js','identity.js','storage.js','transfer.js','session.js','app.js']){
  let source=fs.readFileSync('app/'+f,'utf8');if(f==='app.js')source=source.slice(0,source.lastIndexOf('run(async()=>{await openDB()'));exec(source)
 }
 exec('commit=async items=>{bridge.save(items);for(let [k,v] of items)records.set(k,v)};download=(name,b)=>bridge.download(name,b);home()');
@@ -537,3 +537,41 @@ assert.ok(exec('findOrphanedSessions(records).some(s => s.id === current)'));
 assert.doesNotThrow(() => exec('show()'));
 assert.ok(exec('homeShown'));
 console.log('PASS persistent bookmark, unknown grading and clearing, retained wrong history, and orphan recovery.');
+
+// A pending self-grade or blank submission is never a solved attempt.
+const blanks = [{bankId:'X',results:{a:'미응답',b:'채점 제외',c:'오답'},updated:1},
+                {bankId:'X',results:{c:'미응답'},updated:2}];
+ctx.blanks=blanks;
+assert.deepEqual(plainResult("Array.from(buildHistoryIndex(blanks,'X'),([id,v])=>[id,v.attempts,v.latest??null,v.latestSubmission])"),
+ [['a',0,null,'미응답'],['b',0,null,'채점 제외'],['c',1,'오답','미응답']]);
+assert.equal(exec("coversBank(unifiedBank,sittingBank)"),false,'matching labels alone are insufficient');
+const sameProof=structuredClone(singleSitting);
+sameProof.questions[0].id=cascadeBank.questions[0].id;
+sameProof.questions[1].id=cascadeBank.questions[4].id;
+ctx.sameProofZip=await makeSyntheticZip(sameProof,fixtureImages);
+ctx.matching=await exec("readBank(sameProofZip)");
+assert.equal(exec("coversBank(unifiedBank,matching)"),true);
+for(const diff of [{rev:2},{subject:'다른 과목'},{answer:{...sameProof.questions[0].answer,ids:[3]}}]){
+ ctx.changed=structuredClone(ctx.matching);
+ Object.assign(ctx.changed.questions[0],diff);
+ assert.equal(exec("coversBank(unifiedBank,changed)"),false);
+}
+ctx.markedSession={marked:{'mw-1':true}};
+exec("records.set(noteKey('multi-written','mw-1'),{mark:false})");
+assert.equal(exec("isBookmarked('multi-written','mw-1',markedSession)"),false);
+const brokenRows=[
+ [['s:missing',{id:'missing',bank:'b:missing',bankId:'missing'}]],
+ [['n:missing',{mark:true}]],
+ [['n:["a","b"]',{mark:'false'}]],
+ [['n:["a","b"]',{mark:true}],['n:["a","b"]',{mark:false}]],
+ [['active','bad']],
+ [{key:'bad'}]
+];
+for (const rows of brokenRows) {
+ const payload=JSON.stringify(rows);
+ ctx.pack=new Blob([JSON.stringify({format:1,payload,sha256:await exec('textDigest('+JSON.stringify(payload)+')')})]);
+ const size=disk.size;
+ await assert.rejects(exec("restore(pack)"));
+ assert.equal(disk.size,size);
+}
+console.log('PASS scored progress, latest submission, ambiguous history isolation, cleared bookmark, invalid restore rollback.');

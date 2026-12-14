@@ -35,13 +35,23 @@ function classifyBank(bank) {
  return {cert, track:explicit === '필기' || explicit === '실기' ? explicit : practical ? '실기' : '필기'};
 }
 
+function subjectFor(q) {
+ const subject = taxonomyText(q.subject);
+ if (taxonomyText(q.certificate)==='소방설비기사(전기)' && q.type==='choice' &&
+     normalizeYear(q.year)==='2021' && normalizeRound(q.round).key==='4회' &&
+     Number(q.number)>=66 && Number(q.number)<=80 && subject==='소방시설의 구조 및 원리') {
+  return '소방전기시설의 구조 및 원리';
+ }
+ return subject;
+}
+
 function questionCanonicalKey(bank, q, classification = classifyBank(bank)) {
  const {cert, track} = classification;
  const year = normalizeYear(q.year);
  const round = normalizeRound(q.round).key;
  const number = taxonomyText(q.number);
  if (!/^\d{4}$/.test(year) || !round || !number) return JSON.stringify([bank.id, q.id]);
- return JSON.stringify([taxonomyText(q.certificate) || cert, track, year, round, taxonomyText(q.subject), number]);
+ return JSON.stringify([taxonomyText(q.certificate) || cert, track, year, round, subjectFor(q), number]);
 }
 
 function detectDuplicateQuestions(existingBanks, candidateBank) {
@@ -67,20 +77,26 @@ function detectDuplicateQuestions(existingBanks, candidateBank) {
  return {duplicateCount, totalCount, isFullyCovered:totalCount > 0 && duplicateCount === totalCount, overlappingBanks};
 }
 
-function buildHistoryIndex(sessions, bankId) {
+function buildHistoryIndex(sessions, bankId, resolve) {
  const entries = new Map();
  for (const session of sessions) {
-  if (session.bankId !== bankId) continue;
-  for (const [qid, result] of Object.entries(session.results || {})) {
-   if (!result) continue;
+  if (!resolve && session.bankId !== bankId) continue;
+  for (const [sourceId, result] of Object.entries(session.results || {})) {
+   const qid = resolve ? resolve(session,sourceId) : sourceId;
+   if (!qid || !result) continue;
    if (!entries.has(qid)) entries.set(qid, []);
-   entries.get(qid).push({result, time:session.resultTimes?.[qid] ?? session.updated ?? 0});
+   entries.get(qid).push({result, time:session.resultTimes?.[sourceId] ?? session.updated ?? 0,
+    confidence:session.confidence?.[sourceId], unknown:session.answers?.[sourceId]==="__unknown__",
+    elapsed:session.elapsed?.[sourceId] || 0});
   }
  }
  const history = new Map();
  for (const [qid, attempts] of entries) {
-  const results = attempts.sort((a, b) => b.time - a.time).map(entry => entry.result);
-  history.set(qid, {latest:results[0], results, attempts:results.length, wrongCount:results.filter(result => result === '오답').length});
+  attempts.sort((a,b)=>b.time-a.time);
+  const results = attempts.map(a=>a.result);
+  const graded = attempts.filter(a=>a.result==='정답' || a.result==='오답');
+  history.set(qid, {latest:graded[0]?.result, latestSubmission:results[0], results,
+   attempts:graded.length, entries:attempts, graded, wrongCount:graded.filter(a=>a.result==='오답').length});
  }
  return history;
 }
@@ -103,7 +119,7 @@ function buildTaxonomyTree(bank, questions = bank.questions, historyIndex = new 
   const solved = Boolean(latest);
   const year = normalizeYear(q.year);
   const {key:roundKey, label, order} = normalizeRound(q.round);
-  const subject = taxonomyText(q.subject);
+  const subject = subjectFor(q);
   const yearGroup = groupFor(years, year, {year, rounds:new Map()});
   const roundGroup = groupFor(yearGroup.rounds, roundKey, {roundKey, label, order, subjects:new Map()});
   if (label.length > roundGroup.label.length) roundGroup.label = label;
@@ -140,7 +156,7 @@ function filterQuestionsBySelection(questions, selection = {}) {
  const filtered = questions.filter(q => {
   const y = normalizeYear(q.year);
   const rk = normalizeRound(q.round).key;
-  const sub = taxonomyText(q.subject);
+  const sub = subjectFor(q);
   if (hasRoundKeys && !roundKeys.has(y + '::' + rk)) return false;
   if (years.size && !years.has(y)) return false;
   if (rounds.size && !rounds.has(rk)) return false;
