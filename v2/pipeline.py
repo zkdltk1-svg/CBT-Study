@@ -161,17 +161,18 @@ class Job:
                 self.processed+=1;self.metrics.sample();self.checkpoint('extracting')
                 self.emit('문항 추출 및 검증',n,total,failed[-1]['error'] if failed and failed[-1]['page']==n else None)
             if retry:
-                targets=[q for q in self.proj['questions'] if q['status']!='ready']
+                targets=[q for q in self.proj['questions'] if q['status']!='ready' and not q.get('manualEdited')]
                 for i,q in enumerate(targets,1):
                     if self.cancel():self.checkpoint('paused-retry');return self.proj
                     self.retry_question(doc,q,profile,pages[q['page']-1])
                     self.checkpoint('reprocessing');self.emit(f'오류 문항 선택적 재처리 ({i}/{len(targets)})',total,total)
-            summary=validate_book(self.proj['questions'])
+            summary=validate_book(self.proj['questions'], project=self.proj)
             enrich_representatives(profile);save_profile(self.folder/'profile.json',profile)
             summary.update(totalPages=total,engineErrors=failed,
                            sourceHashUnchanged=fingerprint(self.pdf)==self.pdf_hash,
                            independentGroundTruthSamples=0,measuredAccuracy=None,
-                           autoApprovalRate=summary['approved']/summary['extracted'] if summary['extracted'] else 0)
+                           autoApprovalRate=0, automaticallyApproved=0,
+                           retainedApproved=summary['approved'])
             if not summary['sourceHashUnchanged']:raise RuntimeError('원본 해시 변경 감지: 내보내기 중단')
             save_json(self.folder/'validation.json',summary)
             save_json(self.folder/'unresolved.json',[dict(id=q['id'],number=q['number'],page=q['page'],areas=q['areas'],
@@ -190,7 +191,7 @@ class Job:
             lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1);lock.close()
 
     def retry_question(self,doc,q,profile,info):
-        if q['status']=='ready':return
+        if q['status']=='ready' or q.get('manualEdited'):return
         previous_state=q.get('retryState',{})
         if previous_state.get('stopped') and previous_state.get('profileVersion')==profile['version']:return
         attempts=q.setdefault('retry',[])

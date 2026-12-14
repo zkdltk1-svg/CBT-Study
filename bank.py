@@ -174,6 +174,56 @@ def review_fingerprint(proj, item):
     return sha(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',',':')).encode())
 
 
+def manual_review_matches(proj, item):
+    note = item.get('manualReview')
+    return (isinstance(note, dict) and note.get('sourceCompared') is True
+            and note.get('automaticApproval') is False
+            and isinstance(note.get('reviewer'), str) and bool(note['reviewer'].strip())
+            and note.get('fingerprint') == review_fingerprint(proj, item))
+
+
+def require_review(item, reasons):
+    """An edit cannot carry the previous evidence over to the new revision."""
+    item.update(status='review', reasons=list(reasons), rev=item['rev'] + 1, manualEdited=True)
+    item.pop('manualReview', None)
+    item.pop('validation', None)
+    provenance = item.get('provenance')
+    if isinstance(provenance, dict):
+        provenance.update(boundaryVerified=False, answerVerified=False)
+        provenance.pop('areas', None)
+
+
+class CropWriter:
+    """Share the verified crop path between legacy ZIP and reviewed collections."""
+    def __init__(self, doc, jpg):
+        self.doc = doc
+        self.jpg = jpg
+        self.page = self.image = None
+
+    def close(self):
+        if self.image is not None:
+            self.image.close()
+            self.image = self.page = None
+
+    def render(self, src, q, write):
+        for kind, field in [('areas', 'images'), ('solutions', 'explanations')]:
+            q[field] = []
+            for i, (page, box) in enumerate(src[kind]):
+                if self.page != page:
+                    self.close()
+                    self.image = page_image(self.doc, page, None if self.jpg else 1700)
+                    self.page = page
+                with crop_image(self.image, box) as cut, io.BytesIO() as buffer:
+                    if self.jpg or q['status'] == 'ready':
+                        check_content(cut, q['number'], page)
+                    cut.save(buffer, format='PNG')
+                    name = f"images/{q['id']}-{field}-{i}.png"
+                    write(name, buffer.getvalue())
+                    q[field].append(name)
+        q['sourcePages'] = [a[0] for a in src['areas']]
+        q['explanationPages'] = [a[0] for a in src['solutions']]
+
+
 def verify_crops(doc, q, *, jpg):
     """Inspect both image groups at export resolution before accepting a manual decision."""
     for page,box in q['areas'] + q['solutions']:
@@ -280,22 +330,22 @@ def export(proj,path):
     for q in questions:
         if not re.fullmatch(r'[a-zA-Z0-9_-]+',q['id']):
             raise ValueError('잘못된 문항 식별자입니다.')
-        if q['status']=='ready' and 'manualReview' in q:
-            note=q['manualReview']
-            if (note.get('fingerprint')!=review_fingerprint(proj,q) or
-                    note.get('sourceCompared') is not True or not str(note.get('reviewer') or '').strip()):
-                raise ValueError('검수한 원본이나 문항 정보가 달라졌습니다. 다시 검수하세요.')
+        if q['status']=='ready' and 'manualReview' in q and not manual_review_matches(proj, q):
+            raise ValueError('검수한 원본이나 문항 정보가 달라졌습니다. 다시 검수하세요.')
         group=tuple(q[k] for k in ('certificate','year','round','subject'))
         groups.setdefault(group,{}).setdefault(int(q['number']),[]).append(q['id'])
     metadata={k:proj[k] for k in ('format','id','title','version','pdfId')}
     metadata.update(questions=[],hashes={})
     doc=open_document(proj)
-    path=Path(path)
+    writer=CropWriter(doc, jpg)
     try:
         with tempfile.NamedTemporaryFile(dir=path.parent,delete=False,suffix='.tmp') as out:
             temp=Path(out.name)
         with zipfile.ZipFile(temp,'w',zipfile.ZIP_STORED) as z:
-            last=None
+            def add_image(name, data):
+                z.writestr(name, data)
+                metadata['hashes'][name] = sha(data)
+
             for src in questions:
                 q={k:v for k,v in src.items() if k not in ('areas','solutions')}
                 q.setdefault('permanentId',q['id'])
@@ -309,23 +359,7 @@ def export(proj,path):
                 if jpg and q['reasons']:
                     raise ValueError(f"{n}번: {' / '.join(q['reasons'])}")
                 if q['reasons']:q['status']='review'
-                for kind,field in [('areas','images'),('solutions','explanations')]:
-                    q[field]=[]
-                    for i,(p,box) in enumerate(src[kind]):
-                        if last!=p:
-                            img=page_image(doc,p,None if jpg else 1700)
-                            last=p
-                        cut=crop_image(img,box)
-                        if jpg or q['status']=='ready':
-                            check_content(cut,q['number'],p)
-                        data=io.BytesIO()
-                        cut.save(data,format='PNG')
-                        name=f"images/{q['id']}-{field}-{i}.png"
-                        z.writestr(name,data.getvalue())
-                        metadata['hashes'][name]=sha(data.getvalue())
-                        q[field].append(name)
-                q['sourcePages']=[a[0] for a in src['areas']]
-                q['explanationPages']=[a[0] for a in src['solutions']]
+                writer.render(src, q, add_image)
                 metadata['questions'].append(q)
             data=json.dumps(metadata,ensure_ascii=False,separators=(',',':')).encode()
             z.writestr('bank.json',data)
@@ -334,6 +368,7 @@ def export(proj,path):
         verify_project(proj)
         publish_zip(temp,path)
     finally:
+        writer.close()
         doc.close()
         if 'temp' in locals():temp.unlink(missing_ok=True)
     return metadata

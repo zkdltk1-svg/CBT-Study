@@ -124,6 +124,7 @@ def study_workflow(proj, selection, output, certificate):
 def import_candidates(proj, source, manifest, certificate):
     from PIL import Image
     from v3.release_checks import checked_pixels
+    from review_workflow import item_id
     refresh_sources()
     validate_page_index(proj)
     selected = Path(proj['jpgRoot']).resolve()
@@ -168,5 +169,6 @@ def import_candidates(proj, source, manifest, certificate):
             answer_page = page_map.get(resolve_source(source, answers[0]['source']))
             if answer_page in {p for p,_ in solutions}:
                 q['answer'] = dict(kind='single', ids=[value], page=answer_page)
+        q['id'] = item_id(proj, q)
         imported.append(q)
     return imported
