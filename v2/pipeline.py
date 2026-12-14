@@ -10,7 +10,6 @@ from bank import ROOT, export, fingerprint, open_document, project, save_json
 from . import VERSION
 from .engines import Engines, environment
 from .extract import extract_page
-from .ollama_local import LocalAI
 from .profiles import create_profile, save_profile, survey_page
 from .quality import validate, validate_book
 from .store import Store, digest
@@ -52,7 +51,7 @@ class Job:
         self.store=Store(self.folder);self.engines=Engines(self.store,self.pdf_hash,self.pdf)
         self.notify=progress or (lambda obj:print(json.dumps(obj,ensure_ascii=False),flush=True))
         self.cancel=cancel or (lambda:False)
-        self.metrics=Metrics();self.ai=LocalAI();self.ai.disabled_reason='Disabled by CBT-Study policy: no local or external LLM use';self.processed=0
+        self.metrics=Metrics();self.processed=0
         self.path=self.folder/'project.json'
         if self.path.exists():
             self.proj=json.loads(self.path.read_text(encoding='utf8'))
@@ -106,24 +105,8 @@ class Job:
             save_profile(self.folder/'profile.json',profile)
             save_json(self.folder/'environment.json',environment())
             self.proj['profilePath']=str(self.folder/'profile.json')
-            advisory_key='ai-profile:'+digest([self.pdf_hash,profile['version'],profile['rules']])
-            advisory=self.store.get(advisory_key)
-            if advisory is None:
-                advisory=[]
-                reps=profile['representatives']
-                selected=[reps[len(reps)//2],reps[min(len(reps)-1,3*len(reps)//4)]]
-                for representative in sorted(set(selected)):
-                    if self.cancel():break
-                    self.emit('대표 페이지 구조 보조 분석',0,total)
-                    try:
-                        result=self.engines.rows(doc,representative,width=profile['rules']['ocr']['width'])
-                        suggestion=self.ai.analyze(result['rows'],['교재 편집 구조와 문제·해설 표식의 불확실성을 분류. 정답 생성 또는 확정 금지.'])
-                    except Exception as err:suggestion=dict(available=False,error='representative OCR: '+str(err))
-                    advisory.append(dict(page=representative,**suggestion))
-                    if not suggestion['available']:break
-                if advisory and all(a['available'] for a in advisory):self.store.put(advisory_key,advisory)
-            profile['aiAdvisory']=advisory
-            save_profile(self.folder/'profile.json',profile)
+            # Retain legacy profile fields without running a separate advisory
+            # pass. The normal page cache is the only input for extraction.
             context={};existing={q['id']:q for q in self.proj['questions']}
             failed=[];ledger=[]
             for n,info in enumerate(pages,1):
@@ -195,35 +178,30 @@ class Job:
         previous_state=q.get('retryState',{})
         if previous_state.get('stopped') and previous_state.get('profileVersion')==profile['version']:return
         attempts=q.setdefault('retry',[])
-        limit=profile['rules']['validation']['max_attempts'];stale=0
+        limit=min(3,profile['rules']['validation']['max_attempts']);stale=0
         for stage in range(len(attempts)+1,limit+1):
             if self.cancel():break
             before=validate(q)['issues'];record=dict(stage=stage,before=before)
             try:
-                if stage in (1,2,3):
-                    boxes=[box for page,box in q['areas']+q['solutions'] if page==q['page']]
-                    left=min(b[0] for b in boxes);top=min(b[1] for b in boxes)
-                    right=max(b[2] for b in boxes);bottom=max(b[3] for b in boxes)
-                    clip=[max(0,left-.015),max(0,top-.02),min(1,right+.015),min(1,max(bottom,top+.1)+.02)]
-                    result=self.engines.rows(doc,q['page'],width=2600 if stage<3 else 3000,
-                        variant=0 if stage==1 else stage-1,force_ocr=True,
-                        engine='tesseract' if stage==1 and environment()['tesseract'] else 'windows-ko',clip=clip)
-                    candidates,_=extract_page(q['page'],result,info,profile,{k:q[k] for k in ('year','round','subject')})
-                    matching=[c for c in candidates if c['number']==q['number']]
-                    record.update(engine=result['engine'],independent=result['engine']!=q['provenance']['engine'],
-                                  candidates=len(matching),rotation=result['rotation'])
-                    # A retry can add conflicting evidence, but cannot silently replace a source answer/crop.
-                    for candidate in matching:
-                        old=q['provenance']['answerEvidence']
-                        for ev in candidate['provenance']['answerEvidence']:
-                            if ev not in old:old.append(ev)
-                    values={ev['value'] for ev in q['provenance']['answerEvidence']}
-                    if q['type']=='choice' and len(values)==1 and next(iter(values)) in q['options'] and q['answer']['kind']=='unknown':
-                        q['answer']=dict(kind='single',ids=list(values),page=q['page'])
-                elif stage==4:
-                    result=self.engines.rows(doc,q['page'])
-                    record['advisory']=self.ai.analyze(result['rows'],before)
-                else:record['profileVersion']=profile['version']
+                boxes=[box for page,box in q['areas']+q['solutions'] if page==q['page']]
+                left=min(b[0] for b in boxes);top=min(b[1] for b in boxes)
+                right=max(b[2] for b in boxes);bottom=max(b[3] for b in boxes)
+                clip=[max(0,left-.015),max(0,top-.02),min(1,right+.015),min(1,max(bottom,top+.1)+.02)]
+                result=self.engines.rows(doc,q['page'],width=2600 if stage<3 else 3000,
+                    variant=0 if stage==1 else stage-1,force_ocr=True,
+                    engine='tesseract' if stage==1 and environment()['tesseract'] else 'windows-ko',clip=clip)
+                candidates,_=extract_page(q['page'],result,info,profile,{k:q[k] for k in ('year','round','subject')})
+                matching=[c for c in candidates if c['number']==q['number']]
+                record.update(engine=result['engine'],independent=result['engine']!=q['provenance']['engine'],
+                              candidates=len(matching),rotation=result['rotation'])
+                # A retry can add conflicting evidence, but cannot silently replace a source answer/crop.
+                for candidate in matching:
+                    old=q['provenance']['answerEvidence']
+                    for ev in candidate['provenance']['answerEvidence']:
+                        if ev not in old:old.append(ev)
+                values={ev['value'] for ev in q['provenance']['answerEvidence']}
+                if q['type']=='choice' and len(values)==1 and next(iter(values)) in q['options'] and q['answer']['kind']=='unknown':
+                    q['answer']=dict(kind='single',ids=list(values),page=q['page'])
                 after=validate(q)['issues'];record['after']=after
                 record['outcome']='improved' if len(after)<len(before) else 'no-improvement'
                 stale=stale+1 if record['outcome']=='no-improvement' else 0

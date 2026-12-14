@@ -25,7 +25,7 @@ def environment():
     for name in ['pypdfium2', 'Pillow', 'PyMuPDF', 'opencv-python-headless', 'paddleocr', 'paddlepaddle', 'psutil']:
         try: packages[name] = meta.version(name)
         except meta.PackageNotFoundError: packages[name] = None
-    return dict(packages=packages, tesseract=tesseract_binary(), ollama=shutil.which('ollama'),
+    return dict(packages=packages, tesseract=tesseract_binary(),
                 policy='local-only; sequential CPU; optional engines never auto-download models')
 
 
