@@ -117,6 +117,33 @@ class RecordsSafetyTest(unittest.TestCase):
                     with self.subTest(record=key):
                         self.assertEqual(backup_rows.get(key), rows[key], f"Missing or stale backup row {key}")
 
+    def test_cleared_mark_overrides_old_sessions_after_restart(self):
+        p = self.stale
+        self.start_study(p)
+        p.locator(BOOKMARK).click()
+        expect(p.locator(BOOKMARK)).to_have_text("★ 북마크")
+        original = p.evaluate('active().id')
+        p.locator('#home').click()
+        p.get_by_role("button", name="학습 시작", exact=True).click()
+        expect(p.locator(BOOKMARK)).to_have_text("★ 북마크")
+        p.locator(BOOKMARK).click()
+        expect(p.locator(BOOKMARK)).to_have_text("☆ 북마크")
+        p.locator('#home').click()
+        p.evaluate("async()=>await queue")
+        p.reload()
+        expect(p.locator('.session-list button')).to_have_count(2)
+        visited = set()
+        for index in (0, 1):
+            p.locator('.session-list button').nth(index).click()
+            expect(p.locator(BOOKMARK)).to_have_text("☆ 북마크")
+            visited.add(p.evaluate('active().id'))
+            p.locator('#home').click()
+            p.evaluate("async()=>await queue")
+        self.assertIn(original, visited)
+        self.assertEqual(len(visited), 2)
+        self.assertTrue(p.evaluate("id=>records.get('s:'+id).marked['demo-1']", original))
+        self.assertFalse(p.evaluate("linkedNote(banks()[0].id, 'demo-1').mark"))
+
     def test_stale_delete_uses_current_session_count_or_preserves_records(self):
         writer = self.open_tab()
         self.start_study(self.stale)

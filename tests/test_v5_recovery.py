@@ -32,6 +32,17 @@ class VaultTests(unittest.TestCase):
         self.assertRaises(ValueError, inspect, self.vault, data, out=self.src)
         self.assertRaises(FileExistsError, snapshot, self.src, self.vault, 'first')
 
+    def test_linked_worktree_pointer_is_never_copied(self):
+        tree = self.root / 'linked-study'
+        (tree / 'app').mkdir(parents=True)
+        (tree / 'app/index.html').write_text('CBT', encoding='utf8')
+        (tree / '.git').write_text('gitdir: ../gitdata/worktrees/study', encoding='utf8')
+        result = snapshot(tree, self.vault, 'linked')
+        self.assertEqual(result['files'], 1)
+        data = load_manifest(self.vault, 'linked')
+        self.assertEqual([row[0] for row in data['files']], ['app/index.html'])
+        self.assertRaises(ValueError, safe_relative, '.git')
+
     def test_incremental_and_selective(self):
         self.assertEqual(snapshot(self.src, self.vault, 'next', 'first')['new_bytes'], 0)
         (self.src / 'app/index.html').write_text('v2', encoding='utf8')
