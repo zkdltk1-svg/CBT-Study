@@ -1,0 +1,98 @@
+/* Learning calendar, practical review and recovery controls. */
+#view:not(.study-view) {font-variant-numeric:tabular-nums}
+#view > h1 {font-size:clamp(23px,2vw,30px);margin:0 0 14px;letter-spacing:-.04em}
+.today-card{
+ display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);
+ border:1px solid var(--line);border-radius:18px;overflow:hidden;
+ box-shadow:var(--shadow-sm);padding:0;gap:0;
+}
+.today-plan{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ color:#fff;background:linear-gradient(120deg,#104534,#16634f);
+ padding:20px clamp(18px,2.6vw,32px);min-width:0;
+}
+.today-plan h2{font-size:clamp(21px,2vw,28px);font-weight:750;line-height:1.35;color:#fff;margin:9px 0 4px;letter-spacing:-.035em}
+.today-caption{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;line-height:1.6;font-size:13px;color:#d9f1e8;margin:0;max-width:100%}
+.today-bank{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bce5d6}
+.today-actions,.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.today-actions:empty,.review-actions:empty{display:none}
+.today-actions button,.review-actions button{margin:0;font-size:14px}
+:root .today-plan button.primary{background:#e5ffcd;color:#173f30;border-color:#e5ffcd;font-weight:750}
+:root .today-plan button.primary:hover{background:#d0f9ac;color:#173f30}
+:root .today-plan button.ghost{background:transparent;border-color:#83bea9;color:#fff}
+:root .today-plan button.ghost:hover{background:#11624b}
+.week{display:flex;flex-direction:column;justify-content:space-between;padding:17px 22px 13px;background:var(--surface);min-width:0}
+.week-head,.grade-head{display:flex;gap:6px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.week-head span,.week-detail,.plan-settings p,.recovery-help p,.memo-state,.reflection p,.review-tools p{font-size:13px;color:var(--muted);line-height:1.55}
+.week-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:6px 0}
+:root button.day-bar{
+ background:transparent;border:0;margin:0;padding:2px;
+ display:grid;grid-template-rows:19px minmax(46px,1fr) 20px;
+ justify-items:center;align-items:center;gap:2px;
+ color:var(--muted);font-size:12px;
+}
+:root button.day-bar:hover,:root button.day-bar[aria-pressed=true]{background:var(--primary-soft);color:var(--ink)}
+.week-bars button:last-child{font-weight:800;color:var(--primary)}
+.day-value{font-size:12px}
+.day-track{display:flex;align-items:flex-end;background:var(--surface-soft);overflow:hidden;border-radius:5px;width:min(60%,30px);height:100%;border-bottom:2px solid var(--line)}
+.day-fill{width:100%;background:var(--accent);border-radius:5px}
+.week-bars button:last-child .day-fill{background:var(--primary)}
+.week-detail{min-height:20px;font-size:12px;overflow-wrap:anywhere}
+.hero-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hero-stats .kpi{min-width:0;padding:12px 16px}
+.hero-stats .kpi-value{font-size:clamp(17px,1.5vw,23px);letter-spacing:-.035em;overflow-wrap:anywhere}
+:root[data-theme=dark] .kpi-value,:root[data-theme=dark] .week-bars button:last-child{color:#81ddbc}
+.bank-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.bank-list button{margin:0;min-height:50px;word-break:keep-all;overflow-wrap:anywhere}
+.bank-actions{flex-wrap:wrap}
+.bank-actions button{font-size:14px}
+.plan-settings,.versions,.recovery-help{margin-top:14px;font-size:14px}
+.plan-settings summary,.versions summary,.recovery-help summary{font-weight:700;cursor:pointer;color:var(--ink);padding:6px 0;min-height:34px}
+.plan-setting{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0}
+.plan-setting select{margin:0;padding:5px}
+.review-tools .review-actions button{font-size:13px;padding:6px 10px}
+.session-list button small{display:block;overflow-wrap:anywhere;margin-top:4px;font-weight:400}
+.session-list button{text-align:left}
+.reflection{background:var(--surface-soft);border:1px solid var(--line);margin-top:12px;border-radius:12px;padding:12px;text-align:left}
+.reflection .grade-head{font-size:14px;justify-content:flex-start}
+.confidence{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.confidence span{font-size:13px;margin-right:5px}
+.confidence button{min-height:38px;padding:6px 10px;margin:0;font-size:13px}
+.reflection textarea.memo{display:block;border-color:var(--line-strong);font:inherit;font-size:14px;width:100%;resize:vertical;min-height:68px;margin:8px 0 3px}
+.memo-state{font-size:12px}
+.grade-label{font-size:15px;padding-inline:6px}
+.exp-box.res-ok .grade-label{color:#057654}
+.exp-box.res-bad .grade-label{color:var(--bad)}
+:root[data-theme=dark] .exp-box.res-ok .grade-label{color:#69e6b3}
+:root[data-theme=dark] .exp-box.res-bad .grade-label{color:#ff928a}
+#backup-result:empty{display:none}
+#backup-result:not(:empty),.notice{border-radius:10px;background:var(--primary-soft);color:var(--ink);padding:10px;font-size:14px}
+:where(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #008bc9;outline-offset:3px}
+.study-footer-bar button.quick-submit{font-weight:750;color:var(--primary);background:var(--primary-soft);border-color:transparent}
+:root[data-theme=dark] .study-footer-bar button.quick-submit{color:#b2eed8}
+@media(max-width:760px){
+ .today-card{grid-template-columns:1fr}
+ .today-plan{padding:17px 18px}
+ .today-caption{gap:2px 8px}
+ .week{padding:12px 16px}
+ :root button.day-bar{grid-template-rows:16px 32px 18px}
+ .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ .hero-stats .kpi{padding:10px 12px}
+ .hero-stats .kpi-value{font-size:17px}
+ .week-head span{font-size:12px}
+ .today-actions button,.bank-actions button{padding:6px 10px;font-size:13px}
+}
+@media(max-width:540px){
+ .study-footer-bar button.quick-submit{display:none}
+ .confidence span{width:100%}
+ .confidence button{flex:1;padding:5px 4px}
+ .today-actions{gap:6px}
+}
+@media(max-width:380px){
+ .hero-stats .kpi-value{font-size:15px}
+ .today-actions button{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+#scope-panel{scroll-margin-top:80px}
+.reflection .grade-head{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.week-bars .day-bar{box-shadow:none}

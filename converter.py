@@ -6,10 +6,13 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog as fd, messagebox as mb, simpledialog as sd, ttk
 from PIL import ImageTk
-from bank import ROOT, checks, crop_image, detect, export, fingerprint, jpg_project, open_document, page_image, project, question, save_json
+from bank import ROOT, checks, export, jpg_project, open_document, page_image, project, question, save_json
+from bank import review_fingerprint, verify_crops, verify_project, verified_pdf
 import threading
 import uuid
 import queue
+import review_workflow as review
+from bank import require_review
 
 class Editor:
     def __init__(self,root):
@@ -48,12 +51,16 @@ class Editor:
         file_menu = tk.Menu(menu, tearoff=False)
         for label, fn in [('JPG 폴더 열기', self.open_jpg), ('PDF 열기', self.open_pdf),
                           ('이어서 작업', self.resume), ('작업 저장', self.save),
+                          ('검토 목록 및 발행', self.open_review),
                           ('최근 JPG 결과 폴더', self.open_jpg_result)]:
             file_menu.add_command(label=label, command=lambda f=fn: self.guard(f))
         menu.add_cascade(label='파일', menu=file_menu)
         tools = tk.Menu(menu, tearoff=False)
         for label, fn in [('정답표 CSV 연결', self.answers), ('교재 프로파일 편집', self.profile_view),
                           ('프로파일 가져오기', self.profile_import), ('프로파일 내보내기', self.profile_export),
+                          ('현재 문항 영역 규칙 저장', self.export_layout),
+                          ('영역 규칙을 지정 범위에 적용', self.import_layout),
+                          ('캐시 없이 지정 범위 새로 탐지', lambda: self.scan(fresh=True)),
                           ('미탐지 페이지 확인', self.unrecognized)]:
             tools.add_command(label=label, command=lambda f=fn: self.guard(f))
         tools.add_separator()
@@ -74,7 +81,9 @@ class Editor:
         self.button(actions, '이어서 작업', self.resume).pack(side='left', padx=(5, 12))
         self.analyze_button = self.button(actions, '2. 자동 분석', self.auto_convert, primary=True)
         self.analyze_button.pack(side='left')
-        self.export_button = self.button(actions, '4. ZIP 저장', self.output)
+        self.review_button = self.button(actions, '3. 검토 목록·발행', self.open_review)
+        self.review_button.pack(side='left', padx=(5, 0))
+        self.export_button = self.button(actions, '개별 ZIP 저장', self.output)
         self.export_button.pack(side='right')
 
         layout = ttk.Panedwindow(root, orient='horizontal')
@@ -194,9 +203,9 @@ class Editor:
         box.bind('<<ComboboxSelected>>', lambda e: var.set(choices[box.current()]))
         var.trace_add('write', lambda *_: box.current(choices.index(var.get())))
 
-    def next_review(self):
+    def ensure_saved_fields(self):
         if not self.proj:
-            return
+            raise ValueError('변환 작업을 먼저 여세요.')
         if self.idx in self.visible:
             q = self.selected()
             saved = {k: q[k] for k in ('certificate', 'year', 'round', 'subject', 'number', 'bookPage', 'type')}
@@ -204,11 +213,26 @@ class Editor:
                          answer=','.join(map(str,q['answer']['ids'])))
             if any(str(value) != self.vars[key].get().strip() for key, value in saved.items()):
                 raise ValueError('현재 문항을 수정 저장하거나 검토 완료한 뒤 이동하세요.')
+    def next_review(self):
+        if not self.proj:
+            return
+        self.ensure_saved_fields()
         pending = [i for i in self.visible if self.proj['questions'][i]['status'] != 'ready']
         if not pending:
             self.status.set('검토 대기 문항이 없습니다.')
             return
         target = next((i for i in pending if self.idx is None or i > self.idx), pending[0])
+        self.show_item(target)
+
+    def open_review(self):
+        self.ensure_saved_fields()
+        from review_ui import ReviewWindow
+        return ReviewWindow(self)
+
+    def show_item(self, target):
+        if target not in self.visible:
+            self.only.set(False)
+            self.refresh()
         position = self.visible.index(target)
         self.list.selection_clear(0,'end')
         self.list.selection_set(position)
@@ -266,50 +290,119 @@ class Editor:
 
     def open_pdf(self):
         path=fd.askopenfilename(initialdir=ROOT/'private/input',filetypes=[('PDF','*.pdf')])
-        if not path:return
-        self.proj=project(Path(path));self.file=ROOT/'private/work'/(self.proj['id']+'.json');self.load()
+        if path:
+            self.prepare_document(project(Path(path)))
 
     def open_jpg(self):
-        path = fd.askdirectory(initialdir=ROOT/'private/input', mustexist=True)
-        if not path:
-            return
-        obj = jpg_project(path)
-        with open_document(obj) as doc:
-            page_image(doc, 1, 1450)
-        self.proj = obj
-        self.file = ROOT/'private/work'/(obj['id']+'.json')
-        self.load()
-        self.status.set(f'JPG {len(self.doc)}쪽을 열었습니다. 상단의 2. 자동 분석을 누르세요.')
+        folder=fd.askdirectory(initialdir=ROOT/'private/input',mustexist=True)
+        if folder:
+            self.prepare_document(None,folder=folder)
 
     def resume(self):
         path=fd.askopenfilename(initialdir=ROOT/'private/work',filetypes=[('저장한 작업','*.json')])
-        if not path:return
+        if not path:
+            return
         obj=json.loads(Path(path).read_text(encoding='utf8'))
-        if obj.get('sourceType') == 'jpg':
+        if obj.get('sourceType')=='jpg':
             if not Path(obj['jpgRoot']).is_dir():
-                folder = fd.askdirectory(title='원본 JPG 폴더 다시 선택', mustexist=True)
+                folder=fd.askdirectory(title='원본 JPG 폴더 다시 선택',mustexist=True)
                 if not folder:
                     return
-                obj['jpgRoot'] = folder
-            with open_document(obj) as doc:
-                page_image(doc, min(len(doc), obj['cursor']), 1450)
-        else:
-            if not Path(obj['pdf']).is_file():
-                obj['pdf']=fd.askopenfilename(filetypes=[('원본 PDF','*.pdf')])
-                if not obj['pdf']:return
-            if fingerprint(obj['pdf'])!=obj['pdfId']:raise ValueError('저장된 원본 PDF 식별값과 다릅니다.')
-        self.file=Path(path);self.proj=obj;self.load()
+                obj['jpgRoot']=str(Path(folder).resolve())
+        elif not Path(obj['pdf']).is_file():
+            source=fd.askopenfilename(filetypes=[('원본 PDF','*.pdf')])
+            if not source:
+                return
+            obj['pdf']=str(Path(source).resolve())
+        self.prepare_document(obj,Path(path))
 
-    def load(self):
-        if self.doc:self.doc.close()
-        self.doc=open_document(self.proj);self.idx=None
+    def prepare_document(self, obj, saved=None, folder=None):
+        """Keep the currently open editor and its file intact until verification succeeds."""
+        self.running=True
+        self.cancel=False
+        self.status.set('원본 파일과 작업 기록을 확인하고 있습니다.')
+        events=queue.Queue()
+
+        def progress(page,total):
+            if self.cancel:
+                raise InterruptedError('원본 확인을 중단했습니다.')
+            if page%10==0 or page==total:
+                events.put(('progress',(page,total)))
+
+        def work():
+            try:
+                incoming=jpg_project(folder) if folder else obj
+                if incoming.get('format')!=1 or not isinstance(incoming.get('questions'),list):
+                    raise ValueError('변환기 작업 파일을 선택하세요.')
+                verify_project(incoming,progress)
+                events.put(('ready',incoming))
+            except Exception as exc:
+                events.put(('error',str(exc)))
+
+        def poll():
+            try:
+                while True:
+                    state,value=events.get_nowait()
+                    if state=='progress':
+                        page,total=value
+                        self.progress.configure(maximum=total,value=page)
+                        self.status.set(f'JPG 원본 확인 중 · {page} / {total}쪽')
+                        continue
+                    self.running=False
+                    if self.cancel:
+                        self.status.set('원본 확인 중단 · 기존 작업 유지')
+                        return
+                    try:
+                        if state=='error':
+                            raise ValueError(value)
+                        self.accept_document(value,saved)
+                    except Exception as exc:
+                        self.status.set('불러오기 실패 · 원본과 저장본을 확인하세요.')
+                        mb.showerror('불러오기 실패',str(exc))
+                    return
+            except queue.Empty:
+                self.root.after(80,poll)
+        threading.Thread(target=work,daemon=True).start()
+        poll()
+
+    def accept_document(self,obj,saved):
+        path=saved or ROOT/'private/work'/(obj['id']+'.json')
+        doc=open_document(obj)
+        try:
+            if not len(doc) or type(obj.get('cursor')) is not int or obj['cursor']<1:
+                raise ValueError('저장된 쪽 번호를 확인하세요.')
+            with page_image(doc,min(len(doc),obj['cursor']),1450):
+                pass
+            if self.proj and self.file!=path:
+                self.save()
+        except Exception:
+            doc.close()
+            raise
+        self.proj,self.file=obj,path
+        self.load(doc)
+        if obj.get('sourceType')=='jpg':
+            self.status.set(f'JPG {len(self.doc)}쪽 확인 완료 · 2. 자동 분석을 누르세요.')
+
+    def load(self,verified=None):
+        incoming=verified if verified is not None else open_document(self.proj)
+        if self.doc:
+            self.doc.close()
+        self.doc=incoming
+        self.reviewer=''
+        self.idx=None
         self.last_jpg_result = None
         self.mode.set('보기만')
         self.page_total.set(f'/ {len(self.doc)} 쪽')
         kind = 'JPG 폴더' if self.proj.get('sourceType') == 'jpg' else 'PDF'
         self.source_title.set(f"{kind}  ·  {self.proj['title']}  ·  {len(self.doc)}쪽")
         settings=self.proj.get('settings',{})
-        for k,v in settings.get('meta',{}).items():self.vars[k].set(v)
+        defaults = dict(certificate='소방설비기사(전기)', year='', subject='', round='', number='1',
+                        answer='', kind='unknown', source='', bookPage='', type='choice', count='4')
+        for name, value in defaults.items():
+            self.vars[name].set(value)
+        for k,v in settings.get('meta',{}).items():
+            if k in review.FIELDS:
+                self.vars[k].set(v)
         self.cols.set(settings.get('cols',2));self.first.set(min(len(self.doc),self.proj['cursor']));self.last.set(settings.get('last',self.first.get()))
         self.goto(self.first.get());self.refresh();self.save()
 
@@ -318,6 +411,23 @@ class Editor:
         self.file.parent.mkdir(parents=True,exist_ok=True)
         self.proj['settings']=dict(meta=self.meta(),cols=self.cols.get(),last=self.last.get())
         save_json(self.file,self.proj);self.status.set('저장 완료 · '+self.file.name)
+
+    def commit_project(self, planned):
+        previous = self.proj
+        self.proj = planned
+        try:
+            self.save()
+        except Exception:
+            self.proj = previous
+            raise
+        self.refresh()
+        if self.running:
+            return
+        if self.idx in self.visible:
+            self.show_item(self.idx)
+        else:
+            self.idx = None
+            self.paint()
 
     def goto(self,n):
         if not self.doc:return
@@ -367,8 +477,11 @@ class Editor:
             q=self.selected();field='solutions' if m.startswith('해설') else 'areas'
             if '교체' in m:q[field]=[area]
             else:q[field].append(area)
-            q['page']=q['areas'][0][0];q['rev']+=1;q['status']='review';q['text']=''
+            q['page']=q['areas'][0][0];q['text']=''
+            require_review(q, ['영역 수정 · 경계와 정답 재검토'])
         self.save();self.refresh();self.paint()
+        if m == '새 문제':
+            self.show_item(self.idx)
     def selected(self):
         if self.idx is None:raise ValueError('목록에서 문항을 선택하세요.')
         return self.proj['questions'][self.idx]
@@ -393,6 +506,7 @@ class Editor:
         ready = sum(q['status']=='ready' for q in questions)
         self.counts.set(f'전체 {len(questions)}  ·  검토 대기 {len(questions)-ready}  ·  사용 가능 {ready}'
                         if questions else '분석하면 이곳에 문항이 표시됩니다.')
+        self.review_button.state(['!disabled' if questions else 'disabled'])
         self.analyze_button.state(['!disabled' if self.proj else 'disabled'])
         self.jpg_button.configure(style='TButton' if self.proj else 'Primary.TButton')
         can_export = self.proj and (ready if self.proj.get('sourceType')=='jpg' else questions)
@@ -401,7 +515,7 @@ class Editor:
         for button in self.review_buttons:
             button.state(['!disabled' if self.idx in self.visible else 'disabled'])
     def select(self,e=None):
-        if not self.list.curselection():return
+        if self.running or not self.list.curselection():return
         self.idx=self.visible[self.list.curselection()[0]];q=self.selected()
         for k in ['certificate','year','round','subject','number','bookPage','type']:self.vars[k].set(q[k])
         self.vars['kind'].set(q['answer']['kind']);self.vars['answer'].set(','.join(map(str,q['answer']['ids'])));self.vars['source'].set(q['answer']['page'] or '');self.vars['count'].set(len(q['options']))
@@ -414,16 +528,43 @@ class Editor:
         q['options']=list(range(1,int(v('count'))+1)) if q['type']=='choice' else []
         q['answer']=dict(kind=v('kind'),ids=[int(i.strip()) for i in v('answer').split(',') if i.strip()],page=int(v('source')) if v('source') else None)
         issues=checks(q)
-        if q['answer']['page'] and q['answer']['page'] not in [p for p,_ in q['solutions']]:issues.append('정답 출처 페이지를 해설 영역에 추가하세요.')
+        key = review.item_key(q)
+        if not key:
+            issues.append(review.INVALID_KEY)
+        if key and any(i!=self.idx and review.item_key(other)==key
+                       for i,other in enumerate(self.proj['questions'])):
+            issues.append('같은 회차·과목에 중복된 문항 번호가 있습니다.')
+        if q['areas'] and any(i != self.idx and review.area_key(other) == review.area_key(q)
+                              for i, other in enumerate(self.proj['questions'])):
+            issues.append(review.SAME_AREA)
         if approve and issues:raise ValueError(' / '.join(issues))
-        q.update(reasons=[] if approve else issues,status='ready' if approve else 'review',rev=q['rev']+1)
+        require_review(q, issues)
+        if approve:
+            q.update(reasons=[], status='ready')
+            jpg=self.proj.get('sourceType')=='jpg'
+            if not jpg:
+                verify_project(self.proj)
+            verify_crops(self.doc,q,jpg=jpg)
+            reviewer=getattr(self,'reviewer','')
+            if not reviewer:
+                reviewer=sd.askstring('검수자 표시','원문과 정답을 확인한 검수자 별칭을 입력하세요. 개인 정보는 제외하세요.',parent=self.root)
+                if reviewer is None:
+                    return
+                reviewer=reviewer.strip()
+                if not reviewer:
+                    raise ValueError('검수자 별칭이 필요합니다.')
+                self.reviewer=reviewer
+            q['manualReview']=dict(reviewer=reviewer,sourceCompared=True,automaticApproval=False,
+                                   fingerprint=review_fingerprint(self.proj,q))
+            q.setdefault('provenance',{}).update(boundaryVerified=True,answerVerified=True,
+                choicesObserved=q['options'],sourceSha256=self.proj['pdfId'])
         if self.proj.get('profilePath'):
             from v2.pipeline import record_correction
             q['manualEdited']=True
-            if approve:
-                q.setdefault('provenance',{}).update(boundaryVerified=True,answerVerified=True,choicesObserved=q['options'])
             record_correction(Path(self.proj['profilePath']).parent,original,q)
-        self.proj['questions'][self.idx]=q;self.save();self.refresh()
+        items = list(self.proj['questions'])
+        items[self.idx] = q
+        self.commit_project(dict(self.proj, questions=items))
 
     def auto_convert(self):
         if not self.proj:raise ValueError('먼저 PDF 또는 JPG 폴더를 선택하세요.')
@@ -446,7 +587,7 @@ class Editor:
                     if kind=='progress':
                         self.progress.configure(maximum=max(1,value['totalPages']),value=value['page'])
                         eta='계산 중' if value['etaSeconds'] is None else str(round(value['etaSeconds']))+'초'
-                        self.status.set(f"{value['stage']} · {value['page']}/{value['totalPages']}쪽 · 추출 {value['questions']} · 자동 승인 {value['approved']} · 재처리 {value['reprocessing']} · 보류 {value['unresolved']} · 경과 {round(value['elapsedSeconds'])}초 · 남은 시간 {eta}"+((' · '+value['error']) if value['error'] else ''))
+                        self.status.set(f"{value['stage']} · {value['page']}/{value['totalPages']}쪽 · 추출 {value['questions']} · 사용 가능 {value['approved']} · 재처리 {value['reprocessing']} · 보류 {value['unresolved']} · 경과 {round(value['elapsedSeconds'])}초 · 남은 시간 {eta}"+((' · '+value['error']) if value['error'] else ''))
                     elif kind=='error':
                         self.running=False;mb.showerror('자동 변환 실패',value);return
                     else:
@@ -479,7 +620,7 @@ class Editor:
         self.cancel = False
         self.progress.configure(mode='indeterminate')
         self.progress.start()
-        self.status.set('JPG 회차 확인 중 · 확인 가능한 문항은 ZIP에 담고 나머지는 따로 표시합니다.')
+        self.status.set('JPG 회차 확인 중 · 기존 검수와 일치하는 문항만 ZIP에 담습니다.')
         events = queue.Queue()
 
         def work():
@@ -501,11 +642,7 @@ class Editor:
                 self.status.set('JPG 회차 분석 실패')
                 mb.showerror('JPG 회차 분석 실패', value)
                 return
-            key = lambda q: (str(q['year']), str(q['round']), int(q['number']))
-            existing = {key(q) for q in self.proj['questions']}
-            candidates = value['candidates']
-            added = [q for q in candidates if key(q) not in existing]
-            self.proj['questions'].extend(added)
+            self.proj = review.merge_candidates(self.proj, value['candidates'])
             self.last_jpg_result = value['output']
             self.proj['lastJpgResult'] = str(self.last_jpg_result)
             self.save()
@@ -567,53 +704,96 @@ class Editor:
             self.proj['questions'].pop(self.idx);self.idx=None;self.save();self.refresh();self.paint()
 
     def preview(self):
-        q=self.selected();win=tk.Toplevel(self.root);win.title('문제 · 해설 미리보기')
-        canvas=tk.Canvas(win,width=680,height=650);scroll=ttk.Scrollbar(win,orient='vertical',command=canvas.yview)
-        canvas.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');canvas.pack(fill='both',expand=True)
-        y=0;win.images=[]
-        for f,label in [('areas','문제'),('solutions','해설')]:
-            canvas.create_text(5,y,anchor='nw',text=label);y+=24
-            for p,box in q[f]:
-                im=crop_image(page_image(self.doc,p),box);im.thumbnail((650,900));photo=ImageTk.PhotoImage(im);win.images.append(photo)
-                canvas.create_image(0,y,anchor='nw',image=photo);y+=im.height+8
-        canvas.configure(scrollregion=(0,0,675,y))
+        from review_ui import compare_crops
+        return compare_crops(self)
 
     def page_range(self):
         if not self.doc or not 1<=self.first.get()<=self.last.get()<=len(self.doc) or self.cols.get() not in (1,2):raise ValueError('페이지 범위 또는 단 설정 오류')
         return range(self.first.get(),self.last.get()+1)
 
-    def repeat(self):
-        q=self.selected();pages=self.page_range()
-        if any(p!=q['page'] for p,_ in q['areas']+q['solutions']):raise ValueError('한 페이지에 구성된 문항의 규칙을 선택하세요.')
-        for p in pages:
-            if p==q['page']:continue
-            new=copy.deepcopy(q);new.update(id=str(uuid.uuid4()),rev=1,number=int(q['number'])+p-q['page'],page=p,bookPage='',text='',status='review',reasons=['반복 규칙 · 경계와 정답 확인'],answer=dict(kind='unknown',ids=[],page=None))
-            for f in ['areas','solutions']:new[f]=[[p,box] for _,box in q[f]]
-            self.proj['questions'].append(new)
-        self.save();self.refresh()
+    def export_layout(self):
+        template = review.layout(self.selected())
+        target = fd.asksaveasfilename(initialdir=self.file.parent, defaultextension='.json',
+                                      filetypes=[('문항 영역 규칙', '*.json')])
+        if target:
+            if Path(target).suffix.lower() != '.json':
+                raise ValueError('새 JSON 파일 이름을 입력하세요.')
+            with Path(target).open('x', encoding='utf8') as stream:
+                json.dump(template, stream, ensure_ascii=False, indent=2)
+            self.status.set('영역 규칙 저장 · 정답과 검수 정보 제외')
 
-    def scan(self):
-        pages=iter(self.page_range());meta=self.meta();cols=self.cols.get();kind=self.vars['type'].get();self.running=True;self.cancel=False
+    def import_layout(self):
+        pages = self.page_range()
+        source = fd.askopenfilename(filetypes=[('문항 영역 규칙', '*.json')])
+        if not source:
+            return
+        template = review.checked_layout(json.loads(Path(source).read_text(encoding='utf-8-sig')))
+        planned = review.apply_layout(self.proj, template, pages, self.meta(),
+                                      int(self.vars['number'].get()), self.vars['type'].get())
+        self.confirm_layout(planned)
+
+    def repeat(self):
+        q = self.selected()
+        pages = self.page_range()
+        start = int(q['number']) + pages.start - q['page']
+        planned = review.apply_layout(self.proj, review.layout(q), pages, self.meta(), start, q['type'])
+        self.confirm_layout(planned)
+
+    def confirm_layout(self, planned):
+        added = len(planned['questions']) - len(self.proj['questions'])
+        if not added:
+            self.status.set('동일한 영역이 이미 있어 추가하지 않았습니다.')
+        elif mb.askyesno('영역 규칙 적용', f'{added}개를 검토 대기로 추가할까요? 정답은 복사하지 않습니다.'):
+            self.commit_project(planned)
+            self.status.set(f'검토 대기 {added}개 추가 · 문제 번호와 잘라낸 영역을 확인하세요.')
+
+    def scan(self, fresh=False):
+        pages = iter(self.page_range())
+        meta, cols, kind = self.meta(), self.cols.get(), self.vars['type'].get()
+        cache_dir = ROOT / 'private' / 'work' / 'detection-cache'
+        self.running, self.cancel = True, False
+        reused = 0
+        pdf_data = None
+        jpg_doc = self.doc if self.proj.get('sourceType') == 'jpg' else None
         def step():
             n=next(pages,None)
             if n is None or self.cancel:
-                self.running=False;self.save();self.refresh();return
+                self.running=False;self.save();self.refresh()
+                self.status.set(('탐지 중단' if self.cancel else '탐지 완료') + f' · 캐시 재사용 {reused}쪽')
+                return
             self.status.set(f'{n} / {self.last.get()}쪽 탐지 중');result=[]
             def work():
                 try:
-                    with open_document(self.proj) as doc:result.append(detect(doc,n,cols,meta,self.proj['questions']))
+                    nonlocal pdf_data
+                    if jpg_doc is not None:
+                        # The immutable page index has already been validated when opening.
+                        # Each image is still checked against its expected digest on access.
+                        source=jpg_doc
+                    else:
+                        from bank import pdfium
+                        if pdf_data is None:
+                            pdf_data=verified_pdf(self.proj)
+                        source=pdfium.PdfDocument(pdf_data)
+                    with source as doc:
+                        result.append(review.scan_page(self.proj, doc, n, cols, meta, kind, cache_dir, fresh=fresh))
                 except Exception as err:result.append(err)
             thread=threading.Thread(target=work,daemon=True);thread.start()
             def poll():
                 if thread.is_alive():self.root.after(120,poll);return
                 if isinstance(result[0],Exception):
                     self.running=False;mb.showerror('탐지 실패',str(result[0]));return
-                existing={(q['page'],q['number'],q['subject'],q['round'],q['year']) for q in self.proj['questions']}
-                for q in result[0]:
-                    if kind!='choice':q.update(type=kind,options=[],status='review',answer=dict(kind='unknown',ids=[],page=None),reasons=['원문 답안 확인 필요'])
-                    if (n,q['number'],q['subject'],q['round'],q['year']) not in existing:self.proj['questions'].append(q)
-                if not result[0]:self.proj.setdefault('unrecognizedPages',[]).append(n)
-                self.proj['cursor']=n+1;self.first.set(min(n+1,self.last.get()));self.save();self.refresh();self.root.after(1,step)
+                nonlocal reused
+                candidates, cached = result[0]
+                reused += int(cached)
+                try:
+                    planned = review.merge_candidates(self.proj, candidates, n)
+                    self.first.set(min(n + 1, self.last.get()))
+                    self.commit_project(planned)
+                except Exception as exc:
+                    self.running = False
+                    mb.showerror('쪽 저장 실패', str(exc))
+                    return
+                self.root.after(1, step)
             poll()
         step()
 
@@ -625,6 +805,7 @@ class Editor:
         if n:self.goto(n)
 
     def answers(self):
+        self.ensure_saved_fields()
         path=fd.askopenfilename(filetypes=[('정답 CSV','*.csv')])
         if not path:return
         keys=('year','round','subject','number')
@@ -635,11 +816,31 @@ class Editor:
             if len(hits)!=1:raise ValueError('회차·과목·번호 대응 실패: '+str(tuple(r[k] for k in keys)))
             if not 1<=int(r['page'])<=len(self.doc):raise ValueError('출처 페이지 범위 오류')
             if any(q is hits[0] for q,_ in changes):raise ValueError('정답표 중복 행')
-            changes.append((hits[0],dict(kind=r['kind'],ids=[int(i) for i in r['ids'].split('|') if i],page=int(r['page']))))
-        for q,a in changes:q.update(answer=a,status='review',rev=q['rev']+1,reasons=['정답표 원문 대조 필요'])
-        self.save();self.refresh()
+            answer = dict(kind=r['kind'].strip(), ids=[int(i) for i in r['ids'].split('|') if i.strip()],
+                          page=int(r['page']))
+            if (answer['kind'] not in ('single', 'multiple', 'none', 'all', 'self')
+                    or any('정답 번호' in reason or '유형과 정답' in reason
+                           for reason in checks(dict(hits[0], answer=answer)))):
+                raise ValueError(f"{r['number']}번 정답 번호와 정답 방식을 확인하세요.")
+            changes.append((hits[0], answer))
+        edits = {id(q): a for q, a in changes if q['answer'] != a}
+        items = list(self.proj['questions'])
+        for i, item in enumerate(items):
+            if id(item) in edits:
+                q = copy.deepcopy(item)
+                q['answer'] = edits[id(item)]
+                require_review(q, ['정답표 원문 대조 필요'])
+                items[i] = q
+        self.commit_project(dict(self.proj, questions=items))
+        self.status.set(f'정답표 변경 {len(edits)}개 · 검토 대기')
     def output(self):
         if not self.proj:return
+        self.ensure_saved_fields()
+        report = review.assess(self.proj)
+        invalid = [row for row in report['rows']
+                   if not row['eligible'] and self.proj['questions'][row['index']]['status'] == 'ready']
+        if invalid:
+            raise ValueError('기존 사용 가능 문항에 검토가 필요합니다. 검토 목록에서 사유를 확인하세요.')
         path=fd.asksaveasfilename(initialdir=ROOT/'private/work',defaultextension='.zip',filetypes=[('문제은행','*.zip')])
         if path:
             self.proj['version']+=1

@@ -26,6 +26,8 @@ def fingerprint(path):
 def page_image(doc, n, width=1700):
     if isinstance(doc, JpgDocument):
         return doc.image(n, width)
+    if type(n) is not int or not 1 <= n <= len(doc):
+        raise ValueError('원문 쪽 범위 오류')
     page = doc[n-1]
     try:
         bitmap = page.render(scale=width/page.get_width())
@@ -75,6 +77,7 @@ def jpg_project(root):
 class JpgDocument:
     def __init__(self, proj):
         from v3.source_files import safe_path
+        validate_page_index(proj)
         self.pages = [(safe_path(proj['jpgRoot'], page['file']), page['sha256']) for page in proj['jpgPages']]
 
     def __len__(self):
@@ -105,8 +108,137 @@ class JpgDocument:
         return image
 
 
+def validate_page_index(proj):
+    """The ordered JPG list is part of the source identity, including relative paths."""
+    pages = proj.get('jpgPages')
+    if not isinstance(pages, list) or not pages:
+        raise ValueError('JPG 원본 목록이 없습니다.')
+    if proj.get('pdfId') != sha(json.dumps(pages, ensure_ascii=False).encode()):
+        raise ValueError('저장된 JPG 원본 목록이 변경됐습니다.')
+    names = set()
+    for page in pages:
+        key = page['file'].replace('\\', '/').casefold()
+        if key in names or not re.fullmatch(r'[a-f0-9]{64}', page['sha256']):
+            raise ValueError('JPG 원본 목록에 중복 또는 잘못된 식별값이 있습니다.')
+        names.add(key)
+
+
+def verified_pdf(proj):
+    data = Path(proj['pdf']).read_bytes()
+    if sha(data) != proj.get('pdfId'):
+        raise ValueError('저장 이후 원본 PDF가 변경됐습니다. 동일한 원본 파일을 선택하세요.')
+    return data
+
+
+def verify_project(proj, progress=None):
+    if proj.get('sourceType') != 'jpg':
+        if fingerprint(proj['pdf']) != proj.get('pdfId'):
+            raise ValueError('저장된 원본 PDF 식별값과 다릅니다.')
+        return
+    with JpgDocument(proj) as doc:
+        for n,(path,expected) in enumerate(doc.pages, 1):
+            data = path.read_bytes()
+            if sha(data) != expected:
+                raise ValueError(f'{n}쪽 원본 이미지가 변경됐습니다. {path.name}')
+            with Image.open(io.BytesIO(data)) as image:
+                if image.format != 'JPEG':
+                    raise ValueError(f'{n}쪽은 JPEG 이미지가 아닙니다. {path.name}')
+                image.verify()
+            if progress:
+                progress(n,len(doc))
+
+
 def open_document(proj):
-    return JpgDocument(proj) if proj.get('sourceType') == 'jpg' else pdfium.PdfDocument(proj['pdf'])
+    if proj.get('sourceType') == 'jpg':
+        return JpgDocument(proj)
+    # PDFium consumes the exact byte string whose digest was verified.
+    return pdfium.PdfDocument(verified_pdf(proj))
+
+
+def publish_zip(temp, path):
+    """Exclusive publication on both Windows and POSIX."""
+    with zipfile.ZipFile(temp) as archive:
+        if archive.testzip():
+            raise ValueError('완성된 ZIP 검증에 실패했습니다.')
+    if os.name == 'nt':
+        os.rename(temp, path)
+    else:
+        os.link(temp, path)
+
+
+def review_fingerprint(proj, item):
+    fields = ('id', 'rev', 'certificate', 'year', 'round', 'subject', 'number',
+              'page', 'areas', 'solutions', 'type', 'options', 'answer', 'text', 'bookPage')
+    value = {key:item.get(key) for key in fields}
+    value['source'] = proj['pdfId']
+    return sha(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',',':')).encode())
+
+
+def manual_review_matches(proj, item):
+    note = item.get('manualReview')
+    return (isinstance(note, dict) and note.get('sourceCompared') is True
+            and note.get('automaticApproval') is False
+            and isinstance(note.get('reviewer'), str) and bool(note['reviewer'].strip())
+            and note.get('fingerprint') == review_fingerprint(proj, item))
+
+
+def require_review(item, reasons):
+    """An edit cannot carry the previous evidence over to the new revision."""
+    item.update(status='review', reasons=list(reasons), rev=item['rev'] + 1, manualEdited=True)
+    item.pop('manualReview', None)
+    item.pop('validation', None)
+    provenance = item.get('provenance')
+    if isinstance(provenance, dict):
+        provenance.update(boundaryVerified=False, answerVerified=False)
+        provenance.pop('areas', None)
+
+
+class CropWriter:
+    """Share the verified crop path between legacy ZIP and reviewed collections."""
+    def __init__(self, doc, jpg):
+        self.doc = doc
+        self.jpg = jpg
+        self.page = self.image = None
+
+    def close(self):
+        if self.image is not None:
+            self.image.close()
+            self.image = self.page = None
+
+    def render(self, src, q, write):
+        for kind, field in [('areas', 'images'), ('solutions', 'explanations')]:
+            q[field] = []
+            for i, (page, box) in enumerate(src[kind]):
+                if self.page != page:
+                    self.close()
+                    self.image = page_image(self.doc, page, None if self.jpg else 1700)
+                    self.page = page
+                with crop_image(self.image, box) as cut, io.BytesIO() as buffer:
+                    if self.jpg or q['status'] == 'ready':
+                        check_content(cut, q['number'], page)
+                    cut.save(buffer, format='PNG')
+                    name = f"images/{q['id']}-{field}-{i}.png"
+                    write(name, buffer.getvalue())
+                    q[field].append(name)
+        q['sourcePages'] = [a[0] for a in src['areas']]
+        q['explanationPages'] = [a[0] for a in src['solutions']]
+
+
+def verify_crops(doc, q, *, jpg):
+    """Inspect both image groups at export resolution before accepting a manual decision."""
+    for page,box in q['areas'] + q['solutions']:
+        if type(page) is not int or not 1 <= page <= len(doc):
+            raise ValueError('원문 쪽 범위 오류')
+        with page_image(doc,page,None if jpg else 1700) as image, crop_image(image,box) as cut:
+            check_content(cut,q['number'],page)
+
+
+def check_content(cut,number,page):
+    gray = cut.convert('L')
+    if (sum(gray.histogram()[:190]) < max(4,gray.width*gray.height*.0001)
+            or ImageStat.Stat(gray).stddev[0] < 1):
+        raise ValueError(f'{number}번 {page}쪽에 빈 이미지가 포함됐습니다. 원본 영역을 확인하세요.')
+
 
 def save_json(path, obj):
     with _SAVE_LOCK:
@@ -115,6 +247,8 @@ def save_json(path, obj):
 def _save_json(path,obj):
     path=Path(path)
     if path.suffix.lower()=='.pdf':raise ValueError('원본 PDF 경로에는 작업 데이터를 저장할 수 없습니다.')
+    if path.suffix.lower() in ('.jpg','.jpeg','.png','.webp','.tiff','.bmp','.tif','.zip'):
+        raise ValueError('이미지 또는 문제은행 경로에는 작업 데이터를 저장할 수 없습니다.')
     # Distinct temporary files prevent concurrent checkpoint writers from truncating
     # or replacing each other's file. Replace only a fully flushed JSON document.
     temp=None
@@ -136,28 +270,45 @@ def _save_json(path,obj):
 
 def checks(q):
     issues=[]
-    if not all(str(q.get(k,'')).strip() for k in ('year','round','subject','certificate','number')):
+    if (not all(str(q.get(k) or '').strip() for k in ('year','round','subject','certificate'))
+            or not re.fullmatch(r'[0-9]+', str(q.get('number','')).strip())
+            or int(q['number']) < 1):
         issues.append('연도·회차·과목·번호 확인')
-    if q['type']=='choice' and not 2<=len(q['options'])<=10:
+    options=q.get('options', [])
+    if q['type']=='choice' and (not 2<=len(options)<=10 or
+            not all(type(v) is int and v>0 for v in options) or len(set(options))!=len(options)):
         issues.append('선택지 개수 이상')
     a=q['answer']
-    if a['kind']=='unknown' or not a['page'] or not q['solutions']:
+    kind=a.get('kind')
+    ids=a.get('ids')
+    if kind not in ('single','multiple','all','none','self') or type(a.get('page')) is not int or a['page']<1 or not q['solutions']:
         issues.append('정답 또는 원문 출처 미확인')
-    if a['kind'] in ('single','multiple') and (not a['ids'] or any(i not in q['options'] for i in a['ids']) or (a['kind']=='single' and len(a['ids'])!=1)):
+    elif a['page'] not in {p for p,_ in q['solutions']}:
+        issues.append('정답 출처 페이지를 해설 영역에 추가하세요.')
+    if (not isinstance(ids,list) or any(type(i) is not int or i not in options for i in ids)
+            or len(set(ids))!=len(ids) or (kind=='single' and len(ids)!=1)
+            or (kind=='multiple' and not ids) or (kind in ('all','none','self') and ids)):
         issues.append('정답 번호 확인')
-    if (q['type']=='choice')==(a['kind']=='self'):
+    if q['type'] not in ('choice','written','calculation') or (q['type']=='choice')==(kind=='self'):
         issues.append('문항 유형과 정답 방식 불일치')
     if not q['areas']:
         issues.append('문제 이미지 없음')
-    for p,box in q['areas']+q['solutions']:
-        x,y,r,b=box
-        if min(r-x,b-y)<.012 or not (0<=x<r<=1 and 0<=y<b<=1):
-            issues.append('잘린 이미지 의심')
+    for field in ('areas','solutions'):
+        previous=0
+        for p,box in q[field]:
+            if type(p) is not int or p<1 or p<previous:
+                issues.append('쪽 번호·순서 확인')
+            else:
+                previous=p
+            x,y,r,b=box
+            if min(r-x,b-y)<.012 or not (0<=x<r<=1 and 0<=y<b<=1):
+                issues.append('잘린 이미지 의심')
     for p,(x,y,r,b) in q['areas']:
         for sp,(sx,sy,sr,sb) in q['solutions']:
             if p==sp and min(r,sr)>max(x,sx) and min(b,sb)>max(y,sy):
                 issues.append('해설 노출 의심')
     return sorted(set(issues))
+
 
 def export(proj,path):
     path=Path(path)
@@ -166,25 +317,41 @@ def export(proj,path):
         raise ValueError('JPG 원본 폴더 밖에 ZIP으로 저장하세요.')
     if not jpg and (path.suffix.lower()=='.pdf' or path.resolve()==Path(proj['pdf']).resolve()):
         raise ValueError('원본 PDF 경로에는 문제은행을 저장할 수 없습니다.')
+    if path.suffix.lower() != '.zip':
+        raise ValueError('출력 파일은 ZIP으로 지정하세요.')
+    if path.exists():
+        raise FileExistsError('기존 문제은행은 보존됩니다. 새 ZIP 이름을 지정하세요.')
     questions=[q for q in proj['questions'] if q['status']=='ready'] if jpg else proj['questions']
     if not questions:
         raise ValueError('원문 대조를 완료해 사용 가능으로 표시한 문항이 없습니다.' if jpg else '문항이 없습니다.')
     groups={}
+    if len({q['id'] for q in questions})!=len(questions):
+        raise ValueError('중복 문항 식별자입니다.')
     for q in questions:
+        if not re.fullmatch(r'[a-zA-Z0-9_-]+',q['id']):
+            raise ValueError('잘못된 문항 식별자입니다.')
+        if q['status']=='ready' and 'manualReview' in q and not manual_review_matches(proj, q):
+            raise ValueError('검수한 원본이나 문항 정보가 달라졌습니다. 다시 검수하세요.')
         group=tuple(q[k] for k in ('certificate','year','round','subject'))
         groups.setdefault(group,{}).setdefault(int(q['number']),[]).append(q['id'])
     metadata={k:proj[k] for k in ('format','id','title','version','pdfId')}
     metadata.update(questions=[],hashes={})
     doc=open_document(proj)
-    path=Path(path)
+    writer=CropWriter(doc, jpg)
     try:
         with tempfile.NamedTemporaryFile(dir=path.parent,delete=False,suffix='.tmp') as out:
             temp=Path(out.name)
         with zipfile.ZipFile(temp,'w',zipfile.ZIP_STORED) as z:
-            last=None
+            def add_image(name, data):
+                z.writestr(name, data)
+                metadata['hashes'][name] = sha(data)
+
             for src in questions:
                 q={k:v for k,v in src.items() if k not in ('areas','solutions')}
-                q['reasons']=list(set(q['reasons']+checks(src)))
+                q.setdefault('permanentId',q['id'])
+                q['reasons']=sorted(set(q['reasons']+checks(src)))
+                if q['status']=='ready' and q['reasons']:
+                    raise ValueError(f"{q['number']}번 검수가 필요합니다. " + ' / '.join(q['reasons']))
                 nums=groups[tuple(q[k] for k in ('certificate','year','round','subject'))]
                 n=int(q['number'])
                 if len(nums[n])>1:q['reasons'].append('중복 번호')
@@ -192,33 +359,16 @@ def export(proj,path):
                 if jpg and q['reasons']:
                     raise ValueError(f"{n}번: {' / '.join(q['reasons'])}")
                 if q['reasons']:q['status']='review'
-                for kind,field in [('areas','images'),('solutions','explanations')]:
-                    q[field]=[]
-                    for i,(p,box) in enumerate(src[kind]):
-                        if last!=p:
-                            img=page_image(doc,p,None if jpg else 1700)
-                            last=p
-                        cut=crop_image(img,box)
-                        if jpg:
-                            gray = cut.convert('L')
-                            histogram = gray.histogram()
-                            if sum(histogram[:190]) < max(4, gray.width*gray.height*.0001) or ImageStat.Stat(gray).stddev[0] < 1:
-                                raise ValueError(f"{q['number']}번 {p}쪽: 빈 이미지가 포함됐습니다. 원본 영역을 확인하세요.")
-                        data=io.BytesIO()
-                        cut.save(data,format='PNG')
-                        name=f"images/{q['id']}-{field}-{i}.png"
-                        z.writestr(name,data.getvalue())
-                        metadata['hashes'][name]=sha(data.getvalue())
-                        q[field].append(name)
-                q['sourcePages']=[a[0] for a in src['areas']]
-                q['explanationPages']=[a[0] for a in src['solutions']]
+                writer.render(src, q, add_image)
                 metadata['questions'].append(q)
             data=json.dumps(metadata,ensure_ascii=False,separators=(',',':')).encode()
             z.writestr('bank.json',data)
             z.writestr('bank.sha256',sha(data))
         if temp.stat().st_size>240*1024**2:raise ValueError('240 MB를 넘었습니다. 회차 단위로 나누어 내보내세요.')
-        os.replace(temp,path)
+        verify_project(proj)
+        publish_zip(temp,path)
     finally:
+        writer.close()
         doc.close()
         if 'temp' in locals():temp.unlink(missing_ok=True)
     return metadata
@@ -329,7 +479,6 @@ def detect(doc,n,cols,meta,references=()):
             choices=re.findall(r'[①②③④⑤]',q['text'])
             if native and choices in [list('①②③④'),list('①②③④⑤')] and len(keys)==1 and split<end:
                 q['options']=list(range(1,len(choices)+1))
-                if not checks(q):
-                    q.update(status='ready',reasons=[])
+                # A text match alone never constitutes a human source decision.
             found.append(q)
     return found
