@@ -9,12 +9,11 @@ function home(){
  let beginDaily,plan;
  let bs=banks();let bank=bs.find(b=>b.id===selected)||bs[0];
  const hIdx = bank ? historyFor(bank) : new Map();
- const getHist = (bid,qid)=>hIdx.get(qid)?.graded.map(entry=>entry.result)||[];
  if(bank){
   const qs=bank.questions.filter(studyEligible);
   const solved=qs.filter(q=>hIdx.get(q.id)?.attempts).length;
-  const correct=qs.filter(q=>getHist(bank.id,q.id)[0]==='정답').length;
-  const wrong=qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length;
+  const correct=qs.filter(q=>hIdx.get(q.id)?.latest==='정답').length;
+  const wrong=qs.filter(q=>hIdx.get(q.id)?.latest==='오답').length;
   const rated=correct+wrong;
   let hero=E('div','','hero-stats');
   kpiCard(hero,'선택 문제은행',qs.length+'문항');
@@ -76,11 +75,11 @@ function home(){
   let scopeSummaryEl=null,scopeKindEl=null;
   const getFilteredQuestions=(mode='study')=>{
    const scoped=getScopedResult();
-   const hasChoice=qs.some(q=>q.type==='choice'&&!['none','unknown'].includes(q.answer.kind));
+   const hasChoice=scoped.questions.some(q=>q.type==='choice'&&!['none','unknown'].includes(q.answer.kind));
    const arr=scoped.questions.filter(q=>{
     if(mode==='exam'&&(hasChoice?q.type!=='choice'||['none','unknown'].includes(q.answer.kind):q.answer.kind!=='self'))return false;
     if(!subsets.size)return true;
-    const latest=getHist(bank.id,q.id)[0],note=linkedNote(bank.id,q.id);
+    const latest=hIdx.get(q.id)?.latest,note=linkedNote(bank.id,q.id);
     const status=plan.schedule.get(q.id);
     return (subsets.has('due')&&status.ready)||(subsets.has('new')&&status.unseen)
      ||(subsets.has('repeat')&&status.repeat)||(subsets.has('unsure')&&status.unsure)
@@ -241,7 +240,7 @@ function home(){
   async function start(mode,suggested=null){
    const {arr:picked,scoped}=suggested?{arr:[...suggested],scoped:{isSingleFullSitting:false}}:getFilteredQuestions(mode);
    if(!suggested&&studyOrder==='random')for(let i=picked.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[picked[i],picked[j]]=[picked[j],picked[i]]}
-   if(!suggested&&studyOrder==='errors'){let errors=q=>getHist(bank.id,q.id).filter(r=>r==='오답').length;picked.sort((a,b)=>errors(b)-errors(a))}
+   if(!suggested&&studyOrder==='errors'){const errors=q=>hIdx.get(q.id)?.wrongCount||0;picked.sort((a,b)=>errors(b)-errors(a))}
    insist(picked.length,'조건에 해당하는 사용 가능 문항이 없습니다.');
    const isOfficialSitting=mode==='exam'&&scoped.isSingleFullSitting&&!subsets.size&&/^\d{4}$/.test(normalizeYear(picked[0]?.year))&&picked.length===scoped.questions.length;
    const minutes=isOfficialSitting&&picked.length===80?120:Math.max(10,Math.round(picked.length*1.5));
@@ -262,7 +261,7 @@ function home(){
    const rate=solved?Math.round(100*yes/solved)+'%':'—';
    progressRow(stat,name,solved+' / '+total+' 풀이 · '+rate,total?100*solved/total:0);
   }
-  stat.append(E('small','최근 오답 '+qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length+' · 북마크 '+qs.filter(q=>linkedNote(bank.id,q.id)?.mark).length+' · 모르는 문제 '+qs.filter(q=>linkedNote(bank.id,q.id)?.flag).length+' · 검토 대기 '+(bank.questions.length-qs.length)));
+  stat.append(E('small','최근 오답 '+plan.wrong.length+' · 북마크 '+qs.filter(q=>plan.schedule.get(q.id).bookmark).length+' · 모르는 문제 '+plan.flagged.length+' · 검토 대기 '+(bank.questions.length-qs.length)));
  }
  let recent=section(right,'학습 기록');
  let sessList=E('div','','session-list');recent.append(sessList);
