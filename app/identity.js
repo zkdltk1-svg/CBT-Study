@@ -149,12 +149,24 @@ async function toggleBookmark(bid,qid) {
  show();
 }
 
-function historyFor(bank) {
- const target = questionIndex(bank);
- return buildHistoryIndex(all('s:'),bank.id,(session,id)=>{
+function historyFor(bank,onlyId=null) {
+ const target = questionIndex(bank), exact=bankKey(bank);
+ const sessions=all('s:');
+ if (onlyId) {
+  const evidence=target.evidence.get(onlyId);
+  return buildHistoryIndex(sessions,bank.id,(session,id)=>onlyId,(session)=>{
+   const source=records.get(session.bank);
+   if (!source) return null;
+   if (session.bank===exact) return onlyId;
+   if (evidence) return questionIndex(source).byEvidence.get(evidence);
+   const before=questionIndex(source).byId.get(onlyId), after=target.byId.get(onlyId);
+   return source.id===bank.id && before && after && before.rev===after.rev && same(before.answer,after.answer)?onlyId:null;
+  });
+ }
+ return buildHistoryIndex(sessions,bank.id,(session,id)=>{
   const original = records.get(session.bank);
   if (!original) return null;
-  if (bankKey(bank) === session.bank) return id;
+  if (exact === session.bank) return id;
   const proof = questionIndex(original).evidence.get(id);
   const linked = proof && target.byEvidence.get(proof);
   if (linked) return linked;

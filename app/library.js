@@ -1,0 +1,282 @@
+'use strict';
+
+const studySubsets=new Set();
+let studyOrder='ordered';
+function home(){
+ attention=null;
+ releaseImages();
+ homeShown=true;current=null;lastShown='';settingsOpen=false;metaOpen=false;syncHeaderMode(false,false);view.replaceChildren(E('h1','학습 서재'));
+ let beginDaily,plan;
+ let bs=banks();let bank=bs.find(b=>b.id===selected)||bs[0];
+ const hIdx = bank ? historyFor(bank) : new Map();
+ const getHist = (bid,qid)=>hIdx.get(qid)?.graded.map(entry=>entry.result)||[];
+ if(bank){
+  const qs=bank.questions.filter(studyEligible);
+  const solved=qs.filter(q=>hIdx.get(q.id)?.attempts).length;
+  const correct=qs.filter(q=>getHist(bank.id,q.id)[0]==='정답').length;
+  const wrong=qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length;
+  const rated=correct+wrong;
+  let hero=E('div','','hero-stats');
+  kpiCard(hero,'선택 문제은행',qs.length+'문항');
+  kpiCard(hero,'풀이 진도',solved+' / '+qs.length+' ('+(qs.length?Math.round(100*solved/qs.length):0)+'%)');
+  kpiCard(hero,'최근 정답률',rated?Math.round(100*correct/rated)+'%':'—');
+  kpiCard(hero,'최근 오답',wrong+'문항');
+  plan=learningSummary(bank,qs,hIdx,studyDay(),uiSettings.pace);
+  view.append(recommendationHeader(bank,plan,picked=>beginDaily(picked)),hero);
+ }
+ let grid=E('div','','grid');view.append(grid);let left=E('div'),right=E('div');grid.append(left,right);
+ let list=section(left,'내 문제은행');
+ if(!bank)list.append(E('p','교재에서 변환한 ZIP을 가져오거나 예제 3문항으로 시작하세요.','muted'));
+ let bankList=E('div','','bank-list');
+ const isPractical=b=>b.questions.some(q=>q.subject==='실기'||q.type!=='choice');
+ const isWritten=b=>b.questions.every(q=>q.subject!=='실기'&&q.type==='choice');
+ const renderBankList=()=>{
+  const q=bankQuery.trim().toLowerCase();
+  const shown=bs.filter(b=>(bankFilter==='all'||(bankFilter==='practical'?isPractical(b):isWritten(b)))&&(!q||b.title.toLowerCase().includes(q)));
+  bankList.replaceChildren();
+  if(!shown.length&&bs.length)bankList.append(E('p','검색 조건에 맞는 문제은행이 없습니다.','muted'));
+  for(let b of shown)bankList.append(button(b.title+' · '+b.questions.filter(studyEligible).length+'문항',()=>{selected=b.id;scopeSel.initialized=false;home()},b===bank?'selected':''));
+ };
+ if(bs.length){
+  let tb=E('div','','bank-toolbar'),pills=E('div','','bank-filter-pills');
+  for(let [k,label] of [['all','전체'],['written','필기'],['practical','실기']])pills.append(button(label,()=>{bankFilter=k;home()},bankFilter===k?'selected':'ghost'));
+  let bSearch=E('input');bSearch.type='search';bSearch.placeholder='문제은행 검색 (예: 2025, 2회, 실기)';bSearch.value=bankQuery;
+  bSearch.oninput=()=>{bankQuery=bSearch.value;renderBankList()};
+  tb.append(pills,bSearch);list.append(tb);
+ }
+ list.append(bankList);
+ const covered=catalogue(records).covered;
+ if(covered.length) {
+  const details=E('details','','versions');
+  details.append(E('summary','전권에 포함된 회차 · '+covered.length+'개'));
+  details.append(E('p','회차별 원본과 기록은 보관 중입니다. 같은 문항의 진도와 북마크는 전권에서도 볼 수 있습니다.','muted'));
+  for(const item of covered)details.append(E('p',item.bank.title+' · '+item.bank.questions.length+'문항'));
+  list.append(details);
+ }
+ renderBankList();
+ let bankActions=E('div','','bank-actions');list.append(bankActions);
+ bankActions.append(button('문제은행 가져오기',()=>pick('.zip',loadZips,true),'primary'),button('예제 가져오기',async()=>loadZip(await(await fetch('sample.zip')).blob()),'ghost'));
+ if(bank)bankActions.append(button('선택 문제은행 삭제',()=>deleteBank(bank),'ghost danger'));
+ if(bank){
+  let panel=section(left,'문제 풀이');panel.id='scope-panel';const qs=bank.questions.filter(studyEligible);
+  const tree=typeof buildTaxonomyTree==='function'?buildTaxonomyTree(bank,qs,hIdx):null;
+  if(tree&&(scopeSel.bankId!==bank.id||!scopeSel.initialized)){
+   scopeSel={
+    bankId:bank.id,
+    roundKeys:new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey))),
+    subjects:new Set(tree.subjects.map(s=>s.subject)),
+    expandedYears:new Set(tree.years.slice(0,1).map(y=>y.year)),
+    initialized:true
+   };
+  }
+  const subsets=studySubsets;
+  const getScopedResult=()=>tree
+   ?filterQuestionsBySelection(qs,{roundKeys:scopeSel.roundKeys,subjects:scopeSel.subjects})
+   :{questions:qs,isSingleFullSitting:false};
+  let scopeSummaryEl=null,scopeKindEl=null;
+  const getFilteredQuestions=(mode='study')=>{
+   const scoped=getScopedResult();
+   const hasChoice=qs.some(q=>q.type==='choice'&&!['none','unknown'].includes(q.answer.kind));
+   const arr=scoped.questions.filter(q=>{
+    if(mode==='exam'&&(hasChoice?q.type!=='choice'||['none','unknown'].includes(q.answer.kind):q.answer.kind!=='self'))return false;
+    if(!subsets.size)return true;
+    const latest=getHist(bank.id,q.id)[0],note=linkedNote(bank.id,q.id);
+    const status=plan.schedule.get(q.id);
+    return (subsets.has('due')&&status.ready)||(subsets.has('new')&&status.unseen)
+     ||(subsets.has('repeat')&&status.repeat)||(subsets.has('unsure')&&status.unsure)
+     ||(subsets.has('memo')&&status.memo)||(subsets.has('wrong')&&latest==='오답')||(subsets.has('blank')&&hIdx.get(q.id)?.latestSubmission==='미응답')
+     ||(subsets.has('flag')&&note?.flag===true)||(subsets.has('mark')&&note?.mark===true);
+   });
+   return {arr,scoped};
+  };
+  const updateScopeIndicators=()=>{
+   if(!scopeSummaryEl&&!scopeKindEl)return;
+   const {arr,scoped}=getFilteredQuestions('study');
+   if(scopeSummaryEl)scopeSummaryEl.textContent='선택: '+arr.length+'문항 / 전체 '+qs.length+'문항';
+   if(scopeKindEl){
+    const official=scoped.isSingleFullSitting&&!subsets.size&&/^\d{4}$/.test(normalizeYear(arr[0]?.year));
+    scopeKindEl.textContent=official?'정규 회차 모의시험':'사용자 지정 범위';
+    if(scopeKindEl.classList)scopeKindEl.classList.toggle('custom',!official);
+   }
+  };
+  if(tree&&tree.years.length){
+   let taxBox=E('div','','taxonomy-tree');
+   let taxHead=E('div','','tax-header'),titleRow=E('div','','tax-title-row'),taxAct=E('div','','tax-actions');
+   titleRow.append(E('span',tree.cert+' · '+tree.track,'chip'));
+   scopeSummaryEl=E('span','','chip neutral');scopeSummaryEl.dataset.scopeSummary='1';
+   scopeKindEl=E('span','','scope-badge');scopeKindEl.dataset.examScopeKind='1';
+   titleRow.append(scopeSummaryEl,scopeKindEl);
+   const selAllBtn=button('전체 선택',()=>{
+    scopeSel.roundKeys=new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey)));
+    scopeSel.subjects=new Set(tree.subjects.map(s=>s.subject));
+    home();
+   },'ghost');selAllBtn.dataset.action='select-all-scopes';
+   const clrAllBtn=button('선택 해제',()=>{
+    scopeSel.roundKeys=new Set();
+    scopeSel.subjects=new Set();
+    home();
+   },'ghost');clrAllBtn.dataset.action='clear-all-scopes';
+   taxAct.append(selAllBtn,clrAllBtn);
+   taxHead.append(titleRow,taxAct);
+   taxBox.append(taxHead);
+   if(tree.subjects.length>1){
+    let subRow=E('div','','tax-subjects');
+    for(const sub of tree.subjects){
+     const activeSub=scopeSel.subjects.has(sub.subject);
+     let sLbl=E('label','','tax-sub-chip'+(activeSub?' selected':''));
+     let sCb=E('input');sCb.type='checkbox';sCb.checked=activeSub;sCb.dataset.taxSubject=sub.subject;
+     sCb.onchange=()=>{
+      if(sCb.checked)scopeSel.subjects.add(sub.subject);
+      else scopeSel.subjects.delete(sub.subject);
+      home();
+     };
+     sLbl.append(sCb,E('span',sub.subject+' ('+sub.total+')'));
+     subRow.append(sLbl);
+    }
+    taxBox.append(subRow);
+   }
+   let yearsWrap=E('div','','tax-years');
+   for(const y of tree.years){
+    let yDet=E('details','','tax-year');
+    yDet.dataset.year=y.year;
+    if(scopeSel.expandedYears.has(y.year))yDet.open=true;
+    yDet.ontoggle=()=>{if(yDet.open)scopeSel.expandedYears.add(y.year);else scopeSel.expandedYears.delete(y.year)};
+    let ySum=E('summary');
+    let yLbl=E('label','','tax-check-label');
+    let yCb=E('input');yCb.type='checkbox';yCb.dataset.taxYear=y.year;
+    const yRoundKeys=y.rounds.map(r=>y.year+'::'+r.roundKey);
+    const yCheckedCount=yRoundKeys.filter(rk=>scopeSel.roundKeys.has(rk)).length;
+    yCb.checked=yCheckedCount===yRoundKeys.length&&yRoundKeys.length>0;
+    yCb.indeterminate=yCheckedCount>0&&yCheckedCount<yRoundKeys.length;
+    yCb.onclick=e=>e.stopPropagation();
+    yCb.onchange=()=>{
+     if(yCb.checked)for(const rk of yRoundKeys)scopeSel.roundKeys.add(rk);
+     else for(const rk of yRoundKeys)scopeSel.roundKeys.delete(rk);
+     home();
+    };
+    yLbl.append(yCb,E('span',y.year+'년 ('+y.rounds.length+'회차 · '+y.total+'문항)'));
+    const yPct=y.total?Math.round(100*y.solved/y.total):0;
+    ySum.append(yLbl,E('span',y.solved+'/'+y.total+' ('+yPct+'%)','tax-progress'));
+    yDet.append(ySum);
+    let rWrap=E('div','','tax-rounds');
+    for(const r of y.rounds){
+     const rk=y.year+'::'+r.roundKey;
+     let rDet=E('details','','tax-round');rDet.dataset.roundKey=rk;
+     let rSum=E('summary');
+     let rLbl=E('label','','tax-check-label');
+     let rCb=E('input');rCb.type='checkbox';rCb.dataset.taxRound=rk;
+     rCb.checked=scopeSel.roundKeys.has(rk);
+     rCb.onclick=e=>e.stopPropagation();
+     rCb.onchange=()=>{
+      if(rCb.checked)scopeSel.roundKeys.add(rk);
+      else scopeSel.roundKeys.delete(rk);
+      home();
+     };
+     rLbl.append(rCb,E('span',r.label+' · '+r.total+'문항'));
+     const rPct=r.total?Math.round(100*r.solved/r.total):0;
+     rSum.append(rLbl,E('span',r.solved+'/'+r.total+' ('+rPct+'%)','tax-progress'));
+     rDet.append(rSum);
+     if(r.subjects.length>1){
+      let rsWrap=E('div','','tax-round-subjects');
+      for(const rs of r.subjects)rsWrap.append(E('span',rs.subject+' '+rs.solved+'/'+rs.total,'chip neutral'));
+      rDet.append(rsWrap);
+     }
+     rWrap.append(rDet);
+    }
+    yDet.append(rWrap);
+    yearsWrap.append(yDet);
+   }
+   taxBox.append(yearsWrap);
+   panel.append(taxBox);
+  }
+  const studyOptions=E('div','','study-options');
+  panel.append(studyOptions);
+  const optionGroup=(key,title)=>{
+   const group=E('fieldset','','option-group');
+   group.dataset.optionGroup=key;
+   group.append(E('legend',title));
+   studyOptions.append(group);
+   return group;
+  };
+  const addCheckbox=(group,key,value,label)=>{
+   const wrapper=E('label'),input=E('input');
+   input.type='checkbox';
+   input.dataset[key]=value;
+   wrapper.append(input,E('span',label));
+   group.append(wrapper);
+   return input;
+  };
+  const subsetGroup=optionGroup('subset','복습 범위'),subsetInputs=new Map();
+  for(const [value,label] of [['all','전체'],['wrong','오답 문제'],['blank','미응답 문제'],['flag','모르는 문제'],['mark','북마크 문제'],['due','오늘 복습'],['new','미풀이'],['repeat','반복 오답'],['unsure','확신 낮음'],['memo','메모 있음']]){
+   const input=addCheckbox(subsetGroup,'subset',value,label);
+   subsetInputs.set(value,input);
+   input.checked=value==='all'?!subsets.size:subsets.has(value);
+   input.onchange=()=>{
+    if(value==='all')subsets.clear();
+    else if(input.checked)subsets.add(value);
+    else subsets.delete(value);
+    for(const [key,box] of subsetInputs)box.checked=key==='all'?!subsets.size:subsets.has(key);
+    updateScopeIndicators();
+   };
+  }
+  if(!scopeSummaryEl){
+   scopeSummaryEl=E('span','','chip neutral');
+   scopeSummaryEl.dataset.scopeSummary='1';
+   panel.append(scopeSummaryEl);
+  }
+  updateScopeIndicators();
+  const orderGroup=optionGroup('order','순서'),orderInputs=new Map();
+  for(const [value,label] of [['ordered','원문 순서'],['random','무작위 순서'],['errors','반복 오답 우선']]){
+   const input=addCheckbox(orderGroup,'order',value,label);
+   orderInputs.set(value,input);
+   input.checked=value===studyOrder;
+   input.onchange=()=>{
+    studyOrder=value;
+    for(const [key,box] of orderInputs)box.checked=key===studyOrder;
+   };
+  }
+  const instant=addCheckbox(optionGroup('instant','즉시 채점'),'instant','1','선택 즉시 정답 확인');
+  instant.checked=uiSettings.instant==='on';
+  instant.onchange=()=>saveSettings({instant:instant.checked?'on':'off'});
+  async function start(mode,suggested=null){
+   const {arr:picked,scoped}=suggested?{arr:[...suggested],scoped:{isSingleFullSitting:false}}:getFilteredQuestions(mode);
+   if(!suggested&&studyOrder==='random')for(let i=picked.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[picked[i],picked[j]]=[picked[j],picked[i]]}
+   if(!suggested&&studyOrder==='errors'){let errors=q=>getHist(bank.id,q.id).filter(r=>r==='오답').length;picked.sort((a,b)=>errors(b)-errors(a))}
+   insist(picked.length,'조건에 해당하는 사용 가능 문항이 없습니다.');
+   const isOfficialSitting=mode==='exam'&&scoped.isSingleFullSitting&&!subsets.size&&/^\d{4}$/.test(normalizeYear(picked[0]?.year))&&picked.length===scoped.questions.length;
+   const minutes=isOfficialSitting&&picked.length===80?120:Math.max(10,Math.round(picked.length*1.5));
+   const subjectCounts=new Map();
+   for(const q of picked)subjectCounts.set(subjectFor(q),(subjectCounts.get(subjectFor(q))||0)+1);
+   const isVerifiedFireExam=isOfficialSitting&&tree.track==='필기'&&/소방설비기사.*전기/.test(tree.cert)
+    &&picked.every(q=>q.type==='choice')&&subjectCounts.size===4&&[...subjectCounts.values()].every(n=>n===20);
+   let s={id:crypto.randomUUID(),bankId:bank.id,bank:bankKey(bank),mode,scopeKind:isOfficialSitting?'official-sitting':'custom',instant:mode==='study'&&instant.checked,ids:picked.map(q=>q.id),index:0,answers:{},results:{},marked:{},done:false,updated:Date.now(),deadline:mode==='exam'?Date.now()+minutes*60000:null};
+   s.rule=isVerifiedFireExam?structuredClone(examRules.find(r=>r.id==='fire-electric-written')||null):null;
+   s.snapshot=Object.fromEntries(picked.map(q=>[q.id,{rev:q.rev,answer:q.answer}]));
+   await commit([[sessionKey(s),s],['active',s.id]]);subsets.clear();studyOrder='ordered';current=s.id;show()}
+  beginDaily=picked=>start('study',picked);
+  let cta=E('div','','cta-row');panel.append(cta);
+  cta.append(button('학습 시작',()=>start('study'),'primary'),button('모의시험 시작',()=>start('exam')));
+  reviewTools(right,plan,beginDaily);
+  let stat=section(right,'과목별 현황');
+  for(const {name,total,solved,yes} of plan.subjects.values()){
+   const rate=solved?Math.round(100*yes/solved)+'%':'—';
+   progressRow(stat,name,solved+' / '+total+' 풀이 · '+rate,total?100*solved/total:0);
+  }
+  stat.append(E('small','최근 오답 '+qs.filter(q=>getHist(bank.id,q.id)[0]==='오답').length+' · 북마크 '+qs.filter(q=>linkedNote(bank.id,q.id)?.mark).length+' · 모르는 문제 '+qs.filter(q=>linkedNote(bank.id,q.id)?.flag).length+' · 검토 대기 '+(bank.questions.length-qs.length)));
+ }
+ let recent=section(right,'학습 기록');
+ let sessList=E('div','','session-list');recent.append(sessList);
+ const missing=findOrphanedSessions(records);
+ if(missing.length)recent.append(E('p','연결할 문제은행이 없는 기록 '+missing.length+'건 · 이전에 사용하던 동일 버전의 ZIP 또는 전체 백업을 가져오면 복구됩니다.','notice'));
+ const sessions=all('s:').filter(s=>records.has(s.bank)).sort((a,b)=>b.updated-a.updated);
+ if(!sessions.length)sessList.append(E('p','아직 학습 기록이 없습니다.','muted'));
+ for(const s of sessions){
+  const mode=s.mode==='exam'?(s.scopeKind==='official-sitting'?'정규 모의시험':'사용자 모의시험'):'학습';
+  const entry=button(mode+' · '+(s.done?'결과':'이어하기')+' · '+date(s.updated),()=>resumeSession(s),'ghost');
+  const source=records.get(s.bank);
+  const graded=Object.values(s.results).filter(v=>v==='정답'||v==='오답').length;
+  entry.append(E('small',source.title+' · '+graded+' / '+s.ids.length+' 채점'));
+  sessList.append(entry);
+ }
+ recoveryPanel(left);
+}

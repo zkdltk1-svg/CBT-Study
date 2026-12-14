@@ -19,7 +19,7 @@ const ctx=vm.createContext({document,TextDecoder,TextEncoder,Blob,FileReader:Rea
  download:(name,b)=>downloads.push(b)
 }});
 const exec=s=>vm.runInContext(s,ctx);
-for(const f of ['archive.js','exam-rules.js','taxonomy.js','identity.js','media.js','storage.js','binary-backup.js','transfer.js','session.js','app.js']){
+for(const f of ['archive.js','exam-rules.js','taxonomy.js','identity.js','media.js','storage.js','binary-backup.js','transfer.js','learning.js','session.js','dashboard.js','library.js','app.js']){
  let source=fs.readFileSync('app/'+f,'utf8');if(f==='app.js')source=source.slice(0,source.lastIndexOf('run(async()=>{await openDB()'));exec(source)
 }
 exec('commit=async items=>{bridge.save(items);for(let [k,v] of items)records.set(k,v)};download=(name,b)=>bridge.download(name,b);home()');
@@ -575,3 +575,24 @@ for (const rows of brokenRows) {
  assert.equal(disk.size,size);
 }
 console.log('PASS scored progress, latest submission, ambiguous history isolation, cleared bookmark, invalid restore rollback.');
+
+// Scheduling follows local calendar days and never changes historical scores.
+const nowDay=exec("studyDay()");
+const schedule=(rows,note={},pace='normal')=>{
+ ctx.scheduleHistory={graded:rows.map(([result,confidence,age])=>({result,confidence,time:Date.now()-86400000*age})),wrongCount:rows.filter(r=>r[0]==='오답').length};
+ ctx.scheduleNote=note;ctx.pace=pace;
+ return plainResult("reviewSchedule(scheduleHistory,scheduleNote,studyDay(),pace)");
+};
+assert.equal(schedule([]).unseen,true);
+assert.equal(schedule([['오답',null,0]]).ready,false);
+assert.equal(schedule([['오답',null,1]]).ready,true);
+assert.equal(schedule([['오답',null,0]],{flag:true}).ready,true);
+assert.equal(schedule([['정답','unsure',0]]).due,nowDay+1);
+assert.equal(schedule([['정답','guess',0]]).due,nowDay+1);
+for (const [count,days] of [[1,3],[2,7],[3,14],[4,30],[6,30]]) {
+ const sequence=Array.from({length:count},(_,n)=>['정답','sure',n]);
+ assert.equal(schedule(sequence).due,nowDay+days);
+}
+assert.equal(schedule([['정답','sure',0]],{},'short').due,nowDay+1);
+assert.equal(schedule([['정답','sure',0],['오답',null,1],['정답','sure',2]]).due,nowDay+3);
+console.log('PASS local calendar review intervals, low confidence, unknown, streak breaks, and short pace.');

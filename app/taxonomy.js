@@ -77,11 +77,14 @@ function detectDuplicateQuestions(existingBanks, candidateBank) {
  return {duplicateCount, totalCount, isFullyCovered:totalCount > 0 && duplicateCount === totalCount, overlappingBanks};
 }
 
-function buildHistoryIndex(sessions, bankId, resolve) {
+function buildHistoryIndex(sessions, bankId, resolve, pickId) {
  const entries = new Map();
  for (const session of sessions) {
   if (!resolve && session.bankId !== bankId) continue;
-  for (const [sourceId, result] of Object.entries(session.results || {})) {
+  const requested=pickId?.(session);
+  if (pickId && !requested) continue;
+  const results=requested?[[requested,session.results?.[requested]]]:Object.entries(session.results || {});
+  for (const [sourceId, result] of results) {
    const qid = resolve ? resolve(session,sourceId) : sourceId;
    if (!qid || !result) continue;
    if (!entries.has(qid)) entries.set(qid, []);
