@@ -108,6 +108,16 @@ class BankAuditTests(unittest.TestCase):
         self.assertEqual(self.run_cli(output).returncode, 2)
         self.assertEqual(self.run_cli(direct_path).returncode, 2)
 
+    def test_sample_has_no_exam_year_but_is_still_a_validated_bank(self):
+        sample = Path(banks.__file__).resolve().parents[1] / 'app/sample.zip'
+        self.write('sample.zip', sample.read_bytes())
+        result = banks.audit_delivery(self.delivery)
+        self.assertEqual(result["summary"]["failures"], 0)
+        self.assertTrue(result["archives"][0]["sample"])
+        self.assertFalse(result["cross_package_groups"])
+        self.write('other.zip', bank_bytes([question(year="예제")]))
+        self.assertGreater(banks.audit_delivery(self.delivery)["summary"]["failures"], 0)
+
     def test_alias_is_limited_to_specified_sitting_and_questions(self):
         for change in (dict(number=65), dict(number=81), dict(year=2022), dict(round=2),
                        dict(certificate="다른 자격증"), dict(track="실기")):

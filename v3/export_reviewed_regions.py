@@ -1,15 +1,14 @@
 """Export source-reviewed ownership fragments in their recorded reading order."""
-from v3.source_files import resolve_source
+from v3.release_checks import (ReviewSources, confirm_metadata, publish, check_exam, checked_pixels, check_order,
+                               check_overlap, content, indexed, integer, item_key, printed,
+                               reviewer, round_key, same_exam, subject_name)
 import argparse
 import hashlib
 import io
 import json
-import re
 import uuid
-import zipfile
 from pathlib import Path
 
-from PIL import Image
 from v3.review_binding import approve
 
 
@@ -23,9 +22,11 @@ def export(source, ownership, review, output, year, version=1, exam_round=None):
         raise ValueError('output exists or is inside source')
     records = json.loads(ownership.read_text(encoding='utf8'))['questions']
     decisions = json.loads(review.read_text(encoding='utf8'))['items']
-    index = {(r['page'], r['number']): r for r in records}
+    index = indexed(records)
+    originals = ReviewSources(source)
     legacy_round = 1 if year == 2021 else 4
     exam_round = legacy_round if exam_round is None else exam_round
+    season = check_exam(year, exam_round)
     if isinstance(exam_round, int):
         if not 1 <= exam_round <= 9:
             raise ValueError('invalid exam round')
@@ -39,70 +40,89 @@ def export(source, ownership, review, output, year, version=1, exam_round=None):
         round_label = round_text
         seed = f"cbt-v38-reviewed-{year}-round-{round_text.replace(' ', '-')}"
     bank_id = str(uuid.uuid5(uuid.NAMESPACE_URL, seed))
-    if version < 1:
+    if type(version) is not int or version < 1:
         raise ValueError('version must be positive')
     bank = dict(format=1, id=bank_id, version=version, title=f'{year} reviewed sample',
                 pdfId='jpg-reviewed-v38', questions=[], hashes={})
     payload, seen = {}, set()
     for decision in decisions:
-        if not decision['exam'].startswith(str(year)) or decision['status'] != 'REVIEWED_PASS':
+        if (decision.get('status') != 'REVIEWED_PASS'
+                or not same_exam(decision.get('exam'), year, exam_round, legacy_round)):
             continue
-        if isinstance(exam_round, int):
-            match = re.search(r'\bround\s+(\d+)\b', decision['exam'], re.IGNORECASE)
-            if (match and int(match.group(1)) != exam_round) or (not match and exam_round != legacy_round):
-                continue
-        else:
-            if f'round {round_label}'.lower() not in decision['exam'].lower():
-                continue
-        if decision['full_crop_validation'] != 'completed':
+        if decision.get('full_crop_validation') != 'completed':
             raise ValueError('incomplete review')
-        key = decision['page'], decision['number']
-        if key in seen:
+        key = item_key(decision)
+        if key in seen or any(n == key[1] for _, n in seen):
             raise ValueError('duplicate question')
         seen.add(key)
+        if key not in index:
+            raise ValueError('candidate missing')
         q = index[key]
-        audit = approve(source, q, decision)
+        subject = subject_name(decision.get('subject'))
+        printed(decision.get('printed_answer'))
+        for row in (q, decision):
+            confirm_metadata(row, year, season, subject)
+        originals.begin()
+        metadata = dict(year=year, round=season, subject=subject)
+        audit = approve(source, q, decision, sources=originals, metadata=metadata)
         if (q['answer'] != decision['printed_answer'] and not audit) or len(q['answer_region']) != 1:
             raise ValueError('answer mismatch or ambiguous ownership')
         item_id = str(uuid.uuid5(uuid.UUID(bank_id), f'{key[0]}:{key[1]}'))
+        answer = q['answer_region'][0]
+        answer_page = integer(answer.get('page'), label='answer page')
+        source_name = answer['source']
+        with originals.image(source_name, answer.get('sourceSha256'),
+                             decision.get('sourceHashes', {}).get(source_name),
+                             q.get('sourceHashes', {}).get(source_name)) as image:
+            if 'box' in answer or 'originalPixelBox' in answer:
+                checked_pixels(answer, image.size)
+        if q['question_regions'][0]['page'] != key[0]:
+            raise ValueError('question page mismatch')
+        if answer.get('value', q['answer']) != q['answer'] and not (audit and audit.get('answerCorrection')):
+            raise ValueError('answer ownership mismatch')
+        if not audit:
+            printed(q.get('answer'))
         refs, coords = {}, []
+        rectangles = dict(images=[], explanations=[])
         for field, region_key in [('images', 'question_regions'), ('explanations', 'solution_regions')]:
             refs[field] = []
             regions = q[region_key]
             if not regions and not (field == 'explanations' and audit and not audit['requiredExplanation']):
                 raise ValueError('missing reviewed fragment')
+            last_page = 0
             for position, region in enumerate(regions):
-                src = (resolve_source(source, region['source'])).resolve()
-                if source not in src.parents:
-                    raise ValueError('source path outside input')
-                blob = src.read_bytes()
-                with Image.open(io.BytesIO(blob)) as im:
-                    box = region['box']
-                    if not (len(box) == 4 and 0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1):
-                        raise ValueError('invalid box')
-                    pixels = [round(box[i] * (im.width if i % 2 == 0 else im.height)) for i in range(4)]
-                    if pixels != region['originalPixelBox']:
-                        raise ValueError('recorded pixel coordinates differ')
-                    crop = im.crop(tuple(pixels))
-                    image = io.BytesIO()
-                    crop.save(image, format='PNG')
-                    crop.close()
+                last_page = check_order(region, position, last_page)
+                name = region['source']
+                with originals.image(name, region.get('sourceSha256'),
+                                     decision.get('sourceHashes', {}).get(name),
+                                     (audit or q).get('sourceHashes', {}).get(name)) as im:
+                    if 'originalPixelBox' not in region:
+                        raise ValueError('recorded pixel coordinates missing')
+                    pixels = checked_pixels(region, im.size)
+                    rectangles[field].append((name, pixels))
+                    with im.crop(tuple(pixels)) as crop:
+                        content(crop)
+                        image = io.BytesIO()
+                        crop.save(image, format='PNG')
                 name = f'images/{item_id}-{field}-{position}.png'
                 payload[name] = image.getvalue()
                 bank['hashes'][name] = digest(payload[name])
                 refs[field].append(name)
                 coords.append(dict(kind=field, order=position, sourceFile=region['source'],
-                                   sourceSha256=digest(blob), page=region['page'], pixelBox=pixels))
-        answer_page = q['answer_region'][0]['page']
+                                   sourceSha256=originals.hashes[region['source']], page=region['page'], pixelBox=pixels))
+        check_overlap(rectangles)
+        if q['solution_regions'] and not any(r['page'] == answer_page and r['source'] == answer['source']
+                                            for r in q['solution_regions']):
+            raise ValueError('answer is not on an explanation page')
         bank['questions'].append(dict(id=item_id, rev=1, number=q['number'], certificate='소방설비기사(전기)',
-            year=year, round=round_label, subject=decision['subject'], page=q['page'],
+            year=year, round=round_label, subject=subject, page=q['page'],
             bookPage='', type='choice', options=[1, 2, 3, 4], text='', tags=[], status='ready', reasons=[],
             answer=dict(kind='single', ids=[decision['printed_answer']], page=answer_page),
             images=refs['images'], explanations=refs['explanations'],
             sourcePages=sorted({r['page'] for r in q['question_regions']}),
             explanationPages=sorted({r['page'] for r in q['solution_regions']}),
             provenance=dict(validationStatus='REVIEWED_PASS', automaticApproval=False,
-                            reviewer='codex-source-comparison', areas=coords)))
+                            reviewer=reviewer(decision), areas=coords)))
         if audit:
             audit['imageHashes'] = {name:bank['hashes'][name] for names in refs.values() for name in names}
             audit['images'] = refs['images']
@@ -111,18 +131,9 @@ def export(source, ownership, review, output, year, version=1, exam_round=None):
             bank['questions'][-1]['provenance']['reviewPolicy'] = 'source-bound-v1'
     if not seen:
         raise ValueError('no reviewed questions')
-    data = json.dumps(bank, ensure_ascii=False, separators=(',', ':')).encode('utf8')
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open('xb') as stream, zipfile.ZipFile(stream, 'w', zipfile.ZIP_STORED) as archive:
-        for name, blob in payload.items():
-            archive.writestr(name, blob)
-        archive.writestr('bank.json', data)
-        archive.writestr('bank.sha256', digest(data))
-    with zipfile.ZipFile(output) as archive:
-        if archive.testzip():
-            raise ValueError('corrupt ZIP')
+    checksum = publish(output, originals, bank, payload)
     return {'questions': len(seen), 'multiExplanation': sum(len(q['explanations']) > 1 for q in bank['questions']),
-            'sha256': digest(output.read_bytes())}
+            'sha256': checksum}
 
 
 def main():

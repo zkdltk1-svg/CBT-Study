@@ -1,45 +1,63 @@
 """Bind explicit source review to current extraction, without auto approval."""
-from v3.source_files import resolve_source
+from v3.release_checks import ReviewSources, checked_pixels, printed, subject_name
 import hashlib
 import json
-from PIL import Image
 from v3.candidate_integrity import inspect_image, fragment_context
 
 
-def binding(source, question):
+def binding(source, question, *, sources=None, metadata=None):
+    sources = sources or ReviewSources(source)
     keys = ('page', 'number', 'col', 'question_regions', 'solution_regions',
             'answer_region', 'answer', 'answerAudit', 'qualityWarnings',
             'continuationWarnings', 'artifactWarnings', 'explanationRequirement',
-            'validation_evidence', 'qualityNotes', 'recoveryHistory')
+            'validation_evidence', 'qualityNotes', 'recoveryHistory',
+            'certificate', 'year', 'round', 'exam_round', 'subject')
     record = {k: question[k] for k in keys if k in question}
     # A crop's temporary output name is not its identity; source geometry is.
     for key in ('question_regions', 'solution_regions'):
         record[key] = [{k:v for k,v in r.items() if k != 'reviewCrop'}
                        for r in question[key]]
-    sources = {}
+    hashes = {}
     for area in question['question_regions'] + question['solution_regions'] + question['answer_region']:
-        path = (resolve_source(source, area['source'])).resolve()
-        if source.resolve() not in path.parents:
-            raise ValueError('source path outside input')
-        sources[area['source']] = hashlib.sha256(path.read_bytes()).hexdigest()
-    payload = dict(extraction=record, sourceHashes=sources)
+        name = area['source']
+        sources.read(name, area.get('sourceSha256'), question.get('sourceHashes', {}).get(name))
+        hashes[name] = sources.hashes[name]
+    payload = dict(extraction=record, sourceHashes=hashes)
+    if metadata is not None:
+        payload['exam'] = metadata
     fingerprint = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
         separators=(',', ':')).encode('utf8')).hexdigest()
-    return dict(fingerprint=fingerprint, sourceHashes=sources)
+    return dict(fingerprint=fingerprint, sourceHashes=hashes)
 
 
-def approve(source, question, decision):
-    """Legacy banks stay compatible; audited extractions require bound review."""
-    if not any(k in question for k in ('answerAudit','qualityWarnings','artifactWarnings')):
+def approve(source, question, decision, *, sources=None, metadata=None):
+    """Legacy decisions require their original completed review. Audit fields never downgrade."""
+    sources = sources or ReviewSources(source)
+    printed(decision.get('printed_answer'))
+    subject_name(decision.get('subject'))
+    if ('extractionReview' not in decision and not any(k in decision for k in ('reviewPolicy', 'sourceReviewAudit'))
+            and not any(k in question for k in (
+            'answerAudit', 'qualityWarnings', 'artifactWarnings', 'continuationWarnings',
+            'reviewPolicy', 'sourceReviewAudit', 'explanationRequirement'))):
+        if (decision.get('status') != 'REVIEWED_PASS' or decision.get('full_crop_validation') != 'completed'
+                or not question.get('answer_region') or not question.get('question_regions')
+                or not question.get('solution_regions')):
+            raise ValueError('incomplete legacy review')
         return None
-    current = binding(source, question)
     review = decision.get('extractionReview', {})
+    if not isinstance(review, dict):
+        raise ValueError('invalid review record')
+    if 'exam' in review and (not metadata or review['exam'] != metadata):
+        raise ValueError('review exam mismatch')
+    current = binding(source, question, sources=sources,
+                      metadata=metadata if 'exam' in review else None)
     if review.get('fingerprint') != current['fingerprint']:
         raise ValueError('source review is missing, stale, or for a different extraction')
     if not all(review.get(k) is True for k in ('sourceCompared','boundariesChecked','answerOwnershipChecked')):
         raise ValueError('explicit source, boundaries and ownership review required')
     if not isinstance(review.get('reviewer'), str) or not review['reviewer'].strip():
         raise ValueError('reviewer required')
+    printed(review.get('printedAnswer'))
     if review.get('printedAnswer') != decision['printed_answer'] or review['printedAnswer'] not in (1,2,3,4):
         raise ValueError('bound review must record the printed answer')
     if question['answer'] != decision['printed_answer']:
@@ -54,8 +72,8 @@ def approve(source, question, decision):
     screens=[]
     for field in ('question_regions','solution_regions'):
         for order,area in enumerate(question[field]):
-            with Image.open(resolve_source(source, area['source'])) as im:
-                box=[round(v*(im.width if i%2==0 else im.height)) for i,v in enumerate(area['box'])]
+            with sources.image(area['source'], current['sourceHashes'][area['source']]) as im:
+                box = checked_pixels(area, im.size)
                 screen=inspect_image(im.crop(box),fragment_context(question,field,order,im.size))
             screens.append(dict(field=field,part=order,source=area['source'],box=area['box'],**screen))
             if 'blank-image' in screen['warnings']:
@@ -75,6 +93,7 @@ def approve(source, question, decision):
         raise ValueError('explicit source evidence for absent explanation required')
     return dict(schema=1, **current, reviewFingerprint=review['fingerprint'],
         reviewedAnswer=decision['printed_answer'], requiredExplanation=required,
+        exam=metadata if 'exam' in review else None,
         sourceCompared=True, boundariesChecked=True, answerOwnershipChecked=True,
         reviewer=review['reviewer'], warningCodes=warnings, resolutions=resolutions,
         answerCorrection=review.get('answerCorrection'),
