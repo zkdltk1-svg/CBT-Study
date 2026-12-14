@@ -19,7 +19,7 @@ const ctx=vm.createContext({document,TextDecoder,TextEncoder,Blob,FileReader:Rea
  download:(name,b)=>downloads.push(b)
 }});
 const exec=s=>vm.runInContext(s,ctx);
-for(const f of ['archive.js','exam-rules.js','taxonomy.js','identity.js','storage.js','transfer.js','session.js','app.js']){
+for(const f of ['archive.js','exam-rules.js','taxonomy.js','identity.js','media.js','storage.js','binary-backup.js','transfer.js','session.js','app.js']){
  let source=fs.readFileSync('app/'+f,'utf8');if(f==='app.js')source=source.slice(0,source.lastIndexOf('run(async()=>{await openDB()'));exec(source)
 }
 exec('commit=async items=>{bridge.save(items);for(let [k,v] of items)records.set(k,v)};download=(name,b)=>bridge.download(name,b);home()');

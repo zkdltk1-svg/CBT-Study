@@ -140,7 +140,7 @@ async function toggleBookmark(bid,qid) {
  const next = !isBookmarked(bid,qid,session);
  const changes = noteChanges(bid,qid,{mark:next});
  if (session) {
-  const updated = structuredClone(session);
+  const updated = editSession(session);
   updated.marked[qid]=next;
   updated.updated=Date.now();
   changes.push([sessionKey(updated),updated]);
