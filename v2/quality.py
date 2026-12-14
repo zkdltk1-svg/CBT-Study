@@ -35,8 +35,13 @@ def validate(q):
     grade='D' if any(k in issues for k in ('answer-conflict','geometry-invalid','duplicate-identity')) else 'C' if any(k in CRITICAL for k in issues) else 'B' if issues or legacy else 'A'
     q['validation']=dict(grade=grade,issues=issues,scores=scores,provisional=True,
                           reasons=legacy,ruleVersion=p.get('profileVersion'),accuracyMeasured=False)
-    q['status']='ready' if grade=='A' and not legacy else 'review'
+    # A quality pass can retain a prior review. It cannot approve a new candidate.
+    eligible=grade=='A' and not legacy
+    reviewed=q.get('status')=='ready'
+    q['status']='ready' if eligible and reviewed else 'review'
     q['reasons']=issues+legacy
+    if eligible and not reviewed:
+        q['reasons'].append('원문과 정답의 명시적 검수 필요')
     return q['validation']
 
 

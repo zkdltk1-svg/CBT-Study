@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import filedialog as fd, messagebox as mb, simpledialog as sd, ttk
 from PIL import ImageTk
 from bank import ROOT, checks, crop_image, detect, export, fingerprint, jpg_project, open_document, page_image, project, question, save_json
+from bank import review_fingerprint, verify_crops, verify_project, verified_pdf
 import threading
 import uuid
 import queue
@@ -266,43 +267,105 @@ class Editor:
 
     def open_pdf(self):
         path=fd.askopenfilename(initialdir=ROOT/'private/input',filetypes=[('PDF','*.pdf')])
-        if not path:return
-        self.proj=project(Path(path));self.file=ROOT/'private/work'/(self.proj['id']+'.json');self.load()
+        if path:
+            self.prepare_document(project(Path(path)))
 
     def open_jpg(self):
-        path = fd.askdirectory(initialdir=ROOT/'private/input', mustexist=True)
-        if not path:
-            return
-        obj = jpg_project(path)
-        with open_document(obj) as doc:
-            page_image(doc, 1, 1450)
-        self.proj = obj
-        self.file = ROOT/'private/work'/(obj['id']+'.json')
-        self.load()
-        self.status.set(f'JPG {len(self.doc)}쪽을 열었습니다. 상단의 2. 자동 분석을 누르세요.')
+        folder=fd.askdirectory(initialdir=ROOT/'private/input',mustexist=True)
+        if folder:
+            self.prepare_document(None,folder=folder)
 
     def resume(self):
         path=fd.askopenfilename(initialdir=ROOT/'private/work',filetypes=[('저장한 작업','*.json')])
-        if not path:return
+        if not path:
+            return
         obj=json.loads(Path(path).read_text(encoding='utf8'))
-        if obj.get('sourceType') == 'jpg':
+        if obj.get('sourceType')=='jpg':
             if not Path(obj['jpgRoot']).is_dir():
-                folder = fd.askdirectory(title='원본 JPG 폴더 다시 선택', mustexist=True)
+                folder=fd.askdirectory(title='원본 JPG 폴더 다시 선택',mustexist=True)
                 if not folder:
                     return
-                obj['jpgRoot'] = folder
-            with open_document(obj) as doc:
-                page_image(doc, min(len(doc), obj['cursor']), 1450)
-        else:
-            if not Path(obj['pdf']).is_file():
-                obj['pdf']=fd.askopenfilename(filetypes=[('원본 PDF','*.pdf')])
-                if not obj['pdf']:return
-            if fingerprint(obj['pdf'])!=obj['pdfId']:raise ValueError('저장된 원본 PDF 식별값과 다릅니다.')
-        self.file=Path(path);self.proj=obj;self.load()
+                obj['jpgRoot']=str(Path(folder).resolve())
+        elif not Path(obj['pdf']).is_file():
+            source=fd.askopenfilename(filetypes=[('원본 PDF','*.pdf')])
+            if not source:
+                return
+            obj['pdf']=str(Path(source).resolve())
+        self.prepare_document(obj,Path(path))
 
-    def load(self):
-        if self.doc:self.doc.close()
-        self.doc=open_document(self.proj);self.idx=None
+    def prepare_document(self, obj, saved=None, folder=None):
+        """Keep the currently open editor and its file intact until verification succeeds."""
+        self.running=True
+        self.cancel=False
+        self.status.set('원본 파일과 작업 기록을 확인하고 있습니다.')
+        events=queue.Queue()
+
+        def progress(page,total):
+            if self.cancel:
+                raise InterruptedError('원본 확인을 중단했습니다.')
+            if page%10==0 or page==total:
+                events.put(('progress',(page,total)))
+
+        def work():
+            try:
+                incoming=jpg_project(folder) if folder else obj
+                if incoming.get('format')!=1 or not isinstance(incoming.get('questions'),list):
+                    raise ValueError('변환기 작업 파일을 선택하세요.')
+                verify_project(incoming,progress)
+                events.put(('ready',incoming))
+            except Exception as exc:
+                events.put(('error',str(exc)))
+
+        def poll():
+            try:
+                while True:
+                    state,value=events.get_nowait()
+                    if state=='progress':
+                        page,total=value
+                        self.progress.configure(maximum=total,value=page)
+                        self.status.set(f'JPG 원본 확인 중 · {page} / {total}쪽')
+                        continue
+                    self.running=False
+                    if self.cancel:
+                        self.status.set('원본 확인 중단 · 기존 작업 유지')
+                        return
+                    try:
+                        if state=='error':
+                            raise ValueError(value)
+                        self.accept_document(value,saved)
+                    except Exception as exc:
+                        self.status.set('불러오기 실패 · 원본과 저장본을 확인하세요.')
+                        mb.showerror('불러오기 실패',str(exc))
+                    return
+            except queue.Empty:
+                self.root.after(80,poll)
+        threading.Thread(target=work,daemon=True).start()
+        poll()
+
+    def accept_document(self,obj,saved):
+        path=saved or ROOT/'private/work'/(obj['id']+'.json')
+        doc=open_document(obj)
+        try:
+            if not len(doc) or type(obj.get('cursor')) is not int or obj['cursor']<1:
+                raise ValueError('저장된 쪽 번호를 확인하세요.')
+            with page_image(doc,min(len(doc),obj['cursor']),1450):
+                pass
+            if self.proj and self.file!=path:
+                self.save()
+        except Exception:
+            doc.close()
+            raise
+        self.proj,self.file=obj,path
+        self.load(doc)
+        if obj.get('sourceType')=='jpg':
+            self.status.set(f'JPG {len(self.doc)}쪽 확인 완료 · 2. 자동 분석을 누르세요.')
+
+    def load(self,verified=None):
+        incoming=verified if verified is not None else open_document(self.proj)
+        if self.doc:
+            self.doc.close()
+        self.doc=incoming
+        self.idx=None
         self.last_jpg_result = None
         self.mode.set('보기만')
         self.page_total.set(f'/ {len(self.doc)} 쪽')
@@ -414,14 +477,34 @@ class Editor:
         q['options']=list(range(1,int(v('count'))+1)) if q['type']=='choice' else []
         q['answer']=dict(kind=v('kind'),ids=[int(i.strip()) for i in v('answer').split(',') if i.strip()],page=int(v('source')) if v('source') else None)
         issues=checks(q)
-        if q['answer']['page'] and q['answer']['page'] not in [p for p,_ in q['solutions']]:issues.append('정답 출처 페이지를 해설 영역에 추가하세요.')
+        group=('certificate','year','round','subject','number')
+        if any(i!=self.idx and all(str(q.get(k,'')).strip()==str(other.get(k,'')).strip() for k in group)
+               for i,other in enumerate(self.proj['questions'])):
+            issues.append('같은 회차·과목에 중복된 문항 번호가 있습니다.')
         if approve and issues:raise ValueError(' / '.join(issues))
         q.update(reasons=[] if approve else issues,status='ready' if approve else 'review',rev=q['rev']+1)
+        q.pop('manualReview',None)
+        if approve:
+            jpg=self.proj.get('sourceType')=='jpg'
+            if not jpg:
+                verify_project(self.proj)
+            verify_crops(self.doc,q,jpg=jpg)
+            reviewer=getattr(self,'reviewer','')
+            if not reviewer:
+                reviewer=sd.askstring('검수자 표시','원문과 정답을 확인한 검수자 별칭을 입력하세요. 개인 정보는 제외하세요.',parent=self.root)
+                if reviewer is None:
+                    return
+                reviewer=reviewer.strip()
+                if not reviewer:
+                    raise ValueError('검수자 별칭이 필요합니다.')
+                self.reviewer=reviewer
+            q['manualReview']=dict(reviewer=reviewer,sourceCompared=True,automaticApproval=False,
+                                   fingerprint=review_fingerprint(self.proj,q))
+            q.setdefault('provenance',{}).update(boundaryVerified=True,answerVerified=True,
+                choicesObserved=q['options'],sourceSha256=self.proj['pdfId'])
         if self.proj.get('profilePath'):
             from v2.pipeline import record_correction
             q['manualEdited']=True
-            if approve:
-                q.setdefault('provenance',{}).update(boundaryVerified=True,answerVerified=True,choicesObserved=q['options'])
             record_correction(Path(self.proj['profilePath']).parent,original,q)
         self.proj['questions'][self.idx]=q;self.save();self.refresh()
 
@@ -594,6 +677,7 @@ class Editor:
 
     def scan(self):
         pages=iter(self.page_range());meta=self.meta();cols=self.cols.get();kind=self.vars['type'].get();self.running=True;self.cancel=False
+        pdf_data=None
         def step():
             n=next(pages,None)
             if n is None or self.cancel:
@@ -601,7 +685,16 @@ class Editor:
             self.status.set(f'{n} / {self.last.get()}쪽 탐지 중');result=[]
             def work():
                 try:
-                    with open_document(self.proj) as doc:result.append(detect(doc,n,cols,meta,self.proj['questions']))
+                    nonlocal pdf_data
+                    if self.proj.get('sourceType')=='jpg':
+                        source=open_document(self.proj)
+                    else:
+                        from bank import pdfium
+                        if pdf_data is None:
+                            pdf_data=verified_pdf(self.proj)
+                        source=pdfium.PdfDocument(pdf_data)
+                    with source as doc:
+                        result.append(detect(doc,n,cols,meta,self.proj['questions']))
                 except Exception as err:result.append(err)
             thread=threading.Thread(target=work,daemon=True);thread.start()
             def poll():

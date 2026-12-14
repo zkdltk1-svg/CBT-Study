@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 
-from bank import ROOT, question, save_json
+from bank import ROOT, fingerprint, question, save_json, sha, validate_page_index
+import io
 from v3.source_files import resolve_source, refresh_sources, safe_path
 
 WARNING_LABELS = {
@@ -26,9 +27,18 @@ def available(proj):
     if not all(p.is_file() for p in (catalog, scan/'scan.json', markers/'manifest.json')):
         return []
     selected = Path(proj['jpgRoot']).resolve()
-    pages = {selected/p['file']: p['sha256'] for p in proj['jpgPages']}
+    validate_page_index(proj)
+    pages = {safe_path(selected,p['file']):p['sha256'] for p in proj['jpgPages']}
+    verified = {}
+
+    def matches_file(path, expected):
+        if not expected or not path.is_file():
+            return False
+        if path not in verified:
+            verified[path] = fingerprint(path)
+        return verified[path] == expected
     refresh_sources()
-    templates = [t['sourceFile'] for t in json.loads((markers/'manifest.json').read_text(encoding='utf8'))['templates']
+    templates = [t for t in json.loads((markers/'manifest.json').read_text(encoding='utf8'))['templates']
                  if t['file'].startswith(('answer-', 'choice-'))]
     matches = []
     for index, exam in enumerate(json.loads(catalog.read_text(encoding='utf8'))['exams'], 1):
@@ -38,8 +48,15 @@ def available(proj):
                 path = resolve_source(root, record['source'])
                 if pages.get(path) != record['sourceSha256']:
                     continue
-                if not all(resolve_source(root, name).is_file() for name in templates):
+                if not matches_file(path, record['sourceSha256']):
                     continue
+                for template in templates:
+                    original = resolve_source(root, template['sourceFile'])
+                    evidence = template.get('sourceSha256') or pages.get(original)
+                    if not matches_file(original, evidence):
+                        raise ValueError('마커 원본이 변경됐거나 누락됐습니다.')
+                    if template.get('sha256') and not matches_file(safe_path(markers,template['file']),template['sha256']):
+                        raise ValueError('마커 이미지가 변경됐습니다.')
             except ValueError:
                 continue
             matches.append((index, exam, root))
@@ -106,6 +123,9 @@ def study_workflow(proj, selection, output, certificate):
 
 def import_candidates(proj, source, manifest, certificate):
     from PIL import Image
+    from v3.release_checks import checked_pixels
+    refresh_sources()
+    validate_page_index(proj)
     selected = Path(proj['jpgRoot']).resolve()
     page_map = {safe_path(selected, p['file']): i for i, p in enumerate(proj['jpgPages'], 1)}
     sizes = {}
@@ -116,9 +136,15 @@ def import_candidates(proj, source, manifest, certificate):
         if proj['jpgPages'][n-1]['sha256'] != entry['sourceSha256']:
             raise ValueError(f'후보 원본과 현재 JPG가 다릅니다: {path.name}')
         if n not in sizes:
-            with Image.open(path) as im:
+            data=path.read_bytes()
+            if sha(data)!=entry['sourceSha256']:
+                raise ValueError(f'후보 생성 이후 원본 JPG가 변경됐습니다. {path.name}')
+            with Image.open(io.BytesIO(data)) as im:
+                if im.format!='JPEG':
+                    raise ValueError('원본 JPG 형식이 올바르지 않습니다.')
                 sizes[n] = im.size
-        return [n, [v/sizes[n][i%2] for i,v in enumerate(entry['pixelBox'])]]
+        pixels=checked_pixels(dict(originalPixelBox=entry['pixelBox']),sizes[n])
+        return [n, [v/sizes[n][i%2] for i,v in enumerate(pixels)]]
 
     imported = []
     for candidate in manifest['questions']:
@@ -138,7 +164,7 @@ def import_candidates(proj, source, manifest, certificate):
                 q['reasons'].append(warning.get('code') or ', '.join(warning.get('reasons', [])))
         value = candidate.get('answerCandidate')
         answers = candidate.get('answerRegion', [])
-        if value in (1, 2, 3, 4) and len(answers) == 1:
+        if type(value) is int and value in (1, 2, 3, 4) and len(answers) == 1:
             answer_page = page_map.get(resolve_source(source, answers[0]['source']))
             if answer_page in {p for p,_ in solutions}:
                 q['answer'] = dict(kind='single', ids=[value], page=answer_page)
