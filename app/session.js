@@ -14,6 +14,7 @@ async function change(mut,unknownId=null) {
  const old=active();
  if (!old) return;
  const session=editSession(old);
+ addElapsed(session);
  mut(session);
  session.updated=Date.now();
  session.resultTimes??={};

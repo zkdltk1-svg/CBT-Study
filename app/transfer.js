@@ -70,7 +70,9 @@ function checkSession(key,session,snapshot) {
    same(info.answer.ids,q.answer.ids),'백업의 정답과 해당 문제은행 버전이 다릅니다.');
  }
  insist(Object.values(session.results).every(v=>['정답','오답','채점 제외','미응답'].includes(v)) &&
-  Object.values(session.marked).every(v=>typeof v==='boolean'),'학습 기록의 채점 정보 오류');
+  Object.values(session.marked).every(v=>typeof v==='boolean') &&
+  Object.values(session.confidence||{}).every(v=>['sure','unsure','guess'].includes(v)) &&
+  Object.values(session.elapsed||{}).every(v=>Number.isFinite(v) && v>=0),'학습 기록의 채점 정보 오류');
 }
 
 async function merge(rows,{restoring=false}={}) {
@@ -248,6 +250,7 @@ async function validateBackupRows(rows,snapshot) {
   } else if (k.startsWith('n:')) {
    noteParts(k);
    insist(['mark','flag'].every(field=>v[field]===undefined || typeof v[field]==='boolean'),'메모 형식 오류');
+   insist(v.memo===undefined || typeof v.memo==='string','메모 내용 오류');
   }
   merged.set(k,v);
  }
