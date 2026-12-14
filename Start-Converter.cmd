@@ -17,6 +17,6 @@ if "%~1"=="" if exist ".venv\Scripts\pythonw.exe" (
 ".venv\Scripts\python.exe" launch_converter.py %*
 if not errorlevel 1 exit /b 0
 :fail
-echo Converter failed. See DEVELOPMENT-STATUS.md.
+echo Converter failed. See docs\CONVERTER.md and TRANSFER-GUIDE.txt.
 pause
 exit /b 1
