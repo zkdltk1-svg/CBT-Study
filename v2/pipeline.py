@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import time
 import uuid
-from bank import ROOT, export, fingerprint, pdfium, project, save_json
+from bank import ROOT, export, fingerprint, open_document, project, save_json
 from . import VERSION
 from .engines import Engines, environment
 from .extract import extract_page
@@ -88,8 +88,9 @@ class Job:
         except OSError:
             lock.close();self.engines.close();self.store.close()
             raise RuntimeError('이 교재의 다른 자동 변환 작업이 실행 중입니다.')
-        doc=pdfium.PdfDocument(self.pdf)
+        doc=None
         try:
+            doc=open_document(self.proj)
             total=len(doc);self.total_pages=total;pages=[]
             for n in range(1,total+1):
                 if self.cancel():self.checkpoint('paused-survey');return self.proj
@@ -183,7 +184,9 @@ class Job:
             self.emit('변환 종료 · 미확정 항목은 보류',total,total)
             return self.proj
         finally:
-            self.engines.close();doc.close();self.store.close()
+            self.engines.close()
+            if doc is not None:doc.close()
+            self.store.close()
             lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1);lock.close()
 
     def retry_question(self,doc,q,profile,info):
@@ -243,14 +246,22 @@ class Job:
                 part=copy.copy(self.proj);part['questions']=qs[offset:offset+40]
                 part['id']=str(uuid.uuid5(uuid.UUID(self.proj['id']),json.dumps([key,offset],ensure_ascii=False)))
                 part['title']=self.proj['title']+' · '+' / '.join(key)+f' · {offset//40+1}'
-                name=digest([key,offset])[:16]+'.zip';path=out/name
-                existing=self.store.get('export:'+name)
+                stem=digest([key,offset])[:16]
+                cache_key='export:'+stem+'.zip'
                 signature=digest(part['questions'])
-                if existing!=signature or not path.exists():
-                    if path.exists():
-                        import zipfile
-                        with zipfile.ZipFile(path) as z:part['version']=json.loads(z.read('bank.json'))['version']+1
-                    export(part,path);self.store.put('export:'+name,signature)
+                existing=self.store.get(cache_key)
+                old=existing if isinstance(existing,dict) else {}
+                version=max(int(part['version']),old.get('version',1))
+                path=out/(stem+'.zip' if version==1 else f'{stem}-v{version}.zip')
+                if (old.get('signature')!=signature or not path.is_file()
+                        or fingerprint(path)!=old.get('sha256')):
+                    while path.exists():
+                        version+=1
+                        path=out/f'{stem}-v{version}.zip'
+                    part['version']=version
+                    export(part,path)
+                    self.store.put(cache_key,dict(version=version,signature=signature,sha256=fingerprint(path)))
+                name=path.name
                 manifest.append(dict(file=name,questions=len(part['questions']),approved=sum(q['status']=='ready' for q in part['questions'])))
                 self.metrics.sample()
                 self.emit(f'회차·과목별 ZIP 저장 ({len(manifest)}/{parts})',self.total_pages,self.total_pages)

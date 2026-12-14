@@ -21,7 +21,7 @@ def image_index(root):
     for path in root.rglob('*'):
         if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES:
             path=safe_path(root,path.relative_to(root).as_posix())
-            index.setdefault(path.name,[]).append(path)
+            index.setdefault(path.name.casefold(),[]).append(path)
     return index
 
 
@@ -37,7 +37,11 @@ def resolve_source(root, name):
     """
     root=Path(root).resolve();path=safe_path(root,name)
     if path.exists() or '/' in str(name).replace('\\','/'):return path
-    matches=image_index(root).get(str(name),[])
+    key=str(name).casefold()
+    matches=image_index(root).get(key,[])
+    if matches and not all(p.is_file() for p in matches):
+        refresh_sources()
+        matches=image_index(root).get(key,[])
     if len(matches)>1:
         raise ValueError('ambiguous relocated source '+str(name)+': '+', '.join(p.relative_to(root).as_posix() for p in matches))
     if matches:
@@ -47,6 +51,7 @@ def resolve_source(root, name):
 
 def image_files(root):
     """Stable filename order across folders; never infer printed exam metadata."""
+    refresh_sources()
     root=Path(root).resolve();index=image_index(root)
     if any(len(paths)>1 for paths in index.values()):
         raise ValueError('duplicate image basename; use unique source names before scanning')
