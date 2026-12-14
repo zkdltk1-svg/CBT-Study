@@ -114,6 +114,41 @@ def exercise_ui(page, url):
     expect(choice).to_be_visible()
 
 
+def exercise_last_row(page, url):
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.goto(url)
+    page.get_by_role("button", name="예제 가져오기", exact=True).click()
+    cards = page.locator(".bank-list button")
+    expect(cards).to_have_count(1)
+    page.evaluate("""() => {
+        const sample = banks()[0];
+        for (let i = 2; i <= 4; i++) {
+            const bank = structuredClone(sample);
+            bank.id = 'test-' + i;
+            bank.title = '연습 문제은행 ' + i;
+            for (const q of bank.questions) q.id += '-' + i;
+            records.set(bankKey(bank), bank);
+        }
+        selected = 'test-3';
+        home();
+    }""")
+    # Just above the three-column threshold, a scrollbar would move card four.
+    page.add_style_tag(content=".bank-list {width:746px}")
+    expect(cards).to_have_count(4)
+    last = cards.nth(3)
+    last.scroll_into_view_if_needed()
+    box = last.bounding_box()
+    assert box["x"] == cards.first.bounding_box()["x"]
+    page.mouse.move(box["x"] + 20, box["y"] + 20)
+    page.mouse.down()
+    page.wait_for_timeout(180)
+    held = last.bounding_box()
+    page.mouse.up()
+    assert held == box, (box, held)
+    expect(last).to_have_class(re.compile(r"\bselected\b"))
+    assert page.evaluate("selected") == "test-4"
+
+
 def main():
     handler = partial(QuietHandler, directory=APP)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
@@ -121,13 +156,14 @@ def main():
         thread.start()
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(channel="chrome", headless=True)
+                browser = playwright.chromium.launch(channel="chrome", headless=True, ignore_default_args=["--hide-scrollbars"])
                 try:
-                    context = browser.new_context()
-                    try:
-                        exercise_ui(context.new_page(), f"http://127.0.0.1:{server.server_port}/")
-                    finally:
-                        context.close()
+                    for exercise in (exercise_last_row, exercise_ui):
+                        context = browser.new_context()
+                        try:
+                            exercise(context.new_page(), f"http://127.0.0.1:{server.server_port}/")
+                        finally:
+                            context.close()
                 finally:
                     browser.close()
         finally:
