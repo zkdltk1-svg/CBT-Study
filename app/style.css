@@ -216,6 +216,10 @@ button:disabled{opacity:.48;cursor:not-allowed}
   overflow-y:auto;
   padding-right:2px;
 }
+/* Moving the last row by 1px can trigger a scrollbar and reflow the grid mid-click. */
+.bank-list button:active{
+  transform:none;
+}
 .self-grade-row{
   display:flex;
   flex-wrap:wrap;
