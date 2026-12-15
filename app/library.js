@@ -234,8 +234,13 @@ function home(){
     for(const [key,box] of orderInputs)box.checked=key===studyOrder;
    };
   }
-  const instant=addCheckbox(optionGroup('instant','즉시 채점'),'instant','1','선택 즉시 정답 확인');
-  instant.checked=uiSettings.instant==='on';
+  const gradingGroup=optionGroup('instant','채점 방식');
+  const instant=addCheckbox(gradingGroup,'instant','1','선택 즉시 정답 확인');
+  const quick=addCheckbox(gradingGroup,'quick','1','빠른 문답 (객관식 · 해설 없이 즉시 채점)');
+  const syncQuick=()=>{instant.disabled=quick.checked;instant.checked=quick.checked||uiSettings.instant==='on'};
+  quick.checked=Boolean(uiSettings.quickStudy);
+  quick.onchange=()=>{saveSettings({quickStudy:quick.checked});syncQuick()};
+  syncQuick();
   instant.onchange=()=>saveSettings({instant:instant.checked?'on':'off'});
   async function start(mode,suggested=null){
    const {arr:picked,scoped}=suggested?{arr:[...suggested],scoped:{isSingleFullSitting:false}}:getFilteredQuestions(mode);
@@ -248,7 +253,7 @@ function home(){
    for(const q of picked)subjectCounts.set(subjectFor(q),(subjectCounts.get(subjectFor(q))||0)+1);
    const isVerifiedFireExam=isOfficialSitting&&tree.track==='필기'&&/소방설비기사.*전기/.test(tree.cert)
     &&picked.every(q=>q.type==='choice')&&subjectCounts.size===4&&[...subjectCounts.values()].every(n=>n===20);
-   let s={id:crypto.randomUUID(),bankId:bank.id,bank:bankKey(bank),mode,scopeKind:isOfficialSitting?'official-sitting':'custom',instant:mode==='study'&&instant.checked,ids:picked.map(q=>q.id),index:0,answers:{},results:{},marked:{},done:false,updated:Date.now(),deadline:mode==='exam'?Date.now()+minutes*60000:null};
+   let s={id:crypto.randomUUID(),bankId:bank.id,bank:bankKey(bank),mode,scopeKind:isOfficialSitting?'official-sitting':'custom',instant:mode==='study'&&uiSettings.instant==='on',ids:picked.map(q=>q.id),index:0,answers:{},results:{},marked:{},done:false,updated:Date.now(),deadline:mode==='exam'?Date.now()+minutes*60000:null};
    s.rule=isVerifiedFireExam?structuredClone(examRules.find(r=>r.id==='fire-electric-written')||null):null;
    s.snapshot=Object.fromEntries(picked.map(q=>[q.id,{rev:q.rev,answer:q.answer}]));
    await commit([[sessionKey(s),s],['active',s.id]]);subsets.clear();studyOrder='ordered';current=s.id;show()}

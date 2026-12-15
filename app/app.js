@@ -14,7 +14,7 @@ const msg=(t,isError=false)=>{
  if(t&&!err)msg._t=setTimeout(()=>{if(statusEl.textContent===t)statusEl.classList.remove('show')},2400);
 };
 const SETTINGS_KEY='cbt-ui-settings-v1';
-const defaultSettings=()=>({layoutMode:'auto',omrOpen:null,imageFit:'fit',imageZoom:100,expZoom:100,splitView:true,splitRatio:55,autoSwitchExpTab:true,instant:'off',autoNext:false,theme:'light'});
+const defaultSettings=()=>({layoutMode:'auto',omrOpen:null,imageFit:'fit',imageZoom:100,expZoom:100,splitView:true,splitRatio:55,autoSwitchExpTab:true,quickStudy:false,instant:'off',autoNext:false,theme:'light'});
 function loadSettings(){
  try{
   if(typeof localStorage==='undefined')return defaultSettings();
@@ -75,6 +75,7 @@ function syncHeaderMode(inStudy,focus=false){
 }
 function pick(accept,handler,multiple=false){let f=E('input');f.type='file';f.accept=accept;if(multiple)f.multiple=true;f.onchange=()=>f.files.length&&run(()=>multiple?handler([...f.files]):handler(f.files[0]));f.click()}
 const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
+const quickChoice=(s,q)=>s.mode==='study'&&uiSettings.quickStudy&&q.type==='choice';
 function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  const slot=document.querySelector('#studyHeaderSlot'),pfill=document.querySelector('#studyProgressFill');
  if(pfill)pfill.style.width=Math.round(100*(s.index+1)/s.ids.length)+'%';
@@ -88,7 +89,24 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  infoBtn.dataset.action='toggle-meta';
  const setBtn=button('설정',()=>{settingsOpen=!settingsOpen;show()},'sh-btn'+(settingsOpen?' active':''));
  setBtn.dataset.action='toggle-settings';
- actions.append(splitBtn,infoBtn,setBtn);
+ if(quickChoice(s,q)){
+  actions.append(button('빠른 문답 ON',()=>{saveSettings({quickStudy:false});show()},'sh-btn active'));
+ }else actions.append(splitBtn);
+ if(s.mode==='study'&&q.type==='choice'){
+  const key=s.snapshot?.[q.id]?.answer||q.answer;
+  const label=key.kind==='all'?'모두 정답':key.kind==='none'||!key.ids?.length?'채점 제외':'정답 '+key.ids.join(', ')+'번';
+  let open=false;
+  const peek=button('정답 보기',()=>{
+   open=!open;
+   peek.textContent=open?label:'정답 보기';
+   peek.classList.toggle('active',open);
+   peek.setAttribute('aria-pressed',String(open));
+  },'sh-btn');
+  peek.dataset.action='peek-answer';
+  peek.setAttribute('aria-pressed','false');
+  actions.append(peek);
+ }
+ actions.append(infoBtn,setBtn);
  slot.replaceChildren(left,actions);
 }
 function renderSettingsPanel(s){
@@ -126,9 +144,10 @@ function renderSettingsPanel(s){
    const cb=E('input');cb.type='checkbox';cb.checked=checked;cb.onchange=()=>run(()=>onChange(cb.checked));
    row.append(cb);panel.append(row);
   };
-  mkToggle('선택 즉시 채점',Boolean(s.instant),async checked=>{saveSettings({instant:checked?'on':'off'});await change(t=>{t.instant=checked})});
+  mkToggle('빠른 문답 · 객관식 즉시 채점, 해설 숨김',Boolean(uiSettings.quickStudy),checked=>{saveSettings({quickStudy:checked});activeTab='question';show()});
+  if(!uiSettings.quickStudy)mkToggle('선택 즉시 채점',Boolean(s.instant),async checked=>{saveSettings({instant:checked?'on':'off'});await change(t=>{t.instant=checked})});
   mkToggle('답안 선택 후 다음 문항 자동 이동',Boolean(uiSettings.autoNext),async checked=>{saveSettings({autoNext:checked});show()});
-  mkToggle('좁은 화면에서 채점 후 해설 탭 자동 전환',Boolean(uiSettings.autoSwitchExpTab),async checked=>{saveSettings({autoSwitchExpTab:checked});show()});
+  if(!uiSettings.quickStudy)mkToggle('좁은 화면에서 채점 후 해설 탭 자동 전환',Boolean(uiSettings.autoSwitchExpTab),async checked=>{saveSettings({autoSwitchExpTab:checked});show()});
  }
  return panel;
 }
@@ -176,10 +195,12 @@ function show(){
   savedPaneScroll={q:0,e:0};
  }
  homeShown=false;lastShown=showKey;
- const focus=isFocusMode(),overlayOmr=isOmrOverlay(),omrShown=isOmrOpen(),splitActive=isSplitActive();
+ const focus=isFocusMode(),overlayOmr=isOmrOverlay(),omrShown=isOmrOpen();
  syncHeaderMode(true,focus);
  let id=s.ids[s.index],q=questionIndex(b).byId.get(id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
  if(!q){current=null;home();msg('문항 정보를 찾을 수 없어 학습 서재로 이동했습니다.');return}
+ const quick=quickChoice(s,q),splitActive=!quick&&isSplitActive();
+ if(quick)activeTab='question';
  trackQuestion(s,id);
  beginQuestion(b,s);
  if(shouldScroll){omrPage=Math.floor(s.index/100)}
@@ -193,15 +214,15 @@ function show(){
   let graded=null;
   await change(t=>{
    t.answers[id]=value;
-   if(t.mode==='study'&&t.instant&&q.type==='choice'){
+   if(t.mode==='study'&&(quick||t.instant)&&q.type==='choice'){
     graded=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},value);
     t.results[id]=graded;
-    if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
+    if(!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    }
   },isUnknown?id:null);
   const after=active();
   if(!isUnknown&&after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
-   if(!after.instant||graded==='정답')await nav(after.index+1);
+   if((!quick&&!after.instant)||graded==='정답')await nav(after.index+1);
   }
  };
 
@@ -213,7 +234,7 @@ function show(){
  const eTabBtn=button(revealed?'정답·해설 ('+s.results[id]+')':'정답·해설',()=>{activeTab='explanation';show()},activeTab==='explanation'?'selected':'ghost');
  eTabBtn.dataset.tab='explanation';
  tabs.append(qTabBtn,eTabBtn);
- shell.append(tabs);
+ if(!quick)shell.append(tabs);
 
  // Split workspace
  let workspace=E('div','','split-workspace'+(splitActive?' is-split':''));
@@ -248,7 +269,7 @@ function show(){
 
  // Answer bar fixed at bottom of left pane
  let ansBar=E('div','','pane-answer-bar');
- const needConfirm=s.mode==='study'&&!locked&&(!s.instant||q.type!=='choice');
+ const needConfirm=s.mode==='study'&&!locked&&!quick&&(!s.instant||q.type!=='choice');
  let buttons=E('div','','answers'+(q.type!=='choice'?' written-mode':needConfirm?' has-confirm':''));
  ansBar.append(buttons);
  if(q.type==='choice'){
@@ -271,7 +292,7 @@ function show(){
   let cbtn=button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{
    const cur=active();
    if(q.type==='choice'&&cur?.answers?.[id]===undefined)return msg(answerPrompt);
-   if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
+   if(!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    let res=null;
    await change(t=>{res=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외';t.results[id]=res});
   },'primary confirm-btn');
@@ -291,7 +312,9 @@ function show(){
  rightPane.hidden=!splitActive&&activeTab!=='explanation';
  let eScroll=E('div','','pane-scroll explanation-pane');
  if(s.done)renderScore(eScroll,s,b);
- if(revealed){
+ if(quick){
+  if(revealed)qBar.append(E('strong',s.results[id]));
+ }else if(revealed){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,'','section',resCls);
   let eBar=E('div','','exp-toolbar');
@@ -313,7 +336,7 @@ function show(){
   eScroll.append(ph);
  }
  rightPane.append(eScroll);
- workspace.append(rightPane);
+ if(!quick)workspace.append(rightPane);
 
  // Global fixed bottom footer bar
  let footerBar=E('div','','study-footer-bar');

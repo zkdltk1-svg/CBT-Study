@@ -1745,3 +1745,9 @@ details.tax-round > summary::-webkit-details-marker{display:none}
   border-radius:8px;
   filter:brightness(.95);
 }
+
+@media(max-width:540px){
+  .study-header-slot:has([data-action="peek-answer"]) .sh-left{display:none}
+  .study-header-slot:has([data-action="peek-answer"]) .sh-actions{gap:2px;overflow-x:auto;max-width:100%}
+  .sh-actions .sh-btn{padding:4px;font-size:11px}
+}
