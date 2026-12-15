@@ -3,6 +3,7 @@ const view=document.querySelector('#view'), statusEl=document.querySelector('#st
 const E=(tag,txt='',cls='')=>{let n=document.createElement(tag);n.textContent=txt;n.className=cls;return n};
 const button=(txt,fn,cls='')=>{let n=E('button',txt,cls);n.onclick=()=>run(fn);return n};
 const section=(parent,title,tag='section',cls='')=>{let n=E(tag,'',cls);parent.append(n);if(title)n.append(E('h2',title));return n};
+const answerPrompt='답을 먼저 선택하세요.';
 const msg=(t,isError=false)=>{
  statusEl.textContent=t;
  if(!statusEl.classList)return;
@@ -186,6 +187,7 @@ function show(){
  view.replaceChildren();
  const nav=async i=>{await clock();await change(t=>t.index=Math.max(0,Math.min(t.ids.length-1,i)))};
  const answer=async value=>{
+  if(statusEl.textContent===answerPrompt)msg('');
   await clock();const cur=active();if(!cur||cur.done||cur.results[id])return;
   const isUnknown=value==='__unknown__';
   let graded=null;
@@ -268,7 +270,7 @@ function show(){
  if(needConfirm){
   let cbtn=button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{
    const cur=active();
-   if(q.type==='choice')insist(cur?.answers?.[id]!==undefined,'답을 먼저 선택하세요.');
+   if(q.type==='choice'&&cur?.answers?.[id]===undefined)return msg(answerPrompt);
    if(!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    let res=null;
    await change(t=>{res=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외';t.results[id]=res});

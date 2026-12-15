@@ -544,7 +544,8 @@ footer.toast{
   pointer-events:none;
   transition:opacity .2s ease,transform .2s ease,visibility .2s ease;
 }
-footer.toast.show{
+footer.toast.show:not(.error){pointer-events:none}
+.toast.show{
   opacity:1;
   visibility:visible;
   transform:translateX(-50%) translateY(0);
