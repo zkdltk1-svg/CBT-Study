@@ -76,6 +76,60 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     click("다음 →")
     expect(controls).to_have_count(0)
     expect(exp).to_be_visible()
+    # Simulate asynchronously loaded scans matching the iPad example.
+    page.set_viewport_size(dict(width=1280, height=830))
+    page.wait_for_timeout(300)
+    page.evaluate("""() => {
+        setImageSource = (im,bank,name) => {
+          const canvas=document.createElement('canvas');
+          canvas.width=1000;
+          canvas.height=name.includes('-0.png')?590:715;
+          setTimeout(()=>im.src=canvas.toDataURL(),60);
+        };
+        saveSettings({imageZoom:55,expZoom:55});
+        show();
+    }""")
+    expect(exp).to_be_visible()
+    assert abs(exp.bounding_box()["x"]-page.locator('.exp-stage').bounding_box()["x"])<1
+    click("설정")
+    fit = page.get_by_text("자동맞춤",exact=True)
+    fit.first.click()
+    fit.last.click()
+    page.locator("#studySettings").get_by_text("닫기",exact=True).click()
+
+    def check_fit():
+        for selector in [".question-stage", ".exp-stage"]:
+            stage = page.locator(selector)
+            expect(stage.locator("img").first).to_be_visible()
+            page.wait_for_function("""sel=>{
+              const el=document.querySelector(sel), im=el.querySelector('img');
+              return im.naturalWidth && im.style.width.endsWith('px');
+            }""", arg=selector)
+            metrics=stage.evaluate("""el=>{
+              const img=el.querySelector('img'), r=img.getBoundingClientRect();
+              const pane=el.closest('.pane-scroll').getBoundingClientRect();
+              const rect=el.getBoundingClientRect();
+              return [r.left-rect.left,r.top-rect.top,rect.width-r.width,pane.bottom-r.bottom,
+                      r.height-r.width*img.naturalHeight/img.naturalWidth];
+            }""")
+            x,y,right,bottom,distortion=metrics
+            assert abs(x)<1 and abs(y)<1 and abs(distortion)<1, metrics
+            assert right>=-1 and bottom>=0 and (right<2 or bottom<11), metrics
+
+    check_fit()
+    handle = page.locator('.split-resizer').bounding_box()
+    page.mouse.move(handle["x"]+5,handle["y"]+30)
+    page.mouse.down()
+    page.mouse.move(666,handle["y"]+30)
+    page.mouse.up()
+    page.wait_for_timeout(150)
+    check_fit()
+    page.set_viewport_size(dict(width=960,height=1280))
+    page.wait_for_timeout(350)
+    check_fit()
+    page.locator('[data-zoom="question-out"]').click()
+    page.evaluate("queue")
+    assert page.evaluate("uiSettings.imageZoom!== 'auto' && uiSettings.expZoom==='auto'")
     page.evaluate("home()")
     expect(together).to_be_checked()
     click("모의시험 시작")

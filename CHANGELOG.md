@@ -73,3 +73,7 @@
 ## 해설 같이 보기 가로 배치
 - 왼쪽 67%에 문제와 해설을 위아래 같은 높이로 두고 오른쪽에는 필기장을 배치합니다. 세로 배치는 유지하며 가로 분할 너비는 이전 3열 배치와 별도로 저장합니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 1280×830, 1280×960, 1024×768 가로 배치와 960×1280 세로 전환, 필기 유지를 확인했습니다. iPad 실기기 확인은 남았습니다.
+
+## 문제·해설 이미지 자동맞춤
+- 해설도 왼쪽 위에 정렬합니다. 설정에서 문제와 해설 각각 자동맞춤을 켜면 도구 모음과 여백을 제외한 칸 너비와 높이에 맞춰 원본 비율을 유지합니다. 분할선 조절과 회전 시 다시 계산합니다. + 또는 − 로 바꾼 칸만 수동 배율로 전환됩니다.
+- `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 비동기로 불러온 서로 다른 비율의 이미지로 가로·세로 전환, 구분선 이동, 정렬, 잘림과 비율을 검사했습니다. iPad 실기기 확인이 남았습니다.

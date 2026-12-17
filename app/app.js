@@ -75,6 +75,81 @@ function syncHeaderMode(inStudy,focus=false){
 }
 function pick(accept,handler,multiple=false){let f=E('input');f.type='file';f.accept=accept;if(multiple)f.multiple=true;f.onchange=()=>f.files.length&&run(()=>multiple?handler([...f.files]):handler(f.files[0]));f.click()}
 const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
+const fitObservers=[];
+function zoomControls(key,prefix){
+ const auto=uiSettings[key]==='auto';
+ const group=E('div','',prefix?'pane-zoom':'zoom-controls');
+ group.dataset.zoomKey=key;
+ const step=delta=>{
+  const current=Number(group.dataset.percent);
+  saveSettings({[key]:clampZoom(current+delta)});
+  show();
+ };
+ const minus=button('−',()=>step(-15),'ghost');
+ const plus=button('+',()=>step(15),'ghost');
+ const label=E('span');
+ if(prefix){
+  minus.dataset.zoom=prefix+'-out';
+  plus.dataset.zoom=prefix+'-in';
+ }
+ group.append(minus,label,plus);
+ group.setPercent=value=>{
+  group.dataset.percent=value;
+  label.textContent=auto?'자동 '+value+'%':value+'%'+(!prefix&&value===100?' (최대)':'');
+  minus.disabled=value<=40;
+  plus.disabled=value>=100;
+ };
+ group.setPercent(clampZoom(uiSettings[key]));
+ if(!prefix){
+  const fit=button('자동맞춤',()=>{
+   const pane=view.querySelector(key==='imageZoom'?'.question-pane':'.explanation-pane');
+   if(pane)pane.scrollTop=0;
+   saveSettings({[key]:'auto'});
+   show();
+  },auto?'selected':'ghost');
+  group.append(fit);
+ }
+ return group;
+}
+
+// Fit the complete image stack below its toolbar, including after divider drags.
+function fitImages(pane,key,selector){
+ if(uiSettings[key]!=='auto'||typeof ResizeObserver==='undefined')return;
+ const stage=pane.querySelector(selector);
+ if(!stage)return;
+ const images=[...stage.querySelectorAll('img.question')];
+ if(!images.length)return;
+ stage.classList.add('auto-fit');
+ const controls=view.querySelectorAll('[data-zoom-key="'+key+'"]');
+ const fit=()=>{
+  if(!stage.isConnected||!pane.clientHeight||!stage.clientWidth)return;
+  if(images.some(im=>!im.naturalWidth))return;
+  const top=stage.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;
+  const bottom=parseFloat(getComputedStyle(pane).paddingBottom)+
+   (stage.parentElement===pane?0:parseFloat(getComputedStyle(stage.parentElement).paddingBottom));
+  const gaps=parseFloat(getComputedStyle(stage).rowGap)*(images.length-1);
+  const available=pane.clientHeight-top-bottom-gaps;
+  // A score summary or expanded metadata can occupy the entire first screen.
+  const height=available>0?available:pane.clientHeight-bottom-gaps;
+  const ratio=images.reduce((sum,im)=>sum+im.naturalHeight/im.naturalWidth,0);
+  const width=Math.min(stage.clientWidth,Math.max(1,Math.floor(height/ratio)));
+  for(const im of images)im.style.width=width+'px';
+  for(const control of controls)control.setPercent(Math.round(width/stage.clientWidth*100));
+ };
+ let pending=false;
+ const observer=new ResizeObserver(()=>{
+  if(!stage.isConnected){observer.disconnect();return}
+  if(pending)return;
+  pending=true;
+  requestAnimationFrame(()=>{pending=false;fit()});
+ });
+ observer.observe(pane);
+ observer.observe(stage);
+ fitObservers.push(observer);
+ for(const im of images)if(!im.naturalWidth)im.addEventListener('load',fit,{once:true});
+ fit();
+}
+
 function setTogether(enabled){
  saveSettings(enabled?{together:true,quickStudy:false,splitView:true}:{together:false});
 }
@@ -132,17 +207,11 @@ function renderSettingsPanel(s){
   row.append(grp);panel.append(row);
  };
  addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],uiSettings.splitView?'on':'off',v=>{saveSettings({splitView:v==='on'});show()});
- const mkZoomRow=(label,key,val)=>{
-  const cur=clampZoom(val);
-  const zRow=E('div','','setting-row');zRow.append(E('small',label));
-  const zCtl=E('div','','zoom-controls');
-  const outBtn=button('−',()=>{saveSettings({[key]:clampZoom(cur-15)});show()},'ghost');outBtn.disabled=cur<=40;
-  const inBtn=button('+',()=>{saveSettings({[key]:clampZoom(cur+15)});show()},'ghost');inBtn.disabled=cur>=100;
-  zCtl.append(outBtn,E('span',cur>=100?'100% (최대)':cur+'%'),inBtn,button('자동맞춤',()=>{saveSettings({[key]:100});show()},'ghost'));
-  zRow.append(zCtl);panel.append(zRow);
- };
- mkZoomRow('문제 이미지 확대/축소','imageZoom',uiSettings.imageZoom);
- mkZoomRow('해설 이미지 확대/축소','expZoom',uiSettings.expZoom);
+ for(const [label,key] of [['문제 이미지 확대/축소','imageZoom'],['해설 이미지 확대/축소','expZoom']]){
+  const row=E('div','','setting-row');
+  row.append(E('small',label),zoomControls(key));
+  panel.append(row);
+ }
  if(s.mode==='study'){
   const mkToggle=(label,checked,onChange)=>{
    const row=E('label','','setting-row-inline');
@@ -192,6 +261,7 @@ function attachResizer(resizer,workspace,together){
  resizer.addEventListener('mousedown',startDrag);
 }
 function show(){
+ for(const observer of fitObservers.splice(0))observer.disconnect();
  let s=active();if(!s)return home();
  let b=records.get(s.bank);
  if(!b){
@@ -264,12 +334,7 @@ function show(){
  let qScroll=E('div','','pane-scroll question-pane');
  let qBar=E('div','','pane-toolbar');
  qBar.append(E('span','문항 '+(s.index+1)+' / '+s.ids.length+' · 원문 '+q.number+'번'));
- const qZoomVal=clampZoom(uiSettings.imageZoom);
- let qZoom=E('div','','pane-zoom');
- const qzOut=button('−',()=>{saveSettings({imageZoom:clampZoom(qZoomVal-15)});show()},'ghost');qzOut.dataset.zoom='question-out';qzOut.disabled=qZoomVal<=40;
- const qzIn=button('+',()=>{saveSettings({imageZoom:clampZoom(qZoomVal+15)});show()},'ghost');qzIn.dataset.zoom='question-in';qzIn.disabled=qZoomVal>=100;
- qZoom.append(qzOut,E('span',qZoomVal+'%'),qzIn);
- qBar.append(qZoom);
+ qBar.append(zoomControls('imageZoom','question'));
  qScroll.append(qBar);
 
  let metaDetails=E('div','','study-meta-details');metaDetails.hidden=!metaOpen;
@@ -339,13 +404,8 @@ function show(){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,'','section',resCls);
   let eBar=E('div','','exp-toolbar');
-  const eZoomVal=clampZoom(uiSettings.expZoom);
-  let eZoom=E('div','','pane-zoom');
-  const ezOut=button('−',()=>{saveSettings({expZoom:clampZoom(eZoomVal-15)});show()},'ghost');ezOut.dataset.zoom='exp-out';ezOut.disabled=eZoomVal<=40;
-  const ezIn=button('+',()=>{saveSettings({expZoom:clampZoom(eZoomVal+15)});show()},'ghost');ezIn.dataset.zoom='exp-in';ezIn.disabled=eZoomVal>=100;
-  eZoom.append(ezOut,E('span',eZoomVal+'%'),ezIn);
   if(together)eBar.append(E('strong','해설'));
-  eBar.append(eZoom);
+  eBar.append(zoomControls('expZoom','exp'));
   exp.append(eBar);
   let eStage=E('div','','exp-stage');
   if(preview&&!q.explanations.length)eStage.append(E('p','등록된 원문 해설이 없습니다.','muted'));
@@ -430,6 +490,8 @@ function show(){
  }
  view.append(side);
  view.append(renderSettingsPanel(s));
+ fitImages(qScroll,'imageZoom','.question-stage');
+ fitImages(eScroll,'expZoom','.exp-stage');
  if(shouldScroll){
   qScroll.scrollTop=0;eScroll.scrollTop=0;
   if(typeof scrollTo==='function')scrollTo(0,0);
