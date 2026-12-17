@@ -7,10 +7,11 @@ const scratchpad=(()=>{
  const ns='http://www.w3.org/2000/svg';
  function mount(pane,explanation,s,id,revealed){
   if(session!==s.id){pages.clear();session=s.id;currentKey=null}
-  const key=JSON.stringify([id,revealed]);
+  const dedicated=!explanation;
+  const key=JSON.stringify([id,revealed,dedicated]);
   if(key!==currentKey){
    currentKey=key;
-   open=!revealed&&uiSettings.scratchpad!==false;
+   open=dedicated||(!revealed&&uiSettings.scratchpad!==false);
   }
   const page=pages.get(id)||{strokes:[],cleared:null};
   pages.set(id,page);
@@ -43,7 +44,7 @@ const scratchpad=(()=>{
    undo.disabled=clear.disabled&&!page.cleared;
    undo.textContent=clear.disabled&&page.cleared?'지우기 취소':'한 획 취소';
   }
-  bar.append(toggle,clear,undo);
+  bar.append(dedicated?E('strong','필기'):toggle,clear,undo);
   pane.prepend(bar);
   pane.append(svg);
   let active=null;
@@ -69,7 +70,7 @@ const scratchpad=(()=>{
    toggle.textContent=open?(revealed?'해설 보기':'노트 끄기'):'노트 켜기';
    toggle.setAttribute('aria-pressed',String(open));
    for(const el of [clear,undo,svg])el.toggleAttribute('hidden',!open);
-   explanation.hidden=open;
+   if(!dedicated)explanation.hidden=open;
    if(open)paint();
   }
   // Store the stroke immediately. WebKit can interrupt capture before pointerup.

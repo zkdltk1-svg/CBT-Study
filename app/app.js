@@ -14,7 +14,7 @@ const msg=(t,isError=false)=>{
  if(t&&!err)msg._t=setTimeout(()=>{if(statusEl.textContent===t)statusEl.classList.remove('show')},2400);
 };
 const SETTINGS_KEY='cbt-ui-settings-v1';
-const defaultSettings=()=>({layoutMode:'auto',omrOpen:null,imageFit:'fit',imageZoom:100,expZoom:100,splitView:true,splitRatio:55,autoSwitchExpTab:true,quickStudy:false,instant:'off',autoNext:false,theme:'light'});
+const defaultSettings=()=>({layoutMode:'auto',omrOpen:null,imageFit:'fit',imageZoom:100,expZoom:100,splitView:true,splitRatio:55,autoSwitchExpTab:true,quickStudy:false,together:false,instant:'off',autoNext:false,theme:'light'});
 function loadSettings(){
  try{
   if(typeof localStorage==='undefined')return defaultSettings();
@@ -75,6 +75,12 @@ function syncHeaderMode(inStudy,focus=false){
 }
 function pick(accept,handler,multiple=false){let f=E('input');f.type='file';f.accept=accept;if(multiple)f.multiple=true;f.onchange=()=>f.files.length&&run(()=>multiple?handler([...f.files]):handler(f.files[0]));f.click()}
 const clampZoom=v=>Math.max(40,Math.min(100,Number(v)||100));
+function setTogether(enabled){
+ saveSettings(enabled?{together:true,quickStudy:false,splitView:true}:{together:false});
+}
+function setQuickStudy(enabled){
+ saveSettings(enabled?{quickStudy:true,together:false}:{quickStudy:false});
+}
 const quickChoice=(s,q)=>s.mode==='study'&&uiSettings.quickStudy&&q.type==='choice';
 function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  const slot=document.querySelector('#studyHeaderSlot'),pfill=document.querySelector('#studyProgressFill');
@@ -144,27 +150,32 @@ function renderSettingsPanel(s){
    const cb=E('input');cb.type='checkbox';cb.checked=checked;cb.onchange=()=>run(()=>onChange(cb.checked));
    row.append(cb);panel.append(row);
   };
-  mkToggle('빠른 문답 · 객관식 즉시 채점, 해설 숨김',Boolean(uiSettings.quickStudy),checked=>{saveSettings({quickStudy:checked});activeTab='question';show()});
+  mkToggle('빠른 문답 · 객관식 즉시 채점, 해설 숨김',Boolean(uiSettings.quickStudy),checked=>{setQuickStudy(checked);activeTab='question';show()});
+  mkToggle('해설 같이 보기',Boolean(uiSettings.together),checked=>{setTogether(checked);activeTab='question';show()});
   if(!uiSettings.quickStudy)mkToggle('선택 즉시 채점',Boolean(s.instant),async checked=>{saveSettings({instant:checked?'on':'off'});await change(t=>{t.instant=checked})});
   mkToggle('답안 선택 후 다음 문항 자동 이동',Boolean(uiSettings.autoNext),async checked=>{saveSettings({autoNext:checked});show()});
   if(!uiSettings.quickStudy)mkToggle('좁은 화면에서 채점 후 해설 탭 자동 전환',Boolean(uiSettings.autoSwitchExpTab),async checked=>{saveSettings({autoSwitchExpTab:checked});show()});
  }
  return panel;
 }
-function attachResizer(resizer,workspace){
+function splitSizing(together){
+ const portrait=typeof innerHeight!=='undefined'&&innerHeight>=innerWidth;
+ const setting=together?(portrait?'togetherHeight':'togetherWidth'):(portrait?'portraitRatio':'splitRatio');
+ return {portrait,setting,ratio:uiSettings[setting]||(together&&!portrait?62:55)};
+}
+function attachResizer(resizer,workspace,together){
  if(!resizer||!workspace||typeof resizer.addEventListener!=='function')return;
  const startDrag=e=>{
   e.preventDefault();
   if(resizer.classList)resizer.classList.add('dragging');
   const rect=workspace.getBoundingClientRect();
-  const portrait=innerHeight>innerWidth;
-  const setting=portrait?'portraitRatio':'splitRatio';
-  let lastRatio=uiSettings[setting]||55;
+  const {portrait,setting,ratio}=splitSizing(together);
+  let lastRatio=ratio;
   const move=ev=>{
    const offset=portrait?ev.clientY-rect.top:ev.clientX-rect.left;
    const length=portrait?rect.height:rect.width;
    if(!length||!Number.isFinite(offset))return;
-   lastRatio=Math.round(Math.max(30,Math.min(75,offset/length*100)));
+   lastRatio=Math.round(Math.max(together&&!portrait?50:30,Math.min(75,offset/length*100)));
    if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',lastRatio+'%');
   };
   const end=()=>{
@@ -204,6 +215,8 @@ function show(){
  let id=s.ids[s.index],q=questionIndex(b).byId.get(id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
  if(!q){current=null;home();msg('문항 정보를 찾을 수 없어 학습 서재로 이동했습니다.');return}
  const quick=quickChoice(s,q),splitActive=!quick&&isSplitActive();
+ const preview=s.mode==='study'&&uiSettings.together;
+ const together=splitActive&&preview;
  if(quick)activeTab='question';
  trackQuestion(s,id);
  beginQuestion(b,s);
@@ -242,7 +255,7 @@ function show(){
 
  // Split workspace
  let workspace=E('div','','split-workspace'+(splitActive?' is-split':''));
- if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',((typeof innerHeight!=='undefined'&&innerHeight>innerWidth?uiSettings.portraitRatio:uiSettings.splitRatio)||55)+'%');
+ if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',splitSizing(together).ratio+'%');
  shell.append(workspace);
 
  // Left pane: Question + fixed answer bar
@@ -302,13 +315,15 @@ function show(){
   },'primary confirm-btn');
   buttons.append(cbtn);
  }
- leftPane.append(ansBar);
- workspace.append(leftPane);
+ const reading=together?E('div','','study-pair'):leftPane;
+ if(together)reading.append(leftPane);
+ else leftPane.append(ansBar);
+ workspace.append(reading);
 
  // Resizer handle
  let resizer=E('div','','split-resizer');
  resizer.hidden=!splitActive;
- attachResizer(resizer,workspace);
+ attachResizer(resizer,workspace,together);
  workspace.append(resizer);
 
  // Right pane: Grading result + Explanation + Notes
@@ -318,7 +333,7 @@ function show(){
  if(s.done)renderScore(eScroll,s,b);
  if(quick){
   if(revealed)qBar.append(E('strong',s.results[id]));
- }else if(revealed){
+ }else if(revealed||preview){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,'','section',resCls);
   let eBar=E('div','','exp-toolbar');
@@ -327,21 +342,30 @@ function show(){
   const ezOut=button('−',()=>{saveSettings({expZoom:clampZoom(eZoomVal-15)});show()},'ghost');ezOut.dataset.zoom='exp-out';ezOut.disabled=eZoomVal<=40;
   const ezIn=button('+',()=>{saveSettings({expZoom:clampZoom(eZoomVal+15)});show()},'ghost');ezIn.dataset.zoom='exp-in';ezIn.disabled=eZoomVal>=100;
   eZoom.append(ezOut,E('span',eZoomVal+'%'),ezIn);
+  if(together)eBar.append(E('strong','해설'));
   eBar.append(eZoom);
   exp.append(eBar);
   let eStage=E('div','','exp-stage');
+  if(preview&&!q.explanations.length)eStage.append(E('p','등록된 원문 해설이 없습니다.','muted'));
   for(let path of q.explanations)picture(eStage,b,path,'원문 해설',uiSettings.expZoom,q.explanations);
   exp.append(eStage);
-  if(q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result)},s.results[id]===result?'selected':''));exp.append(srow)}
-  attemptLog(eScroll,b,s,q);
+  if(revealed&&q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result)},s.results[id]===result?'selected':''));exp.append(srow)}
+  if(revealed)attemptLog(eScroll,b,s,q);
  }else{
   let ph=E('div','','exp-placeholder');
   ph.textContent=s.mode==='exam'?'모의시험 진행 중입니다. 제출 후 정답과 해설이 표시됩니다.':'답안을 선택하고 정답을 확인하면 이곳에 채점 결과와 해설이 표시됩니다.';
   eScroll.append(ph);
  }
  rightPane.append(eScroll);
- if(!quick)workspace.append(rightPane);
- if(splitActive)scratchpad.mount(rightPane,eScroll,s,id,revealed);
+ if(together){
+  reading.append(rightPane,ansBar);
+  const paper=E('div','','split-right study-paper');
+  workspace.append(paper);
+  scratchpad.mount(paper,null,s,id,revealed);
+ }else{
+  if(!quick)workspace.append(rightPane);
+  if(splitActive)scratchpad.mount(rightPane,eScroll,s,id,revealed);
+ }
 
  // Global fixed bottom footer bar
  let footerBar=E('div','','study-footer-bar');

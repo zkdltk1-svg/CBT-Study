@@ -237,9 +237,16 @@ function home(){
   const gradingGroup=optionGroup('instant','채점 방식');
   const instant=addCheckbox(gradingGroup,'instant','1','선택 즉시 정답 확인');
   const quick=addCheckbox(gradingGroup,'quick','1','빠른 문답 (객관식 · 해설 없이 즉시 채점)');
+  const together=addCheckbox(gradingGroup,'together','1','해설 같이 보기');
+  together.checked=Boolean(uiSettings.together);
+  together.onchange=()=>{
+   setTogether(together.checked);
+   quick.checked=uiSettings.quickStudy;
+   syncQuick();
+  };
   const syncQuick=()=>{instant.disabled=quick.checked;instant.checked=quick.checked||uiSettings.instant==='on'};
   quick.checked=Boolean(uiSettings.quickStudy);
-  quick.onchange=()=>{saveSettings({quickStudy:quick.checked});syncQuick()};
+  quick.onchange=()=>{setQuickStudy(quick.checked);together.checked=uiSettings.together;syncQuick()};
   syncQuick();
   instant.onchange=()=>saveSettings({instant:instant.checked?'on':'off'});
   async function start(mode,suggested=null){
