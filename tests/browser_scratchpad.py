@@ -1,0 +1,79 @@
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+import shutil
+
+app = Path(__file__).resolve().parents[1] / "app"
+handler = partial(SimpleHTTPRequestHandler, directory=str(app))
+with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+    Thread(target=server.serve_forever, daemon=True).start()
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    page = browser.new_page(viewport=dict(width=960, height=1280), has_touch=True)
+    page.set_default_timeout(3500)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.goto(f"http://127.0.0.1:{server.server_port}/")
+    page.evaluate("async()=>{await queue; await loadZip(await (await fetch('sample.zip')).blob())}")
+
+    def click(label):
+        page.get_by_text(label, exact=True).first.click()
+        page.evaluate("queue")
+
+    click("학습 시작")
+    paper = page.locator(".scratch-paper")
+    expect(paper).to_be_visible()
+    left = page.locator(".split-left")
+    right = page.locator(".split-right")
+    assert right.bounding_box()["y"] > left.bounding_box()["y"] + 300
+    handle = page.locator(".split-resizer").bounding_box()
+    page.mouse.move(300, handle["y"] + 6)
+    page.mouse.down()
+    page.mouse.move(300, handle["y"] - 80)
+    page.mouse.up()
+    assert right.bounding_box()["y"] < handle["y"]
+    box = paper.bounding_box()
+    y = box["y"] + 55
+    page.touchscreen.tap(100, y)
+    lines = paper.locator("polyline")
+    expect(lines).to_have_count(0)
+    cdp = page.context.new_cdp_session(page)
+    for event, x in [("mousePressed", 90), ("mouseMoved", 150), ("mouseReleased", 200)]:
+        cdp.send("Input.dispatchMouseEvent", dict(type=event, x=x, y=y, button="left",
+                 buttons=int(event != "mouseReleased"), pointerType="pen"))
+    expect(lines).to_have_count(1)
+    page.set_viewport_size(dict(width=1280, height=960))
+    page.wait_for_timeout(300)
+    assert right.bounding_box()["x"] > 300
+    expect(lines).to_have_count(1)
+    click("노트 끄기")
+    expect(paper).to_be_hidden()
+    click("노트 켜기")
+    expect(lines).to_have_count(1)
+    click("1번")
+    expect(lines).to_have_count(1)
+    click("정답 확인")
+    expect(paper).to_be_hidden()
+    expect(page.locator(".exp-box")).to_be_visible()
+    click("노트 켜기")
+    expect(lines).to_have_count(1)
+    click("지우개")
+    line = lines.evaluate("el => el.getBoundingClientRect().toJSON()")
+    page.mouse.click(line["x"] + 10, line["y"] + 4)
+    expect(lines).to_have_count(0)
+    click("펜슬")
+    box = paper.bounding_box()
+    page.mouse.click(box["x"] + 50, box["y"] + 50)
+    expect(lines).to_have_count(1)
+    click("한 획 취소")
+    expect(lines).to_have_count(0)
+    click("해설 보기")
+    click("다음 →")
+    expect(paper).to_be_visible()
+    click("노트 끄기")
+    expect(paper).to_be_hidden()
+    assert not errors, errors
+    browser.close()
+    server.shutdown()

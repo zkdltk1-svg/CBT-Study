@@ -157,20 +157,24 @@ function attachResizer(resizer,workspace){
   e.preventDefault();
   if(resizer.classList)resizer.classList.add('dragging');
   const rect=workspace.getBoundingClientRect();
-  let lastRatio=uiSettings.splitRatio||55;
+  const portrait=innerHeight>innerWidth;
+  const setting=portrait?'portraitRatio':'splitRatio';
+  let lastRatio=uiSettings[setting]||55;
   const move=ev=>{
-   const cx=ev.clientX??(ev.touches?.[0]?.clientX);
-   if(cx===undefined||!rect.width)return;
-   lastRatio=Math.round(Math.max(30,Math.min(75,((cx-rect.left)/rect.width)*100)));
+   const offset=portrait?ev.clientY-rect.top:ev.clientX-rect.left;
+   const length=portrait?rect.height:rect.width;
+   if(!length||!Number.isFinite(offset))return;
+   lastRatio=Math.round(Math.max(30,Math.min(75,offset/length*100)));
    if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',lastRatio+'%');
   };
   const end=()=>{
    if(resizer.classList)resizer.classList.remove('dragging');
    removeEventListener('pointermove',move);removeEventListener('pointerup',end);
    removeEventListener('mousemove',move);removeEventListener('mouseup',end);
-   saveSettings({splitRatio:lastRatio});
+   removeEventListener('pointercancel',end);
+   saveSettings({[setting]:lastRatio});
   };
-  addEventListener('pointermove',move);addEventListener('pointerup',end);
+  addEventListener('pointercancel',end);addEventListener('pointermove',move);addEventListener('pointerup',end);
   addEventListener('mousemove',move);addEventListener('mouseup',end);
  };
  resizer.addEventListener('pointerdown',startDrag);
@@ -238,7 +242,7 @@ function show(){
 
  // Split workspace
  let workspace=E('div','','split-workspace'+(splitActive?' is-split':''));
- if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',(uiSettings.splitRatio||55)+'%');
+ if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',((typeof innerHeight!=='undefined'&&innerHeight>innerWidth?uiSettings.portraitRatio:uiSettings.splitRatio)||55)+'%');
  shell.append(workspace);
 
  // Left pane: Question + fixed answer bar
@@ -337,6 +341,7 @@ function show(){
  }
  rightPane.append(eScroll);
  if(!quick)workspace.append(rightPane);
+ if(splitActive)scratchpad.mount(rightPane,eScroll,s,id,revealed);
 
  // Global fixed bottom footer bar
  let footerBar=E('div','','study-footer-bar');

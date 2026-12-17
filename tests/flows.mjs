@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
 class Element {
  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.validity={valid:true};this.value='';this.textContent=''}
+ setAttribute(name,value){this[name]=String(value)}
  append(...items){this.children.push(...items)}
  replaceChildren(...items){this.children=items}
  click(){if(!this.disabled)return this.onclick?.()}
