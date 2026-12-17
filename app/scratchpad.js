@@ -2,7 +2,7 @@
 
 // Temporary scratch work belongs to the current study session, never to a bank.
 const scratchpad=(()=>{
- let observer, session, currentKey, open=false, erasing=false;
+ let observer, session, currentKey, open=false;
  const pages=new Map();
  const ns='http://www.w3.org/2000/svg';
  function mount(pane,explanation,s,id,revealed){
@@ -11,10 +11,9 @@ const scratchpad=(()=>{
   if(key!==currentKey){
    currentKey=key;
    open=!revealed&&uiSettings.scratchpad!==false;
-   erasing=false;
   }
-  const strokes=pages.get(id)||[];
-  pages.set(id,strokes);
+  const page=pages.get(id)||{strokes:[],cleared:null};
+  pages.set(id,page);
   const bar=E('div','','scratch-tools');
   const svg=document.createElementNS(ns,'svg');
   svg.classList.add('scratch-paper');
@@ -25,10 +24,26 @@ const scratchpad=(()=>{
    if(!revealed)saveSettings({scratchpad:open});
    sync();
   },'ghost');
-  const pen=button('펜슬',()=>{erasing=false;sync()},'ghost');
-  const erase=button('지우개',()=>{erasing=true;sync()},'ghost');
-  const undo=button('한 획 취소',()=>{strokes.pop();paint()},'ghost');
-  bar.append(toggle,pen,erase,undo);
+  const clear=button('모두 지우기',()=>{
+   if(!page.strokes.length)return;
+   page.cleared=page.strokes;
+   page.strokes=[];
+   paint();
+  },'ghost');
+  const undo=button('한 획 취소',()=>{
+   if(page.strokes.length)page.strokes.pop();
+   else if(page.cleared){
+    page.strokes=page.cleared;
+    page.cleared=null;
+   }
+   paint();
+  },'ghost');
+  function updateTools(){
+   clear.disabled=!page.strokes.length;
+   undo.disabled=clear.disabled&&!page.cleared;
+   undo.textContent=clear.disabled&&page.cleared?'지우기 취소':'한 획 취소';
+  }
+  bar.append(toggle,clear,undo);
   pane.prepend(bar);
   pane.append(svg);
   let active=null;
@@ -42,21 +57,19 @@ const scratchpad=(()=>{
    active=null;
    svg.replaceChildren();
    let width=1,height=1;
-   for(const points of strokes){
+   for(const points of page.strokes){
     lineFor(points);
     for(const [x,y] of points){width=Math.max(width,x+3);height=Math.max(height,y+3)}
    }
    // Keep handwriting proportions through rotation, only scaling down when needed.
    svg.setAttribute('viewBox','0 0 '+Math.max(width,svg.clientWidth)+' '+Math.max(height,svg.clientHeight));
-   undo.disabled=!strokes.length;
+   updateTools();
   }
   function sync(){
    toggle.textContent=open?(revealed?'해설 보기':'노트 끄기'):'노트 켜기';
    toggle.setAttribute('aria-pressed',String(open));
-   for(const el of [pen,erase,undo,svg])el.toggleAttribute('hidden',!open);
+   for(const el of [clear,undo,svg])el.toggleAttribute('hidden',!open);
    explanation.hidden=open;
-   pen.setAttribute('aria-pressed',String(!erasing));
-   erase.setAttribute('aria-pressed',String(erasing));
    if(open)paint();
   }
   // Store the stroke immediately. WebKit can interrupt capture before pointerup.
@@ -78,8 +91,8 @@ const scratchpad=(()=>{
     active.line.points.appendItem(p);
    }
    if(!points.length){
-    strokes.push(points);
-    undo.disabled=false;
+    page.strokes.push(points);
+    updateTools();
     // A one-point polyline is invisible. Give short taps a round cap.
     append(x+0.01,y);
    }
@@ -100,26 +113,13 @@ const scratchpad=(()=>{
    finish();
    const selection=window.getSelection();
    if(selection?.anchorNode?.parentElement?.closest('.study-footer-bar,.pane-answer-bar'))selection.removeAllRanges();
-   if(erasing){
-    // Allow a 10 CSS pixel margin around thin strokes, including single dots.
-    const matrix=svg.getScreenCTM();
-    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
-    const index=strokes.findLastIndex(points=>points.some(([x,y],i)=>{
-     const [a,b]=points[i-1]||points[i];
-     const dx=x-a,dy=y-b;
-     const t=Math.max(0,Math.min(1,((point.x-a)*dx+(point.y-b)*dy)/(dx*dx+dy*dy||1)));
-     return Math.hypot(point.x-a-t*dx,point.y-b-t*dy)*matrix.a<=10;
-    }));
-    if(index>=0){strokes.splice(index,1);paint()}
-    return;
-   }
    begin(e,e.pointerId);
    if(e.isTrusted&&!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId);
   };
   svg.onpointermove=e=>{
    if(active?.id!==e.pointerId){
     // Recover contact after capture loss without joining separate strokes.
-    if(active||erasing||e.pointerType!=='pen'||!(e.buttons&1))return;
+    if(active||e.pointerType!=='pen'||!(e.buttons&1))return;
     begin(e,e.pointerId);
    }
    for(const event of e.getCoalescedEvents?.()||[])sample(event);
@@ -145,9 +145,9 @@ const scratchpad=(()=>{
     if(t.touchType!=='stylus')continue;
     if(e.type==='touchstart'){
      stylus=t.identifier;
-     if(!active&&!erasing)begin(t,'stylus');
+     if(!active)begin(t,'stylus');
     }else if(t.identifier===stylus){
-     if(e.type==='touchmove'&&!erasing){
+     if(e.type==='touchmove'){
       if(!active)begin(t,'stylus');
       else if(active.id==='stylus')sample(t);
      }else if(e.type==='touchend'||e.type==='touchcancel'){
