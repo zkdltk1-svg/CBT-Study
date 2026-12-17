@@ -47,7 +47,45 @@ const scratchpad=(()=>{
   bar.append(dedicated?E('strong','필기'):toggle,clear,undo);
   pane.prepend(bar);
   pane.append(svg);
-  let active=null;
+  let active=null, tap=null;
+  undo.title='필기 영역을 두 손가락으로 짧게 탭해도 실행 취소됩니다.';
+  function trackTap(e){
+   if(!e.touches||active||stylus!==null||e.type==='touchcancel'||e.touches.length>2){
+    tap=null;
+    return;
+   }
+   const changed=Array.from(e.changedTouches);
+   if(e.type==='touchstart'&&e.touches.length===changed.length){
+    tap={start:e.timeStamp,points:new Map()};
+   }
+   if(!tap)return;
+   const elapsed=e.timeStamp-tap.start;
+   if(elapsed>300||(e.type==='touchstart'&&elapsed>130)){
+    tap=null;
+    return;
+   }
+   for(const t of changed){
+    if(t.touchType==='stylus'||t.radiusX>35||t.radiusY>35){
+     tap=null;
+     return;
+    }
+    if(e.type==='touchstart'){
+     if(tap.points.size>=2){tap=null;return}
+     tap.points.set(t.identifier,{x:t.clientX,y:t.clientY});
+    }
+    const origin=tap.points.get(t.identifier);
+    if(!origin||Math.hypot(t.clientX-origin.x,t.clientY-origin.y)>12){
+     tap=null;
+     return;
+    }
+   }
+   // Both fingers must overlap on the paper and lift before one undo fires.
+   if(e.type==='touchend'&&!e.touches.length){
+    const pair=tap.points.size===2;
+    tap=null;
+    if(pair&&!undo.disabled)undo.click();
+   }
+  }
   function lineFor(points){
    const line=document.createElementNS(ns,'polyline');
    line.setAttribute('points',points.join(' '));
@@ -75,6 +113,7 @@ const scratchpad=(()=>{
   }
   // Store the stroke immediately. WebKit can interrupt capture before pointerup.
   function begin(e,pointerId){
+   tap=null;
    const points=[];
    active={id:pointerId,line:lineFor([]),points,inverse:svg.getScreenCTM().inverse()};
    sample(e);
@@ -142,6 +181,7 @@ const scratchpad=(()=>{
   let stylus=null;
   function touch(e){
    if(e.cancelable)e.preventDefault();
+   trackTap(e);
    for(const t of e.changedTouches){
     if(t.touchType!=='stylus')continue;
     if(e.type==='touchstart'){

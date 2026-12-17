@@ -93,6 +93,30 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     click("모두 지우기")
     expect(lines).to_have_count(0)
     expect(page.get_by_text("모두 지우기", exact=True)).to_be_disabled()
+    def gesture(count=2, move=False, hold=False):
+        points = [dict(id=i, x=box["x"]+60+i*45, y=box["y"]+100) for i in range(count)]
+        def send(kind, contacts):
+            cdp.send("Input.dispatchTouchEvent", dict(type=kind, touchPoints=contacts))
+        send("touchStart", points)
+        if move:
+            points[0]["x"] += 34
+            send("touchMove", points)
+        if hold:
+            page.wait_for_timeout(360)
+        send("touchEnd", [])
+        page.evaluate("queue")
+
+    gesture()
+    expect(lines).to_have_count(2)
+    gesture(count=1)
+    gesture(count=3)
+    gesture(move=True)
+    gesture(hold=True)
+    expect(lines).to_have_count(2)
+    gesture()
+    expect(lines).to_have_count(1)
+    page.mouse.click(box["x"] + 50, box["y"] + 50)
+    click("모두 지우기")
     click("지우기 취소")
     expect(lines).to_have_count(2)
     click("한 획 취소")

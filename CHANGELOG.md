@@ -61,3 +61,7 @@
 ## 해설 같이 보기 전용 읽기 화면
 - 답안 선택·주관식 입력·채점·제출 버튼을 제외하고 문제와 해설이 필기 영역 앞까지 채워지도록 변경했습니다. 일반 학습과 모의시험은 기존 동작을 유지합니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 세로·가로·좁은 화면, 숫자 키 무응답, 필기 유지와 모의시험 답안란을 확인했습니다. iPad 실기기 검증은 남았습니다.
+
+## 풀이 노트 두 손가락 탭
+- 필기 영역을 두 손가락으로 짧게 탭하면 실행 취소 버튼과 같은 동작을 합니다. 펜 사용 중이거나 접촉 면적이 큰 경우, 이동 또는 장시간 터치에는 동작하지 않도록 제한했습니다.
+- `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 한 획 취소, 모두 지우기 복구와 한 손가락·세 손가락·이동·길게 누르기 제외를 확인했습니다. iPad 실기기에서 제스처 감도 확인이 남았습니다.
