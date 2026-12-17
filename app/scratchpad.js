@@ -47,44 +47,47 @@ const scratchpad=(()=>{
   bar.append(dedicated?E('strong','필기'):toggle,clear,undo);
   pane.prepend(bar);
   pane.append(svg);
-  let active=null, tap=null;
-  undo.title='필기 영역을 두 손가락으로 짧게 탭해도 실행 취소됩니다.';
-  function trackTap(e){
-   if(!e.touches||active||stylus!==null||e.type==='touchcancel'||e.touches.length>2){
-    tap=null;
+  let active=null;
+  undo.title='두 손가락으로 짧게 탭하면 실행 취소됩니다.';
+  // Track contacts on the paper, independent of touches already resting on the screen.
+  // Safari can send both event families. Completing either consumes both candidates.
+  const taps=new Map();
+  function contact(source,phase,id,point,time){
+   if(active||stylus!==null||point.touchType==='stylus'){
+    taps.clear();
     return;
    }
-   const changed=Array.from(e.changedTouches);
-   if(e.type==='touchstart'&&e.touches.length===changed.length){
-    tap={start:e.timeStamp,points:new Map()};
-   }
-   if(!tap)return;
-   const elapsed=e.timeStamp-tap.start;
-   if(elapsed>300||(e.type==='touchstart'&&elapsed>130)){
-    tap=null;
-    return;
-   }
-   for(const t of changed){
-    if(t.touchType==='stylus'||t.radiusX>35||t.radiusY>35){
-     tap=null;
+   let tap=taps.get(source);
+   if(phase==='start'){
+    if(!tap||time-tap.start>400){
+     tap={start:time, fingers:new Map(), invalid:false};
+     taps.set(source,tap);
+    }
+    if(time-tap.start>210||tap.fingers.size>=2||tap.fingers.has(id)){
+     tap.invalid=true;
      return;
     }
-    if(e.type==='touchstart'){
-     if(tap.points.size>=2){tap=null;return}
-     tap.points.set(t.identifier,{x:t.clientX,y:t.clientY});
-    }
-    const origin=tap.points.get(t.identifier);
-    if(!origin||Math.hypot(t.clientX-origin.x,t.clientY-origin.y)>12){
-     tap=null;
-     return;
-    }
+    tap.fingers.set(id,{x:point.clientX,y:point.clientY});
    }
-   // Both fingers must overlap on the paper and lift before one undo fires.
-   if(e.type==='touchend'&&!e.touches.length){
-    const pair=tap.points.size===2;
-    tap=null;
-    if(pair&&!undo.disabled)undo.click();
-   }
+   const origin=tap?.fingers.get(id);
+   if(!origin)return;
+   if(phase==='cancel'||time-tap.start>400||
+      Math.hypot(point.clientX-origin.x,point.clientY-origin.y)>18)tap.invalid=true;
+   if(phase!=='end'&&phase!=='cancel')return;
+   origin.up=true;
+   if([...tap.fingers.values()].some(f=>!f.up))return;
+   taps.delete(source);
+   if(tap.invalid||tap.fingers.size!==2||undo.disabled)return;
+   taps.clear();
+   undo.click();
+   undo.animate?.([{opacity:0.35},{opacity:1}],{duration:220});
+  }
+  for(const [type,phase] of Object.entries({
+   pointerdown:'start',pointermove:'move',pointerup:'end',pointercancel:'cancel'
+  })){
+   svg.addEventListener(type,e=>{
+    if(e.pointerType==='touch')contact('pointer',phase,e.pointerId,e,e.timeStamp);
+   });
   }
   function lineFor(points){
    const line=document.createElementNS(ns,'polyline');
@@ -113,7 +116,7 @@ const scratchpad=(()=>{
   }
   // Store the stroke immediately. WebKit can interrupt capture before pointerup.
   function begin(e,pointerId){
-   tap=null;
+   taps.clear();
    const points=[];
    active={id:pointerId,line:lineFor([]),points,inverse:svg.getScreenCTM().inverse()};
    sample(e);
@@ -181,9 +184,12 @@ const scratchpad=(()=>{
   let stylus=null;
   function touch(e){
    if(e.cancelable)e.preventDefault();
-   trackTap(e);
+
    for(const t of e.changedTouches){
-    if(t.touchType!=='stylus')continue;
+    if(t.touchType!=='stylus'){
+     contact('touch',e.type.slice(5),t.identifier,t,e.timeStamp);
+     continue;
+    }
     if(e.type==='touchstart'){
      stylus=t.identifier;
      if(!active)begin(t,'stylus');

@@ -65,3 +65,7 @@
 ## 풀이 노트 두 손가락 탭
 - 필기 영역을 두 손가락으로 짧게 탭하면 실행 취소 버튼과 같은 동작을 합니다. 펜 사용 중이거나 접촉 면적이 큰 경우, 이동 또는 장시간 터치에는 동작하지 않도록 제한했습니다.
 - `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 한 획 취소, 모두 지우기 복구와 한 손가락·세 손가락·이동·길게 누르기 제외를 확인했습니다. iPad 실기기에서 제스처 감도 확인이 남았습니다.
+
+## 두 손가락 탭 인식 보완
+- 노트 위 접촉을 개별 추적하고, 먼저 대고 있던 손과 시차가 있는 두 손가락 탭을 구분합니다. 포인터와 터치 이벤트를 모두 지원하며 한 번만 실행합니다.
+- 기존 코드에서 먼저 손을 댄 뒤 155ms 간격으로 두 손가락을 올리는 테스트가 실패했습니다. 수정 후 `python tests/browser_scratchpad.py`, `python tests/browser_together.py`, `node tests/flows.mjs` 통과. iPad 실기기의 인식률 확인은 남았습니다.

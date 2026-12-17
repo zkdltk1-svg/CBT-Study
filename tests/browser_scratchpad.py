@@ -102,7 +102,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
             points[0]["x"] += 34
             send("touchMove", points)
         if hold:
-            page.wait_for_timeout(360)
+            page.wait_for_timeout(500)
         send("touchEnd", [])
         page.evaluate("queue")
 
@@ -113,7 +113,30 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     gesture(move=True)
     gesture(hold=True)
     expect(lines).to_have_count(2)
+    # Chromium sends both pointer and touch events. Only one stroke should disappear.
     gesture()
+    expect(lines).to_have_count(1)
+    page.mouse.click(box["x"]+50, box["y"]+70)
+    # Resting hand followed by two staggered finger contacts.
+    def touch(kind, ids):
+        cdp.send("Input.dispatchTouchEvent", dict(type=kind, touchPoints=[
+            dict(id=i, x=box["x"]+50+i*45, y=box["y"]+100) for i in ids]))
+    touch("touchStart", [1])
+    page.wait_for_timeout(450)
+    touch("touchStart", [1, 2])
+    page.wait_for_timeout(155)
+    touch("touchStart", [1, 2, 3])
+    touch("touchEnd", [])
+    expect(lines).to_have_count(1)
+    page.mouse.click(box["x"]+50, box["y"]+70)
+    # Pointer-only input, including separate finger releases.
+    paper.evaluate("""svg=>{
+      for(const [type,id] of [['pointerdown',4],['pointerdown',5],
+                            ['pointerup',4],['pointerup',5]]){
+        svg.dispatchEvent(new PointerEvent(type,{pointerType:'touch',pointerId:id,
+          clientX:id*50,clientY:180}));
+      }
+    }""")
     expect(lines).to_have_count(1)
     page.mouse.click(box["x"] + 50, box["y"] + 50)
     click("모두 지우기")
