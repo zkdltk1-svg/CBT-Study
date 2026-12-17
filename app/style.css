@@ -1773,3 +1773,13 @@ details.tax-round > summary::-webkit-details-marker{display:none}
 }
 .scratch-paper polyline { fill:none; stroke:var(--ink); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
 .split-right [hidden] { display:none!important; }
+
+/* Resting a hand on the counter must not start iPad text selection. */
+body.in-study :is(.study-footer-bar,.pane-answer-bar,.scratch-tools,.pane-toolbar,.study-header),
+body.in-study :is(.study-footer-bar,.pane-answer-bar,.scratch-tools,.pane-toolbar,.study-header) :not(input,textarea){
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:text; }
+.scratch-paper polyline { pointer-events:none; }

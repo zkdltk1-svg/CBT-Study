@@ -39,6 +39,34 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     page.touchscreen.tap(100, y)
     lines = paper.locator("polyline")
     expect(lines).to_have_count(0)
+    assert page.locator(".sf-progress").evaluate("el=>getComputedStyle(el).userSelect") == "none"
+    # Reproduce a pointer cancellation while a Pencil and palm are on the glass.
+    paper.evaluate("""svg=>{
+      const {left,top}=svg.getBoundingClientRect();
+      const point=x=>({clientX:left+x,clientY:top+30});
+      const pointer=(type,x)=>svg.dispatchEvent(new PointerEvent(type,{
+        ...point(x),pointerType:'pen',pointerId:9,buttons:1,cancelable:true
+      }));
+      const touch=(type,x)=>{
+        const e=new Event(type,{cancelable:true});
+        e.changedTouches=[{touchType:'direct',identifier:1,...point(400)},
+                          {touchType:'stylus',identifier:2,...point(x)}];
+        svg.dispatchEvent(e);
+      };
+      pointer('pointerdown',20);
+      touch('touchstart',20);
+      pointer('pointermove',40);
+      pointer('pointercancel',40);
+      touch('touchmove',80);
+      touch('touchend',100);
+      pointer('pointerdown',120);
+      pointer('lostpointercapture',120);
+    }""")
+    expect(lines).to_have_count(2)
+    assert 78 < lines.first.evaluate("line=>line.getBBox().width") < 82
+    click("한 획 취소")
+    click("한 획 취소")
+    expect(lines).to_have_count(0)
     cdp = page.context.new_cdp_session(page)
     for event, x in [("mousePressed", 90), ("mouseMoved", 150), ("mouseReleased", 200)]:
         cdp.send("Input.dispatchMouseEvent", dict(type=event, x=x, y=y, button="left",

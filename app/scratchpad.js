@@ -14,6 +14,7 @@ const scratchpad=(()=>{
    erasing=false;
   }
   const strokes=pages.get(id)||[];
+  pages.set(id,strokes);
   const bar=E('div','','scratch-tools');
   const svg=document.createElementNS(ns,'svg');
   svg.classList.add('scratch-paper');
@@ -58,18 +59,47 @@ const scratchpad=(()=>{
    erase.setAttribute('aria-pressed',String(erasing));
    if(open)paint();
   }
+  // Store the stroke immediately. WebKit can interrupt capture before pointerup.
+  function begin(e,pointerId){
+   const points=[];
+   active={id:pointerId,line:lineFor([]),points,inverse:svg.getScreenCTM().inverse()};
+   sample(e);
+  }
   function sample(e){
-   const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-   const x=Math.round(point.x),y=Math.round(point.y);
+   const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(active.inverse);
    if(x<0||y<0||x>svg.viewBox.baseVal.width||y>svg.viewBox.baseVal.height)return;
-   active.points.push([x,y]);
-   const p=svg.createSVGPoint();
-   p.x=x;p.y=y;
-   active.line.points.appendItem(p);
+   const points=active.points;
+   const last=points.at(-1);
+   if(last&&last[0]===x&&last[1]===y)return;
+   function append(px,py){
+    points.push([px,py]);
+    const p=svg.createSVGPoint();
+    p.x=px;p.y=py;
+    active.line.points.appendItem(p);
+   }
+   if(!points.length){
+    strokes.push(points);
+    undo.disabled=false;
+    // A one-point polyline is invisible. Give short taps a round cap.
+    append(x+0.01,y);
+   }
+   append(x,y);
+  }
+  function finish(){
+   if(active&&!active.points.length)active.line.remove();
+   active=null;
   }
   svg.onpointerdown=e=>{
-   if(active||!['pen','mouse'].includes(e.pointerType)||e.button!==0)return;
+   if(!['pen','mouse'].includes(e.pointerType)||e.button!==0)return;
    e.preventDefault();
+   if(active?.id==='stylus'){
+    active.id=e.pointerId;
+    sample(e);
+    return;
+   }
+   finish();
+   const selection=window.getSelection();
+   if(selection?.anchorNode?.parentElement?.closest('.study-footer-bar,.pane-answer-bar'))selection.removeAllRanges();
    if(erasing){
     // Allow a 10 CSS pixel margin around thin strokes, including single dots.
     const matrix=svg.getScreenCTM();
@@ -83,28 +113,57 @@ const scratchpad=(()=>{
     if(index>=0){strokes.splice(index,1);paint()}
     return;
    }
-   svg.setPointerCapture(e.pointerId);
-   active={id:e.pointerId,line:lineFor([]),points:[]};
-   sample(e);
+   begin(e,e.pointerId);
+   if(e.isTrusted&&!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId);
   };
   svg.onpointermove=e=>{
-   if(active?.id!==e.pointerId)return;
-   const samples=e.getCoalescedEvents?.();
-   for(const event of samples?.length?samples:[e])sample(event);
+   if(active?.id!==e.pointerId){
+    // Recover contact after capture loss without joining separate strokes.
+    if(active||erasing||e.pointerType!=='pen'||!(e.buttons&1))return;
+    begin(e,e.pointerId);
+   }
+   for(const event of e.getCoalescedEvents?.()||[])sample(event);
+   sample(e);
   };
   svg.onpointerup=e=>{
    if(active?.id!==e.pointerId)return;
    sample(e);
-   if(active.points.length){
-    strokes.push(active.points);
-    pages.set(id,strokes);
-   }
-   active=null;
-   undo.disabled=!strokes.length;
+   finish();
   };
   svg.onlostpointercapture=svg.onpointercancel=e=>{
-   if(active?.id===e.pointerId)paint();
+   if(active?.id!==e.pointerId)return;
+   if(stylus!==null&&e.pointerType==='pen')active.id='stylus';
+   else finish();
   };
+
+  // WebKit can still deliver stylus touches after cancelling the pointer stream.
+  // Use them only when the pointer stream is missing, never for palm contacts.
+  let stylus=null;
+  function touch(e){
+   if(e.cancelable)e.preventDefault();
+   for(const t of e.changedTouches){
+    if(t.touchType!=='stylus')continue;
+    if(e.type==='touchstart'){
+     stylus=t.identifier;
+     if(!active&&!erasing)begin(t,'stylus');
+    }else if(t.identifier===stylus){
+     if(e.type==='touchmove'&&!erasing){
+      if(!active)begin(t,'stylus');
+      else if(active.id==='stylus')sample(t);
+     }else if(e.type==='touchend'||e.type==='touchcancel'){
+      if(active?.id==='stylus'){
+       if(e.type==='touchend')sample(t);
+       finish();
+      }
+      stylus=null;
+     }
+    }
+   }
+  }
+  for(const type of ['touchstart','touchmove','touchend','touchcancel']){
+   svg.addEventListener(type,touch,{passive:false});
+  }
+  svg.oncontextmenu=e=>e.preventDefault();
   sync();
   // Parent is attached after mount. Refit when the divider moves.
   observer?.disconnect();
