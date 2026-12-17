@@ -46,15 +46,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert page.evaluate("!Object.keys(active().answers).length")
     expect(paper.locator("polyline")).to_have_count(1)
     expect(exp).to_be_visible()
-    for width, height in [(1280, 960), (1024, 768), (960, 1280)]:
+    for width, height in [(1280, 830), (1280, 960), (1024, 768), (960, 1280)]:
         page.set_viewport_size(dict(width=width, height=height))
         page.wait_for_timeout(300)
         expect(controls).to_have_count(0)
         a, b, c = [el.bounding_box() for el in (q, solution, paper)]
-        assert a["x"] < b["x"] and abs(a["y"]-b["y"]) < 2
         if width > height:
+            assert abs(a["x"]-b["x"]) < 1
+            assert abs(a["y"]+a["height"]-b["y"]) < 1
+            assert abs(a["height"]-b["height"]) < 1
+            assert abs(a["width"]-width*.67) < 2
             assert c["x"] >= b["x"]+b["width"]-1
+            assert c["height"] > a["height"]*1.6
+            assert abs(c["y"]+c["height"]-b["y"]-b["height"]) < 2
         else:
+            assert a["x"] < b["x"] and abs(a["y"]-b["y"]) < 2
             assert c["width"] > width*.9 and c["y"] >= b["y"]+b["height"]
         expect(paper.locator("polyline")).to_have_count(1)
     click("다음 →")

@@ -160,8 +160,8 @@ function renderSettingsPanel(s){
 }
 function splitSizing(together){
  const portrait=typeof innerHeight!=='undefined'&&innerHeight>=innerWidth;
- const setting=together?(portrait?'togetherHeight':'togetherWidth'):(portrait?'portraitRatio':'splitRatio');
- return {portrait,setting,ratio:uiSettings[setting]||(together&&!portrait?62:55)};
+ const setting=together?(portrait?'togetherHeight':'stackedReadingWidth'):(portrait?'portraitRatio':'splitRatio');
+ return {portrait,setting,ratio:uiSettings[setting]||(together&&!portrait?67:55)};
 }
 function attachResizer(resizer,workspace,together){
  if(!resizer||!workspace||typeof resizer.addEventListener!=='function')return;

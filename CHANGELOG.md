@@ -69,3 +69,7 @@
 ## 두 손가락 탭 인식 보완
 - 노트 위 접촉을 개별 추적하고, 먼저 대고 있던 손과 시차가 있는 두 손가락 탭을 구분합니다. 포인터와 터치 이벤트를 모두 지원하며 한 번만 실행합니다.
 - 기존 코드에서 먼저 손을 댄 뒤 155ms 간격으로 두 손가락을 올리는 테스트가 실패했습니다. 수정 후 `python tests/browser_scratchpad.py`, `python tests/browser_together.py`, `node tests/flows.mjs` 통과. iPad 실기기의 인식률 확인은 남았습니다.
+
+## 해설 같이 보기 가로 배치
+- 왼쪽 67%에 문제와 해설을 위아래 같은 높이로 두고 오른쪽에는 필기장을 배치합니다. 세로 배치는 유지하며 가로 분할 너비는 이전 3열 배치와 별도로 저장합니다.
+- `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 1280×830, 1280×960, 1024×768 가로 배치와 960×1280 세로 전환, 필기 유지를 확인했습니다. iPad 실기기 확인은 남았습니다.
