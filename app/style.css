@@ -1784,23 +1784,18 @@ body.in-study :is(.study-footer-bar,.pane-answer-bar,.scratch-tools,.pane-toolba
 body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:text; }
 .scratch-paper polyline { pointer-events:none; }
 
-/* The question and explanation share an answer row. The outer split
+/* The outer split
    keeps the notebook beside them in landscape and below in portrait. */
 .study-pair {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-rows:minmax(0,1fr) auto;
+  grid-template-rows:minmax(0,1fr);
   min-height:0; min-width:0;
   background:var(--surface);
 }
 .study-pair .split-right { border-left:1px solid var(--line); }
-.study-pair .pane-answer-bar { grid-column:1/-1; min-width:0; }
 .study-pair .exp-toolbar { justify-content:space-between; }
 .study-pair .pane-toolbar { flex-wrap:wrap; }
 .study-paper .scratch-tools strong { margin-right:auto; }
 .study-paper .scratch-tools { white-space:nowrap; }
 .study-paper .scratch-tools button { padding-inline:6px; }
-@media (max-width:1000px) and (orientation:landscape) {
-  .study-pair .answers.has-confirm .confirm-btn { grid-column:1/-1; }
-  .study-pair .answers.has-confirm:not(.written-mode) { grid-template-columns:repeat(4,minmax(0,1fr)) auto; }
-}

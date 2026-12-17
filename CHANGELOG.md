@@ -57,3 +57,7 @@
 - 서재의 채점 방식과 학습 설정에서 선택하면 문항을 열 때 원문 해설을 표시합니다. 빠른 문답과는 서로 배타적이며 모의시험에는 적용하지 않습니다.
 - 가로는 문제·해설·필기 순서로, 세로는 위쪽 문제·해설과 아래쪽 필기로 배치합니다. 분할을 끄거나 너비가 720px 미만이면 채점 전에도 해설 탭을 열 수 있습니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 회전, 채점 전 해설, 채점 후 필기 유지, 좁은 화면과 시험 중 해설 숨김을 확인했습니다. iPad 실기기 검증은 남았습니다.
+
+## 해설 같이 보기 전용 읽기 화면
+- 답안 선택·주관식 입력·채점·제출 버튼을 제외하고 문제와 해설이 필기 영역 앞까지 채워지도록 변경했습니다. 일반 학습과 모의시험은 기존 동작을 유지합니다.
+- `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 세로·가로·좁은 화면, 숫자 키 무응답, 필기 유지와 모의시험 답안란을 확인했습니다. iPad 실기기 검증은 남았습니다.

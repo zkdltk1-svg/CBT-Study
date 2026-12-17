@@ -284,40 +284,42 @@ function show(){
  for(let path of q.images)picture(stage,b,path,q.text||'문제 원본 이미지 · 확대 가능',uiSettings.imageZoom,q.images);
  leftPane.append(qScroll);
 
- // Answer bar fixed at bottom of left pane
- let ansBar=E('div','','pane-answer-bar');
- const needConfirm=s.mode==='study'&&!locked&&!quick&&(!s.instant||q.type!=='choice');
- let buttons=E('div','','answers'+(q.type!=='choice'?' written-mode':needConfirm?' has-confirm':''));
- ansBar.append(buttons);
- if(q.type==='choice'){
-  const actual=s.snapshot?.[id]?.answer||q.answer;
-  for(const opt of q.options){
-   const selected=s.answers[id]===opt;
-   const correct=revealed&&(actual.kind==='all'||actual.ids.includes(opt));
-   const resultClass=correct?'answer-correct':revealed&&selected?'answer-wrong':'';
-   const btn=button(opt+'번',()=>answer(opt),[selected?'selected':'',resultClass].filter(Boolean).join(' '));
-   btn.disabled=locked;btn.dataset.option=opt;buttons.append(btn);
+ if(!preview){
+  // Answer bar fixed at bottom of left pane
+  let ansBar=E('div','','pane-answer-bar');
+  const needConfirm=s.mode==='study'&&!locked&&!quick&&(!s.instant||q.type!=='choice');
+  let buttons=E('div','','answers'+(q.type!=='choice'?' written-mode':needConfirm?' has-confirm':''));
+  ansBar.append(buttons);
+  if(q.type==='choice'){
+   const actual=s.snapshot?.[id]?.answer||q.answer;
+   for(const opt of q.options){
+    const selected=s.answers[id]===opt;
+    const correct=revealed&&(actual.kind==='all'||actual.ids.includes(opt));
+    const resultClass=correct?'answer-correct':revealed&&selected?'answer-wrong':'';
+    const btn=button(opt+'번',()=>answer(opt),[selected?'selected':'',resultClass].filter(Boolean).join(' '));
+    btn.disabled=locked;btn.dataset.option=opt;buttons.append(btn);
+   }
+   const unknown=s.answers[id]==='__unknown__';
+   const unkBtn=button('모르는 문제',()=>answer('__unknown__'),(unknown?'selected ':'ghost ')+'unknown-btn'+(revealed&&unknown?' answer-wrong':''));
+   unkBtn.disabled=locked;unkBtn.dataset.option=q.options.includes(5)?'0':'5';buttons.append(unkBtn);
+  }else{
+   let entry=E('textarea');entry.placeholder='풀이 또는 답안 입력';entry.value=s.answers[id]||'';entry.disabled=locked;buttons.append(entry);
+   entry.oninput=()=>{let value=entry.value;run(async()=>{let t=editSession(records.get(sessionKey(s)));if(t.done||t.results[id])return;addElapsed(t);t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})};
   }
-  const unknown=s.answers[id]==='__unknown__';
-  const unkBtn=button('모르는 문제',()=>answer('__unknown__'),(unknown?'selected ':'ghost ')+'unknown-btn'+(revealed&&unknown?' answer-wrong':''));
-  unkBtn.disabled=locked;unkBtn.dataset.option=q.options.includes(5)?'0':'5';buttons.append(unkBtn);
- }else{
-  let entry=E('textarea');entry.placeholder='풀이 또는 답안 입력';entry.value=s.answers[id]||'';entry.disabled=locked;buttons.append(entry);
-  entry.oninput=()=>{let value=entry.value;run(async()=>{let t=editSession(records.get(sessionKey(s)));if(t.done||t.results[id])return;addElapsed(t);t.answers[id]=value;t.updated=Date.now();await commit([[sessionKey(t),t]])})};
- }
- if(needConfirm){
-  let cbtn=button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{
-   const cur=active();
-   if(q.type==='choice'&&cur?.answers?.[id]===undefined)return msg(answerPrompt);
-   if(!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
-   let res=null;
-   await change(t=>{res=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외';t.results[id]=res});
-  },'primary confirm-btn');
-  buttons.append(cbtn);
+  if(needConfirm){
+   let cbtn=button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{
+    const cur=active();
+    if(q.type==='choice'&&cur?.answers?.[id]===undefined)return msg(answerPrompt);
+    if(!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
+    let res=null;
+    await change(t=>{res=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외';t.results[id]=res});
+   },'primary confirm-btn');
+   buttons.append(cbtn);
+  }
+  leftPane.append(ansBar);
  }
  const reading=together?E('div','','study-pair'):leftPane;
  if(together)reading.append(leftPane);
- else leftPane.append(ansBar);
  workspace.append(reading);
 
  // Resizer handle
@@ -349,7 +351,7 @@ function show(){
   if(preview&&!q.explanations.length)eStage.append(E('p','등록된 원문 해설이 없습니다.','muted'));
   for(let path of q.explanations)picture(eStage,b,path,'원문 해설',uiSettings.expZoom,q.explanations);
   exp.append(eStage);
-  if(revealed&&q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result)},s.results[id]===result?'selected':''));exp.append(srow)}
+  if(!preview&&revealed&&q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result)},s.results[id]===result?'selected':''));exp.append(srow)}
   if(revealed)attemptLog(eScroll,b,s,q);
  }else{
   let ph=E('div','','exp-placeholder');
@@ -358,7 +360,7 @@ function show(){
  }
  rightPane.append(eScroll);
  if(together){
-  reading.append(rightPane,ansBar);
+  reading.append(rightPane);
   const paper=E('div','','split-right study-paper');
   workspace.append(paper);
   scratchpad.mount(paper,null,s,id,revealed);
@@ -374,8 +376,8 @@ function show(){
  const omrBtn=button('문항 선택',()=>{saveSettings({omrOpen:!omrShown});show()},'ghost');
  omrBtn.dataset.action='toggle-omr';
  sfLeft.append(omrBtn);
- omrBtn.title='문항 이동 및 제출';
- if(!s.done) {
+ omrBtn.title=preview?'문항 이동':'문항 이동 및 제출';
+ if(!s.done&&!preview) {
   const submit=button('제출',()=>finish(),'ghost quick-submit');
   submit.dataset.action='quick-submit';
   sfLeft.append(submit);
@@ -422,7 +424,8 @@ function show(){
  }
  if(!s.done){
   let actions=E('div','','aside-actions');
-  actions.append(button(isBookmarked(b.id,id,s)?'북마크 해제':'북마크 하기',()=>toggleBookmark(b.id,id),'ghost'),button('제출하기',()=>finish(),'primary'));
+  actions.append(button(isBookmarked(b.id,id,s)?'북마크 해제':'북마크 하기',()=>toggleBookmark(b.id,id),'ghost'));
+  if(!preview)actions.append(button('제출하기',()=>finish(),'primary'));
   side.append(actions);
  }
  view.append(side);
