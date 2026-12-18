@@ -77,3 +77,8 @@
 ## 문제·해설 이미지 자동맞춤
 - 해설도 왼쪽 위에 정렬합니다. 설정에서 문제와 해설 각각 자동맞춤을 켜면 도구 모음과 여백을 제외한 칸 너비와 높이에 맞춰 원본 비율을 유지합니다. 분할선 조절과 회전 시 다시 계산합니다. + 또는 − 로 바꾼 칸만 수동 배율로 전환됩니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 비동기로 불러온 서로 다른 비율의 이미지로 가로·세로 전환, 구분선 이동, 정렬, 잘림과 비율을 검사했습니다. iPad 실기기 확인이 남았습니다.
+
+## 채점 후 문제 아래에 해설 표시
+- 학습 서재의 채점 방식과 풀이 중 설정에서 켤 수 있습니다. 채점 전에는 문제만 표시하고 채점 후 같은 스크롤 영역에 해설을 이어 붙입니다. 문제 크기와 하단 답안 버튼은 유지됩니다.
+- 이 옵션을 쓰는 동안 화면 분할과 다음 문항 자동 이동은 일시 중지합니다. 빠른 문답 및 해설 같이 보기와는 별도로 선택하며 모의시험은 제출 전 해설을 숨깁니다.
+- `node tests/flows.mjs`, `python tests/browser_inline.py`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium 549×940에서 즉시·수동 채점과 다음 문항 전환을 확인했습니다. 휴대폰 실기기 확인은 남았습니다.

@@ -14,7 +14,7 @@ const msg=(t,isError=false)=>{
  if(t&&!err)msg._t=setTimeout(()=>{if(statusEl.textContent===t)statusEl.classList.remove('show')},2400);
 };
 const SETTINGS_KEY='cbt-ui-settings-v1';
-const defaultSettings=()=>({layoutMode:'auto',omrOpen:null,imageFit:'fit',imageZoom:100,expZoom:100,splitView:true,splitRatio:55,autoSwitchExpTab:true,quickStudy:false,together:false,instant:'off',autoNext:false,theme:'light'});
+const defaultSettings=()=>({layoutMode:'auto',omrOpen:null,imageFit:'fit',imageZoom:100,expZoom:100,splitView:true,splitRatio:55,autoSwitchExpTab:true,quickStudy:false,together:false,below:false,instant:'off',autoNext:false,theme:'light'});
 function loadSettings(){
  try{
   if(typeof localStorage==='undefined')return defaultSettings();
@@ -124,7 +124,11 @@ function fitImages(pane,key,selector){
  const fit=()=>{
   if(!stage.isConnected||!pane.clientHeight||!stage.clientWidth)return;
   if(images.some(im=>!im.naturalWidth))return;
-  const top=stage.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;
+  // An inline explanation scrolls below the question and gets its own
+  // viewport of height. Never shrink it to the space left by the question.
+  const origin=stage.closest('.inline-explanation')||pane;
+  const top=stage.getBoundingClientRect().top-origin.getBoundingClientRect().top+
+   (origin===pane?pane.scrollTop:0);
   const bottom=parseFloat(getComputedStyle(pane).paddingBottom)+
    (stage.parentElement===pane?0:parseFloat(getComputedStyle(stage.parentElement).paddingBottom));
   const gaps=parseFloat(getComputedStyle(stage).rowGap)*(images.length-1);
@@ -150,11 +154,15 @@ function fitImages(pane,key,selector){
  fit();
 }
 
+const showBelow=s=>s.mode==='study'&&uiSettings.below;
+function setBelow(enabled){
+ saveSettings(enabled?{below:true,quickStudy:false,together:false}:{below:false});
+}
 function setTogether(enabled){
- saveSettings(enabled?{together:true,quickStudy:false,splitView:true}:{together:false});
+ saveSettings(enabled?{together:true,below:false,quickStudy:false,splitView:true}:{together:false});
 }
 function setQuickStudy(enabled){
- saveSettings(enabled?{quickStudy:true,together:false}:{quickStudy:false});
+ saveSettings(enabled?{quickStudy:true,together:false,below:false}:{quickStudy:false});
 }
 const quickChoice=(s,q)=>s.mode==='study'&&uiSettings.quickStudy&&q.type==='choice';
 function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
@@ -172,7 +180,7 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  setBtn.dataset.action='toggle-settings';
  if(quickChoice(s,q)){
   actions.append(button('빠른 문답 ON',()=>{saveSettings({quickStudy:false});show()},'sh-btn active'));
- }else actions.append(splitBtn);
+ }else if(!showBelow(s))actions.append(splitBtn);
  if(s.mode==='study'&&q.type==='choice'){
   const key=s.snapshot?.[q.id]?.answer||q.answer;
   const label=key.kind==='all'?'모두 정답':key.kind==='none'||!key.ids?.length?'채점 제외':'정답 '+key.ids.join(', ')+'번';
@@ -206,7 +214,7 @@ function renderSettingsPanel(s){
   }
   row.append(grp);panel.append(row);
  };
- addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],uiSettings.splitView?'on':'off',v=>{saveSettings({splitView:v==='on'});show()});
+ if(!showBelow(s))addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],uiSettings.splitView?'on':'off',v=>{saveSettings({splitView:v==='on'});show()});
  for(const [label,key] of [['문제 이미지 확대/축소','imageZoom'],['해설 이미지 확대/축소','expZoom']]){
   const row=E('div','','setting-row');
   row.append(E('small',label),zoomControls(key));
@@ -220,10 +228,11 @@ function renderSettingsPanel(s){
    row.append(cb);panel.append(row);
   };
   mkToggle('빠른 문답 · 객관식 즉시 채점, 해설 숨김',Boolean(uiSettings.quickStudy),checked=>{setQuickStudy(checked);activeTab='question';show()});
+  mkToggle('채점 후 문제 아래에 해설 표시',Boolean(uiSettings.below),checked=>{setBelow(checked);activeTab='question';show()});
   mkToggle('해설 같이 보기',Boolean(uiSettings.together),checked=>{setTogether(checked);activeTab='question';show()});
   if(!uiSettings.quickStudy)mkToggle('선택 즉시 채점',Boolean(s.instant),async checked=>{saveSettings({instant:checked?'on':'off'});await change(t=>{t.instant=checked})});
-  mkToggle('답안 선택 후 다음 문항 자동 이동',Boolean(uiSettings.autoNext),async checked=>{saveSettings({autoNext:checked});show()});
-  if(!uiSettings.quickStudy)mkToggle('좁은 화면에서 채점 후 해설 탭 자동 전환',Boolean(uiSettings.autoSwitchExpTab),async checked=>{saveSettings({autoSwitchExpTab:checked});show()});
+  if(!showBelow(s))mkToggle('답안 선택 후 다음 문항 자동 이동',Boolean(uiSettings.autoNext),async checked=>{saveSettings({autoNext:checked});show()});
+  if(!uiSettings.quickStudy&&!showBelow(s))mkToggle('좁은 화면에서 채점 후 해설 탭 자동 전환',Boolean(uiSettings.autoSwitchExpTab),async checked=>{saveSettings({autoSwitchExpTab:checked});show()});
  }
  return panel;
 }
@@ -284,10 +293,11 @@ function show(){
  syncHeaderMode(true,focus);
  let id=s.ids[s.index],q=questionIndex(b).byId.get(id),locked=s.done||!!s.results[id],revealed=locked&&(s.done||s.mode==='study');
  if(!q){current=null;home();msg('문항 정보를 찾을 수 없어 학습 서재로 이동했습니다.');return}
- const quick=quickChoice(s,q),splitActive=!quick&&isSplitActive();
+ const below=showBelow(s);
+ const quick=quickChoice(s,q),splitActive=!below&&!quick&&isSplitActive();
  const preview=s.mode==='study'&&uiSettings.together;
  const together=splitActive&&preview;
- if(quick)activeTab='question';
+ if(quick||below)activeTab='question';
  trackQuestion(s,id);
  beginQuestion(b,s);
  if(shouldScroll){omrPage=Math.floor(s.index/100)}
@@ -304,11 +314,11 @@ function show(){
    if(t.mode==='study'&&(quick||t.instant)&&q.type==='choice'){
     graded=grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},value);
     t.results[id]=graded;
-    if(!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
+    if(!below&&!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
    }
   },isUnknown?id:null);
   const after=active();
-  if(!isUnknown&&after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
+  if(!below&&!isUnknown&&after&&!after.done&&after.mode==='study'&&q.type==='choice'&&uiSettings.autoNext&&after.index<after.ids.length-1){
    if((!quick&&!after.instant)||graded==='정답')await nav(after.index+1);
   }
  };
@@ -321,7 +331,7 @@ function show(){
  const eTabBtn=button(revealed?'정답·해설 ('+s.results[id]+')':'정답·해설',()=>{activeTab='explanation';show()},activeTab==='explanation'?'selected':'ghost');
  eTabBtn.dataset.tab='explanation';
  tabs.append(qTabBtn,eTabBtn);
- if(!quick)shell.append(tabs);
+ if(!quick&&!below)shell.append(tabs);
 
  // Split workspace
  let workspace=E('div','','split-workspace'+(splitActive?' is-split':''));
@@ -375,7 +385,7 @@ function show(){
    let cbtn=button(q.type==='choice'?'정답 확인':'원문 답안 확인',async()=>{
     const cur=active();
     if(q.type==='choice'&&cur?.answers?.[id]===undefined)return msg(answerPrompt);
-    if(!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
+    if(!below&&!quick&&!isSplitActive()&&uiSettings.autoSwitchExpTab)activeTab='explanation';
     let res=null;
     await change(t=>{res=q.type==='choice'?grade({...q,answer:t.snapshot?.[id]?.answer||q.answer},t.answers[id]):'채점 제외';t.results[id]=res});
    },'primary confirm-btn');
@@ -396,7 +406,7 @@ function show(){
  // Right pane: Grading result + Explanation + Notes
  let rightPane=E('div','','split-right');
  rightPane.hidden=!splitActive&&activeTab!=='explanation';
- let eScroll=E('div','','pane-scroll explanation-pane');
+ let eScroll=E('div','',below?'inline-explanation':'pane-scroll explanation-pane');
  if(s.done)renderScore(eScroll,s,b);
  if(quick){
   if(revealed)qBar.append(E('strong',s.results[id]));
@@ -404,22 +414,25 @@ function show(){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,'','section',resCls);
   let eBar=E('div','','exp-toolbar');
+  if(below)eBar.append(E('strong','해설 · '+s.results[id]));
   if(together)eBar.append(E('strong','해설'));
   eBar.append(zoomControls('expZoom','exp'));
   exp.append(eBar);
   let eStage=E('div','','exp-stage');
-  if(preview&&!q.explanations.length)eStage.append(E('p','등록된 원문 해설이 없습니다.','muted'));
+  if((preview||below)&&!q.explanations.length)eStage.append(E('p','등록된 원문 해설이 없습니다.','muted'));
   for(let path of q.explanations)picture(eStage,b,path,'원문 해설',uiSettings.expZoom,q.explanations);
   exp.append(eStage);
   if(!preview&&revealed&&q.type!=='choice'){let srow=E('div','','self-grade-row');for(let result of ['정답','오답'])srow.append(button('자기 채점 · '+result,async()=>{await change(t=>t.results[id]=result)},s.results[id]===result?'selected':''));exp.append(srow)}
   if(revealed)attemptLog(eScroll,b,s,q);
- }else{
+ }else if(!below){
   let ph=E('div','','exp-placeholder');
   ph.textContent=s.mode==='exam'?'모의시험 진행 중입니다. 제출 후 정답과 해설이 표시됩니다.':'답안을 선택하고 정답을 확인하면 이곳에 채점 결과와 해설이 표시됩니다.';
   eScroll.append(ph);
  }
- rightPane.append(eScroll);
- if(together){
+ if(!below)rightPane.append(eScroll);
+ if(below){
+  if(revealed)qScroll.append(eScroll);
+ }else if(together){
   reading.append(rightPane);
   const paper=E('div','','split-right study-paper');
   workspace.append(paper);
@@ -491,7 +504,7 @@ function show(){
  view.append(side);
  view.append(renderSettingsPanel(s));
  fitImages(qScroll,'imageZoom','.question-stage');
- fitImages(eScroll,'expZoom','.exp-stage');
+ fitImages(below?qScroll:eScroll,'expZoom','.exp-stage');
  if(shouldScroll){
   qScroll.scrollTop=0;eScroll.scrollTop=0;
   if(typeof scrollTo==='function')scrollTo(0,0);

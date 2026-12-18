@@ -238,16 +238,18 @@ function home(){
   const instant=addCheckbox(gradingGroup,'instant','1','선택 즉시 정답 확인');
   const quick=addCheckbox(gradingGroup,'quick','1','빠른 문답 (객관식 · 해설 없이 즉시 채점)');
   const together=addCheckbox(gradingGroup,'together','1','해설 같이 보기');
-  together.checked=Boolean(uiSettings.together);
-  together.onchange=()=>{
-   setTogether(together.checked);
-   quick.checked=uiSettings.quickStudy;
-   syncQuick();
+  const below=addCheckbox(gradingGroup,'below','1','채점 후 문제 아래에 해설 표시');
+  const syncGrading=()=>{
+   quick.checked=Boolean(uiSettings.quickStudy);
+   together.checked=Boolean(uiSettings.together);
+   below.checked=Boolean(uiSettings.below);
+   instant.disabled=quick.checked;
+   instant.checked=quick.checked||uiSettings.instant==='on';
   };
-  const syncQuick=()=>{instant.disabled=quick.checked;instant.checked=quick.checked||uiSettings.instant==='on'};
-  quick.checked=Boolean(uiSettings.quickStudy);
-  quick.onchange=()=>{setQuickStudy(quick.checked);together.checked=uiSettings.together;syncQuick()};
-  syncQuick();
+  quick.onchange=()=>{setQuickStudy(quick.checked);syncGrading()};
+  together.onchange=()=>{setTogether(together.checked);syncGrading()};
+  below.onchange=()=>{setBelow(below.checked);syncGrading()};
+  syncGrading();
   instant.onchange=()=>saveSettings({instant:instant.checked?'on':'off'});
   async function start(mode,suggested=null){
    const {arr:picked,scoped}=suggested?{arr:[...suggested],scoped:{isSingleFullSitting:false}}:getFilteredQuestions(mode);
