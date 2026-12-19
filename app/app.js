@@ -295,7 +295,7 @@ function attachResizer(resizer,workspace,together){
    const offset=portrait?ev.clientY-rect.top:ev.clientX-rect.left;
    const length=portrait?rect.height:rect.width;
    if(!length||!Number.isFinite(offset))return;
-   lastRatio=setting==='readingWidth'?Math.round(Math.max(20,Math.min(80,offset/length*100))):Math.round(Math.max(together&&!portrait?50:30,Math.min(75,offset/length*100)));
+   lastRatio=setting==='readingWidth'?Math.round(Math.max(20,Math.min(80,offset/length*100))):Math.round(Math.max(30,Math.min(75,offset/length*100)));
    if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',lastRatio+'%');
   };
   const end=()=>{

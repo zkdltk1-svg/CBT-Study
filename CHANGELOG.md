@@ -135,3 +135,7 @@
 ## 전체화면 전환
 - 서재와 풀이 화면 상단에 전체화면 전환 버튼을 추가했습니다. API가 없으면 홈 화면 실행 방법을 안내합니다.
 - `node tests/flows.mjs`, `python tests/browser_fullscreen.py`, `python tests/browser_learning.py`, `python tests/browser_together.py` 통과. 실제 iPad의 지원 여부는 브라우저에 따라 다릅니다.
+
+## 가로 필기창 최대 너비 조절
+- 해설 같이 보기 가로 화면에서 필기창 최대 비율만 50%에서 70%로 늘렸습니다.
+- `node tests/flows.mjs`, `python tests/browser_together.py` 통과. Chromium에서 구분선 10px을 제외한 너비와 회전을 검증했습니다. iPad 실기기는 확인하지 않았습니다.

@@ -147,9 +147,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     handle = page.locator('.split-resizer').bounding_box()
     page.mouse.move(handle["x"]+5,handle["y"]+30)
     page.mouse.down()
-    page.mouse.move(666,handle["y"]+30)
+    page.mouse.move(120,handle["y"]+30)
     page.mouse.up()
     page.wait_for_timeout(150)
+    assert page.evaluate("uiSettings.stackedReadingWidth") == 30
+    assert abs(paper.bounding_box()["width"] - (1280*.70-10)) < 2
     check_fit()
     page.set_viewport_size(dict(width=960,height=1280))
     page.wait_for_timeout(350)
