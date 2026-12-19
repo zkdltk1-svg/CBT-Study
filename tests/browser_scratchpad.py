@@ -164,9 +164,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     click("← 이전")
     click("노트 켜기")
     expect(lines).to_have_count(1)
-    expect(lines.first).to_have_css("stroke","rgb(255, 255, 255)")
-    page.locator("#themeToggle").click()
+    pen = page.locator(".ink-pen").first
+    tool("라이트 모드 검정 · 다크 모드 흰색")
     expect(lines.first).to_have_css("stroke","rgb(0, 0, 0)")
+    assert pen.evaluate("el=>getComputedStyle(el,'::before').backgroundColor") == "rgb(0, 0, 0)"
+    page.locator("#themeToggle").click()
+    expect(lines.first).to_have_css("stroke","rgb(255, 255, 255)")
+    assert pen.evaluate("el=>getComputedStyle(el,'::before').backgroundColor") == "rgb(255, 255, 255)"
     tool("빨강")
     box = paper.bounding_box()
     x,y = box["x"]+60,box["y"]+200

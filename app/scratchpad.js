@@ -73,7 +73,7 @@ const scratchpad=(()=>{
   }
   if(dedicated)bar.append(E('strong','필기'));
   else splitBtn.after(toggle);
-  for(const [value,label] of [['auto','검정 · 라이트 모드 흰색'],['#ef334e','빨강'],['#2089ff','파랑'],['#0abb62','초록'],['#ffcf00','노랑']]){
+  for(const [value,label] of [['auto','라이트 모드 검정 · 다크 모드 흰색'],['#ef334e','빨강'],['#2089ff','파랑'],['#0abb62','초록'],['#ffcf00','노랑']]){
    const pen=button('',()=>choose(value),'ink-pen');
    pen.title=label;
    pen.setAttribute('aria-label',label);

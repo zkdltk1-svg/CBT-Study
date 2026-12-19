@@ -139,3 +139,7 @@
 ## 가로 필기창 최대 너비 조절
 - 해설 같이 보기 가로 화면에서 필기창 최대 비율만 50%에서 70%로 늘렸습니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py` 통과. Chromium에서 구분선 10px을 제외한 너비와 회전을 검증했습니다. iPad 실기기는 확인하지 않았습니다.
+
+## 기본 펜 색상 수정
+- 라이트에서는 검정, 다크에서는 흰색으로 팔레트와 기본 펜 획을 표시하며 기존 윤곽 효과를 제거했습니다.
+- `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 확인했으며 iPad 실기기는 확인하지 않았습니다.

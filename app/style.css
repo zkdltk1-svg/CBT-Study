@@ -1843,8 +1843,8 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 .mixed-rounds small:empty { display:none; }
 .mixed-rounds .cta-row button { flex:1; }
 
-.scratch-tools,.scratch-paper { --auto-pen:#fff; --ink-edge:#30383e; }
-:root[data-theme="dark"] :is(.scratch-tools,.scratch-paper) { --auto-pen:#000; --ink-edge:#ddd; }
+.scratch-tools,.scratch-paper { --auto-pen:#000; }
+:root[data-theme="dark"] :is(.scratch-tools,.scratch-paper) { --auto-pen:#fff; }
 .scratch-tools :is(.ink-pen,.ink-icon) {
   display:grid; place-items:center; width:32px; height:36px;
   padding:0; margin:0; box-shadow:none; border:1px solid transparent;
@@ -1858,7 +1858,6 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 .scratch-tools .ink-icon svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .scratch-paper polyline.auto-ink {
   stroke:var(--auto-pen);
-  filter:drop-shadow(0 0 0.8px var(--ink-edge)) drop-shadow(0 0 0.6px var(--ink-edge));
 }
 
 #fullscreenToggle { display:grid; place-items:center; padding:5px 7px; }
