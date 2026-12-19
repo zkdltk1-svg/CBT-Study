@@ -152,3 +152,9 @@
 ## 손가락 필기
 - 필기 도구에서 손가락 필기를 켜거나 끌 수 있습니다. 기본은 꺼짐이며 선택은 브라우저에 저장됩니다. 켜면 손바닥 접촉도 획으로 입력될 수 있습니다.
 - `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py`, `python tests/browser_history.py`, `python tests/browser_mixed.py` 통과. Chromium 터치 에뮬레이션에서 390px 필기, 지우개, 두 손가락 탭, 입력 차단을 검증했습니다. iPhone과 폴드7 실기기는 확인하지 않았습니다.
+
+## 공학용 계산기
+- 학습 및 모의시험 상단에서 공학용 계산기를 열고 제목을 끌어 이동하거나 오른쪽 아래 손잡이로 크기를 바꿀 수 있습니다. 계산식과 최근 30개 결과는 현재 탭 메모리에만 보관합니다.
+- 사칙연산, 괄호, 거듭제곱, 제곱근, 삼각함수·역함수, DEG/RAD, 상용·자연로그, 복소수, 극좌표, ENG, 분수 표시, Ans를 지원합니다. 분수 표시는 실수 근사에 기반하며 분모가 10만을 넘으면 소수로 표시합니다.
+- Complex.js 2.4.3을 MIT 라이선스와 함께 app/vendor에 포함합니다. 오프라인 캐시에 계산기와 라이브러리를 추가했습니다.
+- `node tests/flows.mjs`, `python tests/browser_calculator.py`, `python tests/browser_fullscreen.py`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 수식, 기록, 키보드 격리, 창 이동과 크기 조절 및 회전을 확인했습니다. 실제 iPad에서 터치 확인은 남았습니다.

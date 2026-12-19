@@ -89,6 +89,7 @@ const date=t=>new Date(t).toLocaleString('ko-KR');
 function kpiCard(parent,label,value){let box=E('div','','kpi');box.append(E('span',label,'kpi-label'),E('span',String(value),'kpi-value'));parent.append(box)}
 function progressRow(parent,label,rightText,pct){let row=E('div','','sub-row'),head=E('div','','sub-head'),bar=E('div','','bar'),fill=E('div','','bar-fill');head.append(E('span',label),E('span',rightText));fill.style.width=Math.max(0,Math.min(100,pct))+'%';bar.append(fill);row.append(head,bar);parent.append(row)}
 function syncHeaderMode(inStudy,focus=false){
+ if(!inStudy&&typeof studyCalculator!=="undefined")studyCalculator.toggle(false);
  if(typeof document.body!=='undefined'&&document.body?.classList){
   document.body.classList.toggle('in-study',inStudy);
   document.body.classList.toggle('in-study-focus',inStudy&&focus);
@@ -235,7 +236,9 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
   peek.setAttribute('aria-pressed','false');
   actions.append(peek);
  }
- actions.append(setBtn);
+ const calcBtn=button('계산기',()=>studyCalculator.toggle(),'sh-btn');
+ calcBtn.dataset.action='calculator';
+ actions.append(calcBtn,setBtn);
  slot.replaceChildren(left,actions);
  return splitBtn;
 }

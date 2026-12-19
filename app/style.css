@@ -1874,3 +1874,37 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 
 .history-fold { margin-top:12px; border-top:1px solid var(--line); }
 .history-fold summary { cursor:pointer; padding:12px 0; font-weight:600; font-size:14px; }
+
+/* Floating calculator stays independent of the question and ink surfaces. */
+#calculator {
+  position:fixed; z-index:90; background:var(--surface); color:var(--ink);
+  border:1px solid var(--line-strong); border-radius:18px; padding:8px 12px 0;
+  box-shadow:0 12px 44px #001d2038; overflow:hidden; user-select:none; -webkit-user-select:none;
+}
+#calculator:not([hidden]) { display:flex; flex-direction:column; gap:7px; }
+#calculator [hidden] { display:none; }
+#calculator button {
+  margin:0; padding:0 2px; min-height:32px; min-width:0; border-radius:9px;
+  font:600 14px system-ui; box-shadow:none; touch-action:manipulation;
+}
+#calculator .calc-head,#calculator .calc-foot { display:flex; align-items:center; }
+#calculator .calc-head strong { flex:1; padding:6px; font-size:15px; cursor:move; touch-action:none; }
+#calculator .calc-head button { width:34px; background:transparent; border:none; color:var(--muted); }
+.calc-screen { padding:7px 11px; background:var(--surface-soft); border:1px solid var(--line); border-radius:11px; }
+#calculator input { display:block; background:transparent; color:var(--ink); width:100%; border:0; margin:0; padding:0; font-size:17px; min-height:28px; text-align:right; user-select:text; -webkit-user-select:text; }
+.calc-screen output { display:block; text-align:right; white-space:nowrap; overflow:auto; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; user-select:text; -webkit-user-select:text; }
+.calc-options,.calc-keys { display:grid; gap:5px; grid-template-columns:repeat(5,minmax(0,1fr)); }
+
+#calculator .calc-options button { color:var(--ink); background:var(--primary-soft); font-size:13px; }
+#calculator button[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:-2px; }
+.calc-keys,.calc-log { flex:1; min-height:0; overflow:auto; }
+.calc-keys { grid-auto-rows:minmax(34px,1fr); }
+#calculator .calc-keys .digit { font-size:18px; background:var(--surface-soft); color:var(--ink); }
+#calculator .calc-keys .primary { grid-column:span 2; font-size:20px; color:white; background:var(--primary); }
+#calculator .calc-log button { width:100%; padding:8px; margin-bottom:5px; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.calc-foot { font-size:12px; color:var(--muted); justify-content:space-between; }
+.calc-foot span { cursor:nwse-resize; touch-action:none; width:38px; text-align:right; font-size:19px; }
+@media(max-width:720px){
+  .study-header-slot .sh-actions { flex-wrap:wrap; gap:2px; }
+  .study-header-slot .sh-btn { padding:3px 5px; min-height:30px; font-size:11px; }
+}
