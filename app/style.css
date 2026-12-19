@@ -1983,3 +1983,53 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 #calculator .calc-arrows button:nth-child(2)::after {transform:rotate(-135deg)}
 #calculator .calc-arrows button:nth-child(3)::after {transform:rotate(45deg)}
 #calculator .calc-arrows button:last-child::after {transform:rotate(135deg)}
+
+/* Phone layout preserves the key order while leaving space above the keypad. */
+#calculator.compact { padding:2px 6px; gap:2px; border-width:2px; border-radius:16px; }
+#calculator.compact .calc-head strong { font-size:12px; padding:4px; }
+#calculator.compact .calc-head em { font-size:10px; }
+#calculator.compact .calc-head small,
+#calculator.compact :is(.calc-fns,.calc-nums) button::before,
+#calculator.compact .calc-pad button::after { display:none; }
+#calculator.compact .calc-arrows button::after { display:block; }
+#calculator.compact .calc-head button { padding:0; width:29px; height:25px; font-size:19px; }
+#calculator.compact .calc-display { padding:1px 4px; border-width:1px; }
+#calculator.compact .calc-mode {font-size:9px;height:11px}
+#calculator.compact math-field {font-size:15px;min-height:30px;max-height:48px}
+#calculator.compact output {font-size:14px;min-height:19px;padding:1px}
+#calculator.compact .calc-ratio {font-size:13px}
+#calculator.compact .calc-pad {grid-template-rows:1fr 4fr 5fr;padding:0 1px 2px;gap:1px}
+#calculator.compact :is(.calc-top,.calc-fns,.calc-nums) {grid-auto-rows:minmax(24px,1fr);column-gap:4px}
+#calculator.compact .calc-top {grid-template-rows:minmax(24px,1fr);padding:0}
+#calculator.compact .calc-top>button {margin:2px 0;top:0;transform:none;}
+#calculator.compact .calc-top>button::before {display:block;bottom:50%;transform:translateY(50%);color:white;font-size:8px}
+#calculator.compact .calc-top>button:nth-child(4)::before {content:'MODE'}
+#calculator.compact .calc-arrows {margin:0 0 -24px}
+#calculator.compact .calc-arrows::after {font-size:7px}
+#calculator.compact .calc-fns button {margin-top:3px;font-size:10px}
+#calculator.compact .calc-nums button {margin-top:4px;font-size:15px}
+#calculator.compact .calc-nums button:nth-last-child(3) {font-size:12px}
+#calculator.compact .calc-foot button {padding:0;font-size:10px;height:20px}
+#calculator.compact .calc-foot span {bottom:0;right:0;font-size:16px}
+#calculator.folded {padding:2px 5px;border-radius:14px;border-width:2px;justify-content:center}
+#calculator.folded > :not(.calc-head),#calculator.folded .calc-head :is(small,em) {display:none}
+#calculator.folded .calc-head strong {font-size:0;padding:6px}
+#calculator.folded .calc-head strong::before {content:'⠿ 계산기';font-size:13px}
+#calculator.folded .calc-head button {padding:1px 5px;align-self:center}
+
+#calculator .calc-display {grid-template-columns:minmax(0,1fr)}
+#calculator .calc-display output {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#calculator .calc-foot {gap:6px}
+#calculator .calc-foot select {width:auto;min-width:0;height:21px;min-height:0;padding:0 3px;border-radius:5px;background:#fff8;color:#252333;font:600 11px sans-serif}
+#calculator.second {background:linear-gradient(90deg,#161616,#353535 6%,#222 48%,#303030 94%,#121212);border-color:#101010;border-radius:24px;color:#fff}
+#calculator.second :is(.calc-head,.calc-foot) :is(button,strong,em,small,span) {color:#fafafa}
+#calculator.second .calc-head small::after {content:'  2nd edition';font:10px Arial}
+#calculator.second .calc-display {border:3px solid #101010;box-shadow:0 1px 1px #666;border-radius:5px}
+#calculator.second .calc-pad :is(.calc-fns,.calc-nums) button {border-radius:6px;background:linear-gradient(#444,#212121);border-color:#111;color:white;box-shadow:inset 0 1px #777,0 2px 2px #111}
+#calculator.second .calc-nums button {background:linear-gradient(#777,#525252)}
+#calculator.second .calc-nums button:is(:nth-child(4),:nth-child(5)) {background:linear-gradient(#99b745,#647d21)}
+#calculator.second .calc-top>button,#calculator.second .calc-arrows {background:radial-gradient(#999,#444);border-color:#111;box-shadow:0 2px 2px #111;color:white}
+#calculator.second .calc-top>button {border-radius:50%}
+#calculator.second .calc-arrows::after {color:white}
+#calculator.second .calc-pad button[data-note]::before {color:#ffda84}
+#calculator.second .calc-pad button[data-note]::after {color:#ff9999}

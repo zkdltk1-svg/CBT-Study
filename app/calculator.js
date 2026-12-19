@@ -160,7 +160,7 @@ function mountCalculator(){
  box.innerHTML='<div class="calc-head"><strong>CASIO<em>fx-570ES PLUS</em><small>NATURAL-V.P.A.M.</small></strong><button aria-label="계산기 닫기">×</button></div>'+
  '<div class="calc-display"><div class="calc-mode"></div><math-field aria-label="계산식" math-virtual-keyboard-policy="manual"></math-field><output aria-live="polite"></output></div>'+
  '<div class="calc-pad"><div class="calc-top"></div><div class="calc-fns"></div><div class="calc-nums"></div></div>'+
- '<div class="calc-log" hidden></div><div class="calc-foot"><button>계산 기록</button><span title="크기 조절">◢</span></div>';
+ '<div class="calc-log" hidden></div><div class="calc-foot"><select aria-label="계산기 선택"><option value="silver">은색 PLUS</option><option value="black">검정 2nd</option></select><button>계산 기록</button><span title="크기 조절">◢</span></div>';
  document.body.append(box);
  const find=s=>box.querySelector(s),field=find('math-field'),out=find('output'),panel=find('.calc-log');
  field.smartFence=false;
@@ -168,7 +168,41 @@ function mountCalculator(){
  field.inlineShortcuts={};
  field.menuItems=[];
  let deg=true,polar=false,eng=false,fraction=true,ans=Complex.ZERO,memory=Complex.ZERO,finished=false,modifier='';
- let x,y,w=334,h=670;
+ let x,y,w=334,h=670,compact,folded=false,moved=false;
+ const model=find('.calc-foot select');
+ try{if(localStorage.getItem('cbt.calc.model')==='black')model.value='black'}catch{}
+ function applyModel(){
+  box.classList.toggle('second',model.value==='black');
+ }
+ applyModel();
+ model.onchange=()=>{
+  applyModel();
+  try{localStorage.setItem('cbt.calc.model',model.value)}catch{}
+ };
+ // MathLive renders fractions and radicals asynchronously inside its shadow DOM.
+ let frame;
+ function scheduleFit(){
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(()=>{
+   if(box.hidden||folded)return;
+   const content=field.shadowRoot?.querySelector('[part="content"]');
+   if(!content?.clientWidth)return;
+   let size=compact?15:21;
+   field.style.fontSize=size+'px';
+   for(let i=0;i<5 && content.scrollWidth>content.clientWidth;i++){
+    size*= (content.clientWidth-5)/content.scrollWidth;
+    field.style.fontSize=size+'px';
+   }
+   content.scrollLeft=0;
+  });
+ }
+ const displayObserver=new ResizeObserver(scheduleFit);
+ displayObserver.observe(find('.calc-display'));
+ customElements.whenDefined('math-field').then(()=>{
+  const content=field.shadowRoot?.querySelector('[part="content"]');
+  if(content)new MutationObserver(scheduleFit).observe(content,{childList:true,subtree:true,characterData:true});
+ });
+ document.fonts.addEventListener('loadingdone',scheduleFit);
  const history=[];
  function key(parent,label,act,note=''){
   const btn=document.createElement('button');
@@ -185,6 +219,7 @@ function mountCalculator(){
   find('.calc-mode').textContent=[modifier,memory.abs()?'M':'',deg?'DEG':'RAD',polar?'r∠θ':'',eng?'ENG':'','Math ▾▴'].filter(Boolean).join('　');
  }
  function render(){
+  scheduleFit();
   status();
   const text=calcText(ans,deg,polar,eng,fraction);
   out.classList.toggle('long-value',text.length>9);
@@ -339,15 +374,27 @@ function mountCalculator(){
  }
  find('.calc-foot button').onclick=()=>menu(history);
  find('.calc-head button').onclick=()=>toggle(false);
+ const fold=key(find('.calc-head'),'−',()=>collapse(!folded));
+ fold.setAttribute('aria-label','계산기 접기');
+ find('.calc-head').insertBefore(fold,find('.calc-head button'));
+ function collapse(on){
+  folded=on;
+  box.classList.toggle('folded',on);
+  fold.textContent=on?'＋':'−';
+  fold.setAttribute('aria-label',on?'계산기 펼치기':'계산기 접기');
+  if(on)field.blur();
+  fit();
+ }
  function toggle(force){
+  if(force===undefined&&folded&&!box.hidden){collapse(false);return}
   box.hidden=force===undefined?!box.hidden:!force;
-  if(!box.hidden){fit();field.focus({preventScroll:true})}
+  if(!box.hidden){collapse(false);field.focus({preventScroll:true})}
   else field.blur();
  }
- field.addEventListener('input',()=>{finished=false});
+ field.addEventListener('input',()=>{finished=false;scheduleFit()});
  field.addEventListener('pointerdown',()=>{finished=false});
  document.addEventListener('keydown',e=>{
-  if(box.hidden)return;
+  if(box.hidden||folded)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();toggle(false);return}
   if(e.target.closest('input,textarea,select'))return;
   if(e.key==='Enter'||e.key==='='){e.preventDefault();e.stopImmediatePropagation();solve();return}
@@ -363,9 +410,24 @@ function mountCalculator(){
  box.addEventListener('keydown',e=>e.stopPropagation());
  render();
  function fit(){
-  const width=Math.min(w,innerWidth-12),height=Math.min(h,innerHeight-12);
-  x=Math.max(6,Math.min(x??innerWidth-width-16,innerWidth-width-6));
-  y=Math.max(6,Math.min(y??68,innerHeight-height-6));
+  const phone=innerWidth<720||innerHeight<500;
+  if(phone!==compact){
+   compact=phone;
+   box.classList.toggle('compact',phone);
+   w=phone?248:334;
+   h=phone?390:670;
+   moved=false;
+  }
+  const width=Math.min(folded?154:w,innerWidth-12);
+  const height=Math.min(folded?44:h,innerHeight-12);
+  const bar=document.querySelector('.pane-answer-bar:not([hidden]),.study-footer-bar');
+  const bottom=bar?.getBoundingClientRect().top||innerHeight;
+  if(!moved){
+   x=innerWidth-width-(phone?8:16);
+   y=phone?bottom-height-6:68;
+  }
+  x=Math.max(6,Math.min(x,innerWidth-width-6));
+  y=Math.max(6,Math.min(y,innerHeight-height-6));
   Object.assign(box.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
  }
  function drag(handle,resize){
@@ -377,9 +439,11 @@ function mountCalculator(){
    handle.onpointermove=m=>{
     if(m.pointerId!==e.pointerId)return;
     const dx=m.clientX-e.clientX,dy=m.clientY-e.clientY;
+    moved=true;
     if(resize){
-     w=Math.max(280,Math.min(innerWidth-ox-6,ow+dx));
-     h=Math.max(390,Math.min(innerHeight-oy-6,oh+dy));
+     w=Math.max(compact?216:280,Math.min(innerWidth-12,ow+dx));
+     h=Math.max(compact?360:390,Math.min(innerHeight-12,oh+dy));
+     x=ox;y=oy;
     }else{x=ox+dx;y=oy+dy}
     fit();
    };

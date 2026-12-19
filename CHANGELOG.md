@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-19 · 계산기 표시 개선 (v55)
+
+- 은색 PLUS와 검정 2nd 외형을 선택하고 기기별로 저장합니다. 계산 기능은 동일합니다.
+- 긴 수식은 표시 폭에 맞춰 축소하고 결과를 아래에 표시합니다. 휴대폰용 크기와 접기 기능을 추가했습니다.
+- 확인한 명령은 `node tests/flows.mjs`, `python tests/browser_calculator.py`, `python tests/browser_fullscreen.py`, `python tests/browser_scratchpad.py`입니다. Chromium에서 확인했으며 실제 모바일 기기는 미검증입니다.
+
 ## 2026-12-14 · 백업과 복원, 학습 서재, 교재 검토
 
 - 프로그램과 로컬 교재를 SHA-256으로 검증하는 보관소, 증분 백업, 새 폴더 복원 및 독립 복구 실행기를 추가했습니다.
