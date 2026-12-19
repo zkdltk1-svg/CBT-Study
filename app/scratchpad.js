@@ -19,7 +19,7 @@ const scratchpad=(()=>{
   const bar=E('div','','scratch-tools');
   const svg=document.createElementNS(ns,'svg');
   svg.classList.add('scratch-paper');
-  svg.setAttribute('aria-label','풀이 노트 · 펜슬 전용');
+
   svg.setAttribute('preserveAspectRatio','xMinYMin meet');
   const toggle=button('',()=>{
    open=!open;
@@ -81,7 +81,18 @@ const scratchpad=(()=>{
    pens.set(value,pen);
    bar.append(pen);
   }
-  bar.append(eraser,clear,undo,redo);
+  const fingerButton=button('',()=>{
+   saveSettings({fingerInk:!uiSettings.fingerInk});
+   syncInput();
+  },'ghost');
+  function syncInput(){
+   const enabled=!!uiSettings.fingerInk;
+   fingerButton.textContent=enabled?'손가락 필기 ON':'손가락 필기 OFF';
+   fingerButton.setAttribute('aria-pressed',String(enabled));
+   svg.setAttribute('aria-label',enabled?'풀이 노트 · 손가락 및 펜':'풀이 노트 · 펜 전용');
+  }
+  syncInput();
+  bar.append(eraser,clear,undo,redo,fingerButton);
   pane.prepend(bar);
   pane.append(svg);
   let active=null;
@@ -253,15 +264,48 @@ const scratchpad=(()=>{
   // WebKit can still deliver stylus touches after cancelling the pointer stream.
   // Use them only when the pointer stream is missing, never for palm contacts.
   let stylus=null;
+  // Touch Events handle finger ink. Delay a dot until release so a second
+  // finger can turn the pending tap into undo without changing the drawing.
+  let pendingFinger=null;
+  function finger(e,t){
+   if(!uiSettings.fingerInk||stylus!==null)return;
+   if(e.type==='touchstart'){
+    if(e.touches.length!==1||active){
+     pendingFinger=null;
+     if(active?.id==='finger')finish();
+     return;
+    }
+    pendingFinger={id:t.identifier,clientX:t.clientX,clientY:t.clientY};
+    return;
+   }
+   if(pendingFinger?.id!==t.identifier)return;
+   if(e.type==='touchcancel'||(active&&active.id!=='finger')){
+    pendingFinger=null;
+    if(active?.id==='finger')finish();
+    return;
+   }
+   if(!active){
+    if(e.type==='touchmove'&&Math.hypot(t.clientX-pendingFinger.clientX,t.clientY-pendingFinger.clientY)<3)return;
+    begin(pendingFinger,'finger');
+   }
+   sample(t);
+   if(e.type==='touchend'){
+    finish();
+    pendingFinger=null;
+   }
+  }
   function touch(e){
    if(e.cancelable)e.preventDefault();
 
    for(const t of e.changedTouches){
     if(t.touchType!=='stylus'){
      contact('touch',e.type.slice(5),t.identifier,t,e.timeStamp);
+     finger(e,t);
      continue;
     }
     if(e.type==='touchstart'){
+     pendingFinger=null;
+     if(active?.id==='finger')finish();
      stylus=t.identifier;
      if(!active)begin(t,'stylus');
     }else if(t.identifier===stylus){

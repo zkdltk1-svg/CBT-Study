@@ -148,3 +148,7 @@
 - 선택한 문제은행에서 일반 학습을 과목별로 묶어 누적 진도와 과목별 마지막 위치를 표시합니다. 미완료 기록을 우선하며 채점하지 않은 답과 해설 읽기도 보존합니다. 과거 기록과 풀이 내역 없는 기록은 접어 둡니다.
 - 새 섞어풀기와 모의시험은 개별 표시합니다. 이전 버전에서 저장하지 않은 섞어풀기·해설 읽기 여부는 복원할 수 없어 기존 위치와 답안을 이용합니다. 저장된 원본 기록은 삭제하지 않습니다.
 - `node tests/flows.mjs`, `python tests/browser_history.py`, `python tests/browser_learning.py`, `python tests/browser_mixed.py`, `python tests/browser_inline.py` 통과. Chromium에서 중복 문항 진도, 과목별 위치 복원, 빈 기록 접기, 해설 열람 재개를 확인했습니다. 실기기 테스트는 남았습니다.
+
+## 손가락 필기
+- 필기 도구에서 손가락 필기를 켜거나 끌 수 있습니다. 기본은 꺼짐이며 선택은 브라우저에 저장됩니다. 켜면 손바닥 접촉도 획으로 입력될 수 있습니다.
+- `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py`, `python tests/browser_history.py`, `python tests/browser_mixed.py` 통과. Chromium 터치 에뮬레이션에서 390px 필기, 지우개, 두 손가락 탭, 입력 차단을 검증했습니다. iPhone과 폴드7 실기기는 확인하지 않았습니다.
