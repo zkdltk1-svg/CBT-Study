@@ -316,14 +316,17 @@ label select,label input{
 
 /* Session history list */
 .session-list{
-  display:flex;
-  flex-direction:column;
-  gap:6px;
+  display:block;
   max-height:360px;
   overflow:auto;
 }
+.session-list button + button { margin-top:8px; }
 .session-list button{
-  flex:none;
+  display:block;
+  width:100%;
+  height:auto;
+  -webkit-appearance:none;
+  appearance:none;
   white-space:normal;
   overflow-wrap:anywhere;
   line-height:1.45;

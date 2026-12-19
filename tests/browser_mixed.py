@@ -44,6 +44,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     click("랜덤 학습 시작")
     ids=page.evaluate("active()?.ids")
     assert ids, page.evaluate("statusEl.textContent")
+    for n in range(2):
+        source=int(ids[n][4:])
+        expect(page.locator(".pane-toolbar span").first).to_have_text(
+            f"문항 {n+1} / 100 · {2022+source//300}년 {1+source//100%3}회차")
+        if not n:
+            click("다음 →")
     assert len(set(ids))==len(ids)==100
     assert all(500<=int(i[4:])<900 for i in ids)
     assert all(int(i[4:])%100//20==n//20 for n,i in enumerate(ids))

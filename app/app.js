@@ -352,7 +352,11 @@ function show(){
  leftPane.hidden=!splitActive&&activeTab!=='question';
  let qScroll=E('div','','pane-scroll question-pane');
  let qBar=E('div','','pane-toolbar');
- qBar.append(E('span','문항 '+(s.index+1)+' / '+s.ids.length+' · 원문 '+q.number+'번'));
+ const sourceYear=normalizeYear(q.year);
+ const sourceRound=normalizeRound(q.round).key.replace(/^(\d+)회$/,'$1회차');
+ const originLabel=/^\d{4}$/.test(sourceYear)&&sourceRound
+  ?sourceYear+'년 '+sourceRound:'원문 '+q.number+'번';
+ qBar.append(E('span','문항 '+(s.index+1)+' / '+s.ids.length+' · '+originLabel));
  qBar.append(zoomControls('imageZoom','question'));
  qScroll.append(qBar);
 

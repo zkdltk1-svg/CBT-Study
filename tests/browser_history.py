@@ -36,6 +36,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     expect(rows).to_have_count(20)
     for width in (360,549,960,1280):
         page.set_viewport_size(dict(width=width,height=850))
+        expect(page.locator(".session-list")).to_have_css("display","block")
+        assert rows.evaluate_all("""items=>items.slice(1).every((item,i)=>
+          item.getBoundingClientRect().top>=items[i].getBoundingClientRect().bottom+6)""")
         assert rows.evaluate_all("""items=>items.every(item=>{
           const detail=item.querySelector('small').getBoundingClientRect();
           return detail.bottom<=item.getBoundingClientRect().bottom &&

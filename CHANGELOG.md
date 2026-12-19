@@ -119,3 +119,7 @@
 ## 필기 팔레트
 - 필기 옆에 테마 전환 펜(라이트 흰색, 다크 검정), 빨강, 파랑, 초록, 노랑, 획 지우개, 모두 지우기, 실행 취소, 다시 실행을 배치했습니다. 지우개는 한 번의 드래그를 한 작업으로 묶습니다. 문항별로 최근 100개 작업까지 취소할 수 있습니다.
 - `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 테마 전환, 지우개, 취소 및 다시 실행, 두 손가락 탭과 분할 배치를 확인했습니다. 실제 iPad와 Apple Pencil 확인은 남았습니다.
+
+## 태블릿 학습 기록 및 문항 출처
+- 기록 목록을 일반 블록으로 쌓고 버튼 높이를 내용에 맞췄습니다. 섞어풀기와 기존 학습 기록 모두 연도와 회차가 있는 문제는 상단에 출처를 표시하며 원문 번호는 상세에 유지합니다.
+- `node tests/flows.mjs`, `python tests/browser_history.py`, `python tests/browser_mixed.py`, `python tests/browser_together.py` 통과. Chromium에서 기록 20건의 간격과 문항별 출처 변경을 확인했습니다. iPad 실기기는 확인하지 않았습니다.
