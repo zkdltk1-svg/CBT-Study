@@ -558,7 +558,16 @@ function show(){
   eScroll.scrollTop=savedPaneScroll.e;
  }
 }
-document.querySelector('#home').onclick=()=>run(async()=>{await commit([['active',null]]);home()});
+document.querySelector('#home').onclick=()=>run(async()=>{
+ const items=[['active',null]],s=active();
+ if(s?.mode==='study'&&!s.done&&s.reading!==uiSettings.together){
+  const next={...s,updated:Date.now()};
+  rememberStudyPosition(next);
+  items.push([sessionKey(next),next]);
+ }
+ await commit(items);
+ home();
+});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!homeShown&&!zoom.open&&(isOmrOpen()||settingsOpen)){
   settingsOpen=false;saveSettings({omrOpen:false});show();return;

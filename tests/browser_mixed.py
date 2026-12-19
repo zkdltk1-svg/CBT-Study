@@ -27,7 +27,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
       const names=['전기자기학','전력공학','전기기기','회로이론·제어공학','전기설비기술기준'];
       b.questions=Array.from({length:1500},(_,i)=>({...q,id:'mix-'+i,number:i%100+1,
         year:String(2022+Math.floor(i/300)),round:1+Math.floor(i/100)%3,subject:names[Math.floor(i/20)%5]}));
-      questionIndexes.delete(b);home();
+      questionIndexes.delete(b);scopeSel.initialized=false;home();
     }""")
     box = page.locator('.mixed-rounds')
     expect(box.locator('strong')).to_have_text('15개 회차 · 총 100문항')
@@ -54,6 +54,25 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert len(set(ids))==len(ids)==100
     assert all(500<=int(i[4:])<900 for i in ids)
     assert all(int(i[4:])%100//20==n//20 for n,i in enumerate(ids))
+    def back():
+        page.locator("#home").click()
+        page.evaluate("queue")
+
+    click("1번")
+    back()
+    expect(page.locator(".history-fold[open] button")).to_have_count(1)
+    click("학습 시작")
+    click("1번")
+    page.evaluate("change(s=>s.index=22)")
+    click("1번")
+    back()
+    main=page.locator(".session-list").first.locator("button")
+    expect(main).to_have_count(2)
+    for subject,position in [("전기자기학",0),("전력공학",22)]:
+        main.filter(has_text=subject).click()
+        page.evaluate("queue")
+        assert page.evaluate("active().index")==position
+        back()
     page.evaluate("""()=>{
       const b=banks()[0],due=b.questions.slice(0,86);
       saveSettings({dailySize:5});

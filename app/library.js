@@ -260,7 +260,7 @@ function home(){
   below.onchange=()=>{setBelow(below.checked);syncGrading()};
   syncGrading();
   instant.onchange=()=>saveSettings({instant:instant.checked?'on':'off'});
-  async function start(mode,suggested=null){
+  async function start(mode,suggested=null,mixed=false){
    const {arr:picked,scoped}=suggested?{arr:[...suggested],scoped:{isSingleFullSitting:false}}:getFilteredQuestions(mode);
    if(!suggested&&studyOrder==='random')for(let i=picked.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[picked[i],picked[j]]=[picked[j],picked[i]]}
    if(!suggested&&studyOrder==='errors'){const errors=q=>hIdx.get(q.id)?.wrongCount||0;picked.sort((a,b)=>errors(b)-errors(a))}
@@ -272,6 +272,8 @@ function home(){
    const isVerifiedFireExam=isOfficialSitting&&tree.track==='필기'&&/소방설비기사.*전기/.test(tree.cert)
     &&picked.every(q=>q.type==='choice')&&subjectCounts.size===4&&[...subjectCounts.values()].every(n=>n===20);
    let s={id:crypto.randomUUID(),bankId:bank.id,bank:bankKey(bank),mode,scopeKind:isOfficialSitting?'official-sitting':'custom',instant:mode==='study'&&uiSettings.instant==='on',ids:picked.map(q=>q.id),index:0,answers:{},results:{},marked:{},done:false,updated:Date.now(),deadline:mode==='exam'?Date.now()+minutes*60000:null};
+   s.mixed=mixed;
+   rememberStudyPosition(s);
    s.rule=isVerifiedFireExam?structuredClone(examRules.find(r=>r.id==='fire-electric-written')||null):null;
    s.snapshot=Object.fromEntries(picked.map(q=>[q.id,{rev:q.rev,answer:q.answer}]));
    await commit([[sessionKey(s),s],['active',s.id]]);subsets.clear();studyOrder='ordered';current=s.id;show()}
@@ -290,16 +292,7 @@ function home(){
  let sessList=E('div','','session-list');recent.append(sessList);
  const missing=findOrphanedSessions(records);
  if(missing.length)recent.append(E('p','연결할 문제은행이 없는 기록 '+missing.length+'건 · 이전에 사용하던 동일 버전의 ZIP 또는 전체 백업을 가져오면 복구됩니다.','notice'));
- const sessions=all('s:').filter(s=>records.has(s.bank)).sort((a,b)=>b.updated-a.updated);
- if(!sessions.length)sessList.append(E('p','아직 학습 기록이 없습니다.','muted'));
- for(const s of sessions){
-  const mode=s.mode==='exam'?(s.scopeKind==='official-sitting'?'정규 모의시험':'사용자 모의시험'):'학습';
-  const entry=button(mode+' · '+(s.done?'결과':'이어하기')+' · '+date(s.updated),()=>resumeSession(s),'ghost');
-  const source=records.get(s.bank);
-  const graded=Object.values(s.results).filter(v=>v==='정답'||v==='오답').length;
-  entry.append(E('small',source.title+' · '+graded+' / '+s.ids.length+' 채점'));
-  sessList.append(entry);
- }
+ renderStudyHistory(recent,sessList,bank,plan);
  recoveryPanel(left);
 }
 
@@ -355,11 +348,61 @@ function renderMixed(parent,tree,questions,start){
     picked.push(remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]);
    }
   }
-  return start(mode,picked);
+  return start(mode,picked,true);
  }
  const study=button('랜덤 학습 시작',()=>draw('study'),'primary');
  const exam=button('랜덤 모의시험',()=>draw('exam'));
  actions.append(study,exam);
  from.onchange=to.onchange=update;
  update();
+}
+
+
+function renderStudyHistory(parent,list,bank,plan){
+ const sessions=all('s:').filter(s=>records.has(s.bank)).sort((a,b)=>b.updated-a.updated);
+ const groups=new Map(),separate=[],archive=[],hidden=[];
+ const index=bank&&questionIndex(bank).byId;
+ const key=bank&&bankKey(bank);
+ for(const s of sessions){
+  if(!hasStudyActivity(s)){hidden.push(s);continue}
+  if(s.bank!==key){archive.push(s);continue}
+  if(s.mode==='exam'||s.mixed){separate.push(s);continue}
+  for(const pos of studyPositions(s,index).values()){
+   const prev=groups.get(pos.name);
+   if(!prev||(prev.s.done&&!s.done)||(prev.s.done===s.done&&prev.time<pos.time))groups.set(pos.name,pos);
+  }
+ }
+ function entry(s,i=s.index,subject='',time=s.updated){
+  const source=records.get(s.bank),q=questionIndex(source).byId.get(s.ids[i]);
+  const mode=s.mode==='exam'?(s.mixed?'섞어풀기 모의시험':s.scopeKind==='official-sitting'?'정규 모의시험':'모의시험'):s.mixed?'회차 섞어풀기':'학습';
+  const action=s.done?'결과':'이어하기';
+  const btn=button((subject||mode)+' · '+action,()=>resumeSession(s,i),'ghost');
+  const stat=subject&&plan.subjects.get(subject);
+  const graded=Object.values(s.results).filter(v=>v==='정답'||v==='오답').length;
+  const progress=stat?'누적 '+stat.solved+' / '+stat.total+' 풀이':graded+' / '+s.ids.length+' 채점';
+  const year=normalizeYear(q?.year),round=normalizeRound(q?.round).key;
+  const origin=/^\d{4}$/.test(year)&&round?year+'년 '+round+' · ':'';
+  const position=(s.reading?'해설 읽기 · ':'')+origin+'문항 '+(i+1)+' / '+s.ids.length;
+  btn.append(E('small',subject?progress:source.title+' · '+progress),E('small',position),E('small',date(time)));
+  return btn;
+ }
+ const shown=new Set([...groups.values()].map(pos=>pos.s));
+ for(const s of sessions){
+  if(s.bank===key&&s.mode==='study'&&!s.mixed&&hasStudyActivity(s)&&!shown.has(s))archive.push(s);
+ }
+ archive.sort((a,b)=>b.updated-a.updated);
+ const sorted=[...groups.values()].sort((a,b)=>b.time-a.time);
+ for(const {s,i,name,time} of sorted)list.append(entry(s,i,name,time));
+ if(!sorted.length&&!separate.length)list.append(E('p','아직 표시할 학습 기록이 없습니다.','muted'));
+ function fold(label,items,open=false){
+  if(!items.length)return;
+  const details=E('details','','history-fold'),rows=E('div','','session-list');
+  details.open=open;
+  details.append(E('summary',label+' · '+items.length+'건'),rows);
+  for(const s of items)rows.append(entry(s));
+  parent.append(details);
+ }
+ fold('모의시험 · 회차 섞어풀기',separate,true);
+ fold('과거 학습 기록 · 다른 문제은행 포함',archive);
+ fold('풀이 내역 없는 기록',hidden);
 }

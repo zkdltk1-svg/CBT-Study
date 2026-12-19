@@ -10,6 +10,41 @@ function editSession(current) {
  return next;
 }
 
+function hasStudyActivity(s){
+ return s.mode==='exam'||s.done||s.reading||s.wasReading||
+  Object.keys(s.results).length>0||Object.values(s.answers).some(v=>v!=null&&v!=='')||
+  Object.values(s.marked||{}).some(Boolean);
+}
+
+function studyPositions(s,index){
+ const positions=new Map();
+ function add(i,time){
+  const q=index.get(s.ids[i]);
+  if(!q||!Number.isInteger(i)||!Number.isFinite(time))return;
+  const name=subjectFor(q);
+  if(!positions.has(name)||positions.get(name).time<=time)positions.set(name,{s,i,time,name});
+ }
+ if(Array.isArray(s.studyPositions)){
+  for(const pair of s.studyPositions)if(Array.isArray(pair))add(pair[0],pair[1]);
+ }else{
+  // Legacy sessions only stored one cursor plus individual answer times.
+  s.ids.forEach((id,i)=>{
+   if(s.results[id]||s.answers[id]!=null)add(i,s.resultTimes?.[id]||s.updated);
+  });
+ }
+ add(s.index,s.updated);
+ return positions;
+}
+
+function rememberStudyPosition(s){
+ if(s.mode!=='study')return;
+ s.reading=Boolean(uiSettings.together);
+ if(s.reading)s.wasReading=true;
+ if(s.mixed)return;
+ const byId=questionIndex(records.get(s.bank)).byId;
+ s.studyPositions=Array.from(studyPositions(s,byId).values(),({i,time})=>[i,time]);
+}
+
 async function change(mut,unknownId=null) {
  const old=active();
  if (!old) return;
@@ -17,6 +52,7 @@ async function change(mut,unknownId=null) {
  addElapsed(session);
  mut(session);
  session.updated=Date.now();
+ rememberStudyPosition(session);
  session.resultTimes??={};
  const changes=new Map();
  if (unknownId) {

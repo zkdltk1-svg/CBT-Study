@@ -1871,3 +1871,6 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
   .brand { font-size:15px; padding-inline:4px; }
   .theme-toggle { padding-inline:6px; }
 }
+
+.history-fold { margin-top:12px; border-top:1px solid var(--line); }
+.history-fold summary { cursor:pointer; padding:12px 0; font-weight:600; font-size:14px; }

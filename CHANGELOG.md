@@ -143,3 +143,8 @@
 ## 기본 펜 색상 수정
 - 라이트에서는 검정, 다크에서는 흰색으로 팔레트와 기본 펜 획을 표시하며 기존 윤곽 효과를 제거했습니다.
 - `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 확인했으며 iPad 실기기는 확인하지 않았습니다.
+
+## 과목별 학습 기록과 이어하기
+- 선택한 문제은행에서 일반 학습을 과목별로 묶어 누적 진도와 과목별 마지막 위치를 표시합니다. 미완료 기록을 우선하며 채점하지 않은 답과 해설 읽기도 보존합니다. 과거 기록과 풀이 내역 없는 기록은 접어 둡니다.
+- 새 섞어풀기와 모의시험은 개별 표시합니다. 이전 버전에서 저장하지 않은 섞어풀기·해설 읽기 여부는 복원할 수 없어 기존 위치와 답안을 이용합니다. 저장된 원본 기록은 삭제하지 않습니다.
+- `node tests/flows.mjs`, `python tests/browser_history.py`, `python tests/browser_learning.py`, `python tests/browser_mixed.py`, `python tests/browser_inline.py` 통과. Chromium에서 중복 문항 진도, 과목별 위치 복원, 빈 기록 접기, 해설 열람 재개를 확인했습니다. 실기기 테스트는 남았습니다.

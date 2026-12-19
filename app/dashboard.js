@@ -25,7 +25,7 @@ function recommendationHeader(bank,plan,launch) {
   go.dataset.action='start-daily';
   actions.append(go);
  }
- const last=all('s:').filter(s=>s.bankId===bank.id && !s.done && records.has(s.bank)).sort((a,b)=>b.updated-a.updated)[0];
+ const last=all('s:').filter(s=>s.bankId===bank.id && !s.done && hasStudyActivity(s) && records.has(s.bank)).sort((a,b)=>b.updated-a.updated)[0];
  if (last) {
   const resume=button('이어풀기 · '+(last.index+1)+'/'+last.ids.length,()=>resumeSession(last),'ghost');
   resume.dataset.action='resume-latest';
@@ -105,8 +105,13 @@ function reviewTools(parent,plan,launch) {
  box.append(settings);
 }
 
-async function resumeSession(session) {
- await commit([['active',session.id]]);
+async function resumeSession(session,index=session.index) {
+ const items=[['active',session.id]];
+ if(index!==session.index)items.push([sessionKey(session),{...session,index}]);
+ await commit(items);
+ if(session.mode==='study'&&typeof session.reading==='boolean'&&session.reading!==uiSettings.together){
+  setTogether(session.reading);
+ }
  current=session.id;
  await clock();
  show();
