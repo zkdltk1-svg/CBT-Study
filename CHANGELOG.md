@@ -127,3 +127,7 @@
 ## 풀이 화면 간소화
 - 상세 버튼과 펼침 영역을 제거하고 출제 연도와 회차는 유지했습니다.
 - `node tests/flows.mjs`, `python tests/browser_mixed.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 확인했으며 iPad 실기기는 확인하지 않았습니다.
+
+## 분할 버튼 복원
+- 상단과 설정에서 항상 화면 분할을 선택할 수 있습니다. 좁은 화면은 별도로 설정을 저장합니다. 학습 중 분할을 켜면 빠른 문답과 채점 후 하단 해설을 해제합니다.
+- `node tests/flows.mjs`, `python tests/browser_inline.py`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. 실기기 테스트는 남아 있습니다.

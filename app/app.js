@@ -44,7 +44,7 @@ if(themeToggle)themeToggle.onclick=()=>{
 };
 applyTheme();
 const canSplit=()=>typeof innerWidth!=='undefined'&&innerWidth>=720;
-const isSplitActive=()=>Boolean(uiSettings.splitView)&&canSplit();
+const isSplitActive=()=>Boolean(canSplit()?uiSettings.splitView:uiSettings.narrowSplit);
 const isFocusMode=()=>{
  if(uiSettings.layoutMode==='focus')return true;
  if(uiSettings.layoutMode==='normal')return false;
@@ -155,7 +155,13 @@ function fitImages(pane,key,selector){
 }
 
 const showBelow=s=>s.mode==='study'&&(uiSettings.below||(uiSettings.together&&!isSplitActive()));
-const showSplitControls=s=>!showBelow(s)||(uiSettings.together&&canSplit());
+function setSplit(enabled){
+ const changes={[canSplit()?'splitView':'narrowSplit']:enabled};
+ if(enabled&&active()?.mode==='study')Object.assign(changes,{below:false,quickStudy:false});
+ saveSettings(changes);
+ activeTab='question';
+ show();
+}
 function setBelow(enabled){
  saveSettings(enabled?{below:true,quickStudy:false,together:false}:{below:false});
 }
@@ -173,13 +179,14 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  const left=E('div','','sh-left'),actions=E('div','','sh-actions');
  left.append(E('span',subjectFor(q),'sh-subject'));
  if(!s.done&&s.deadline){let tm=E('span','','sh-timer');tm.id='timer';left.append(tm)}
- const splitBtn=button(uiSettings.splitView?'화면분할 ON':'화면분할 OFF',()=>{saveSettings({splitView:!uiSettings.splitView});show()},'sh-btn'+(splitActive?' active':''));
+ const splitBtn=button(splitActive?'화면분할 ON':'화면분할 OFF',()=>setSplit(!splitActive),'sh-btn'+(splitActive?' active':''));
  splitBtn.dataset.action='toggle-split';
  const setBtn=button('설정',()=>{settingsOpen=!settingsOpen;show()},'sh-btn'+(settingsOpen?' active':''));
  setBtn.dataset.action='toggle-settings';
+ actions.append(splitBtn);
  if(quickChoice(s,q)){
   actions.append(button('빠른 문답 ON',()=>{saveSettings({quickStudy:false});show()},'sh-btn active'));
- }else if(showSplitControls(s))actions.append(splitBtn);
+ }
  if(splitActive&&s.mode==='study'&&uiSettings.together){
   const visible=uiSettings.showPaper!==false;
   const toggle=button(visible?'필기창 ON':'필기창 OFF',()=>{saveSettings({showPaper:!visible});show()},'sh-btn'+(visible?' active':''));
@@ -204,7 +211,7 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  slot.replaceChildren(left,actions);
  return splitBtn;
 }
-function renderSettingsPanel(s){
+function renderSettingsPanel(s,splitActive){
  const panel=E('div','','settings-panel');panel.id='studySettings';panel.hidden=!settingsOpen;
  const head=E('h3','학습 설정');
  head.append(button('닫기',()=>{settingsOpen=false;show()},'ghost'));
@@ -220,7 +227,7 @@ function renderSettingsPanel(s){
   }
   row.append(grp);panel.append(row);
  };
- if(showSplitControls(s))addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],uiSettings.splitView?'on':'off',v=>{saveSettings({splitView:v==='on'});show()});
+ addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],splitActive?'on':'off',v=>setSplit(v==='on'));
  for(const [label,key] of [['문제 이미지 확대/축소','imageZoom'],['해설 이미지 확대/축소','expZoom']]){
   const row=E('div','','setting-row');
   row.append(E('small',label),zoomControls(key));
@@ -512,7 +519,7 @@ function show(){
   side.append(actions);
  }
  view.append(side);
- view.append(renderSettingsPanel(s));
+ view.append(renderSettingsPanel(s,splitActive));
  fitImages(qScroll,'imageZoom','.question-stage');
  fitImages(below?qScroll:eScroll,'expZoom','.exp-stage');
  if(shouldScroll){
