@@ -46,6 +46,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     assert page.evaluate("!Object.keys(active().answers).length")
     expect(paper.locator("polyline")).to_have_count(1)
     expect(exp).to_be_visible()
+    ratio = 0.5
     for width, height in [(1280, 830), (1280, 960), (1024, 768), (960, 1280)]:
         page.set_viewport_size(dict(width=width, height=height))
         page.wait_for_timeout(300)
@@ -67,7 +68,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         expect(paper).to_have_count(0)
         expect(exp).to_be_visible()
         a, b = q.bounding_box(), solution.bounding_box()
-        assert abs(a["y"]-b["y"]) < 2 and abs(b["x"]-width/2) < 3
+        assert abs(a["y"]-b["y"]) < 2 and abs(b["x"]-7-width*ratio) < 3
+        handle = page.locator(".reading-only .split-resizer").bounding_box()
+        page.mouse.move(handle["x"]+7,handle["y"]+70)
+        page.mouse.down()
+        ratio = 0.62 if ratio < 0.5 else 0.38
+        page.mouse.move(width*ratio,handle["y"]+70)
+        page.mouse.up()
+        assert abs(solution.bounding_box()["x"]-7-width*ratio) < 3
         click("필기창 OFF")
         expect(paper.locator("polyline")).to_have_count(1)
     click("다음 →")

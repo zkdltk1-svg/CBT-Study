@@ -102,3 +102,7 @@
 ## 해설 같이 보기 필기창 전환
 - 화면분할에서 상단 필기창 버튼을 끄면 가로·세로 모두 문제와 해설을 좌우 절반씩 표시합니다. 표시 설정을 기억하고 같은 학습 세션에서 다시 켰을 때 필기를 복원합니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_inline.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 가로·세로 전환을 검증했고 iPad 실기기 확인은 남았습니다.
+
+## 필기창을 끈 상태에서 문제와 해설 너비 조절
+- 구분선을 좌우로 끌어 문제 너비를 20~80%로 조절합니다. 마지막 비율은 필기창 배치와 별도로 저장됩니다.
+- `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py`, `python tests/browser_inline.py` 통과. Chromium에서 가로와 세로 드래그 및 비율 복원을 확인했습니다. iPad 실기기 확인은 남았습니다.

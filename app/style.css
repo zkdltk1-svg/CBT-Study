@@ -1832,3 +1832,9 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 .inline-explanation .exp-toolbar { justify-content:space-between; margin-bottom:6px; }
 .inline-explanation .res-ok strong { color:var(--ok); }
 .inline-explanation .res-bad strong { color:var(--bad); }
+
+.study-pair.reading-only {
+  grid-template-columns:minmax(0,calc(var(--split-ratio) - 7px)) 14px minmax(0,1fr);
+}
+.reading-only .split-resizer { width:14px; height:100%; cursor:col-resize; }
+.reading-only .split-resizer::after { width:4px; height:44px; }

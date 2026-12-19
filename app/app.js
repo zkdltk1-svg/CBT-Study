@@ -245,6 +245,7 @@ function renderSettingsPanel(s){
  return panel;
 }
 function splitSizing(together){
+ if(together&&uiSettings.showPaper===false)return {portrait:false,setting:'readingWidth',ratio:uiSettings.readingWidth||50};
  const portrait=typeof innerHeight!=='undefined'&&innerHeight>=innerWidth;
  const setting=together?(portrait?'togetherHeight':'stackedReadingWidth'):(portrait?'portraitRatio':'splitRatio');
  return {portrait,setting,ratio:uiSettings[setting]||(together&&!portrait?67:55)};
@@ -261,7 +262,7 @@ function attachResizer(resizer,workspace,together){
    const offset=portrait?ev.clientY-rect.top:ev.clientX-rect.left;
    const length=portrait?rect.height:rect.width;
    if(!length||!Number.isFinite(offset))return;
-   lastRatio=Math.round(Math.max(together&&!portrait?50:30,Math.min(75,offset/length*100)));
+   lastRatio=setting==='readingWidth'?Math.round(Math.max(20,Math.min(80,offset/length*100))):Math.round(Math.max(together&&!portrait?50:30,Math.min(75,offset/length*100)));
    if(workspace.style?.setProperty)workspace.style.setProperty('--split-ratio',lastRatio+'%');
   };
   const end=()=>{
@@ -412,9 +413,9 @@ function show(){
 
  // Resizer handle
  let resizer=E('div','','split-resizer');
- resizer.hidden=!splitActive||paperHidden;
+ resizer.hidden=!splitActive;
  attachResizer(resizer,workspace,together);
- workspace.append(resizer);
+ (paperHidden?reading:workspace).append(resizer);
 
  // Right pane: Grading result + Explanation + Notes
  let rightPane=E('div','','split-right');
