@@ -63,6 +63,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
             assert a["x"] < b["x"] and abs(a["y"]-b["y"]) < 2
             assert c["width"] > width*.9 and c["y"] >= b["y"]+b["height"]
         expect(paper.locator("polyline")).to_have_count(1)
+        click("필기창 ON")
+        expect(paper).to_have_count(0)
+        expect(exp).to_be_visible()
+        a, b = q.bounding_box(), solution.bounding_box()
+        assert abs(a["y"]-b["y"]) < 2 and abs(b["x"]-width/2) < 3
+        click("필기창 OFF")
+        expect(paper.locator("polyline")).to_have_count(1)
     click("다음 →")
     expect(exp).to_be_visible()
     expect(paper.locator("polyline")).to_have_count(0)

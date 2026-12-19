@@ -1801,11 +1801,11 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 .study-paper .scratch-tools button { padding-inline:6px; }
 
 @media (orientation:landscape) {
-  .study-pair {
+  .study-pair:not(.reading-only) {
     grid-template-columns:minmax(0,1fr);
     grid-template-rows:repeat(2,minmax(0,1fr));
   }
-  .study-pair .split-right {
+  .study-pair:not(.reading-only) .split-right {
     border-left:0;
     border-top:2px solid var(--line);
   }

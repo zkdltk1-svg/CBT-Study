@@ -182,6 +182,12 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  if(quickChoice(s,q)){
   actions.append(button('빠른 문답 ON',()=>{saveSettings({quickStudy:false});show()},'sh-btn active'));
  }else if(showSplitControls(s))actions.append(splitBtn);
+ if(splitActive&&s.mode==='study'&&uiSettings.together){
+  const visible=uiSettings.showPaper!==false;
+  const toggle=button(visible?'필기창 ON':'필기창 OFF',()=>{saveSettings({showPaper:!visible});show()},'sh-btn'+(visible?' active':''));
+  toggle.setAttribute('aria-pressed',String(visible));
+  actions.append(toggle);
+ }
  if(s.mode==='study'&&q.type==='choice'){
   const key=s.snapshot?.[q.id]?.answer||q.answer;
   const label=key.kind==='all'?'모두 정답':key.kind==='none'||!key.ids?.length?'채점 제외':'정답 '+key.ids.join(', ')+'번';
@@ -395,13 +401,18 @@ function show(){
   }
   leftPane.append(ansBar);
  }
+ const paperHidden=together&&uiSettings.showPaper===false;
  const reading=together?E('div','','study-pair'):leftPane;
  if(together)reading.append(leftPane);
+ if(paperHidden){
+  workspace.classList.remove('is-split');
+  reading.classList.add('reading-only');
+ }
  workspace.append(reading);
 
  // Resizer handle
  let resizer=E('div','','split-resizer');
- resizer.hidden=!splitActive;
+ resizer.hidden=!splitActive||paperHidden;
  attachResizer(resizer,workspace,together);
  workspace.append(resizer);
 
@@ -436,9 +447,11 @@ function show(){
   if(revealed||preview)qScroll.append(eScroll);
  }else if(together){
   reading.append(rightPane);
-  const paper=E('div','','split-right study-paper');
-  workspace.append(paper);
-  scratchpad.mount(paper,null,s,id,revealed);
+  if(!paperHidden){
+   const paper=E('div','','split-right study-paper');
+   workspace.append(paper);
+   scratchpad.mount(paper,null,s,id,revealed);
+  }
  }else{
   if(!quick)workspace.append(rightPane);
   if(splitActive)scratchpad.mount(rightPane,eScroll,s,id,revealed,splitBtn);

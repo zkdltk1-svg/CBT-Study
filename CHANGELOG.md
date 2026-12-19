@@ -98,3 +98,7 @@
 ## 해설 같이 보기와 분할 OFF
 - 화면분할이 비활성인 모든 너비에서 문제 아래에 해설을 표시합니다. 업데이트 설치 시 파일을 다시 받고 앱 스크립트에 버전을 붙였습니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_inline.py`로 분할 전환 및 40% 배율을 확인했습니다. 사용자 기기의 캐시 상태는 확인하지 못했습니다.
+
+## 해설 같이 보기 필기창 전환
+- 화면분할에서 상단 필기창 버튼을 끄면 가로·세로 모두 문제와 해설을 좌우 절반씩 표시합니다. 표시 설정을 기억하고 같은 학습 세션에서 다시 켰을 때 필기를 복원합니다.
+- `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_inline.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 가로·세로 전환을 검증했고 iPad 실기기 확인은 남았습니다.
