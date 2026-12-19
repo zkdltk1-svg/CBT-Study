@@ -597,3 +597,23 @@ for (const [count,days] of [[1,3],[2,7],[3,14],[4,30],[6,30]]) {
 assert.equal(schedule([['정답','sure',0]],{},'short').due,nowDay+1);
 assert.equal(schedule([['정답','sure',0],['오답',null,1],['정답','sure',2]]).due,nowDay+3);
 console.log('PASS local calendar review intervals, low confidence, unknown, streak breaks, and short pace.');
+
+await exec('loadZip(unifiedZip)');
+await click('선택 해제');
+function pickScope(field,value){
+ const input=tree().find(n=>n.dataset?.[field]===value);
+ assert.ok(input,value);
+ input.checked=true;
+ input.onchange();
+}
+pickScope('taxSubject','전력공학');
+assert.equal(exec('scopeSel.roundKeys.size'),4);
+assert.equal(exec('scopeSel.subjects.size'),1);
+assert.equal(tree().find(n=>n.dataset?.scopeSummary).textContent,'선택: 2문항 / 전체 5문항');
+await click('선택 해제');
+pickScope('taxRound',tree().find(n=>n.dataset?.taxRound).dataset.taxRound);
+assert.equal(exec('scopeSel.subjects.size'),4);
+exec('scopeSel.subjects.clear();home()');
+pickScope('taxSubject','전력공학');
+assert.equal(exec('scopeSel.roundKeys.size'),1);
+console.log('PASS subject and round reselection after clearing filters.');

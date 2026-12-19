@@ -59,11 +59,13 @@ function home(){
  if(bank){
   let panel=section(left,'문제 풀이');panel.id='scope-panel';const qs=bank.questions.filter(studyEligible);
   const tree=typeof buildTaxonomyTree==='function'?buildTaxonomyTree(bank,qs,hIdx):null;
+  const allRounds=()=>new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey)));
+  const allSubjects=()=>new Set(tree.subjects.map(s=>s.subject));
   if(tree&&(scopeSel.bankId!==bank.id||!scopeSel.initialized)){
    scopeSel={
     bankId:bank.id,
-    roundKeys:new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey))),
-    subjects:new Set(tree.subjects.map(s=>s.subject)),
+    roundKeys:allRounds(),
+    subjects:allSubjects(),
     expandedYears:new Set(tree.years.slice(0,1).map(y=>y.year)),
     initialized:true
    };
@@ -106,8 +108,8 @@ function home(){
    scopeKindEl=E('span','','scope-badge');scopeKindEl.dataset.examScopeKind='1';
    titleRow.append(scopeSummaryEl,scopeKindEl);
    const selAllBtn=button('전체 선택',()=>{
-    scopeSel.roundKeys=new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey)));
-    scopeSel.subjects=new Set(tree.subjects.map(s=>s.subject));
+    scopeSel.roundKeys=allRounds();
+    scopeSel.subjects=allSubjects();
     home();
    },'ghost');selAllBtn.dataset.action='select-all-scopes';
    const clrAllBtn=button('선택 해제',()=>{
@@ -125,7 +127,10 @@ function home(){
      let sLbl=E('label','','tax-sub-chip'+(activeSub?' selected':''));
      let sCb=E('input');sCb.type='checkbox';sCb.checked=activeSub;sCb.dataset.taxSubject=sub.subject;
      sCb.onchange=()=>{
-      if(sCb.checked)scopeSel.subjects.add(sub.subject);
+      if(sCb.checked){
+       if(!scopeSel.roundKeys.size)scopeSel.roundKeys=allRounds();
+       scopeSel.subjects.add(sub.subject);
+      }
       else scopeSel.subjects.delete(sub.subject);
       home();
      };
@@ -149,6 +154,7 @@ function home(){
     yCb.indeterminate=yCheckedCount>0&&yCheckedCount<yRoundKeys.length;
     yCb.onclick=e=>e.stopPropagation();
     yCb.onchange=()=>{
+     if(yCb.checked&&!scopeSel.subjects.size)scopeSel.subjects=allSubjects();
      if(yCb.checked)for(const rk of yRoundKeys)scopeSel.roundKeys.add(rk);
      else for(const rk of yRoundKeys)scopeSel.roundKeys.delete(rk);
      home();
@@ -167,7 +173,8 @@ function home(){
      rCb.checked=scopeSel.roundKeys.has(rk);
      rCb.onclick=e=>e.stopPropagation();
      rCb.onchange=()=>{
-      if(rCb.checked)scopeSel.roundKeys.add(rk);
+      if(rCb.checked&&!scopeSel.subjects.size)scopeSel.subjects=allSubjects();
+     if(rCb.checked)scopeSel.roundKeys.add(rk);
       else scopeSel.roundKeys.delete(rk);
       home();
      };

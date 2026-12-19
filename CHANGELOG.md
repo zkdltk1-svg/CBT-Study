@@ -86,3 +86,7 @@
 ## 화면분할 노트 버튼 이동
 - 노트 전환 버튼을 상단 화면분할과 정답 보기 사이로 이동했습니다. 해설을 보는 동안에는 필기 도구 줄 전체를 숨깁니다.
 - `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_inline.py`, `python tests/browser_together.py` 통과. Chromium에서 버튼 순서와 필기 보존을 확인했으며 실기기에서는 확인하지 않았습니다.
+
+## 선택 해제 후 과목과 회차 다시 선택
+- 회차가 비어 있을 때 과목을 선택하면 모든 연도와 회차가 선택됩니다. 과목이 비어 있을 때 연도나 회차를 선택하면 모든 과목을 포함합니다. 기존에 선택한 범위는 유지합니다.
+- `node tests/flows.mjs` 통과. 합성 문제은행에서 두 연도에 걸친 과목의 문항 수와 개별 회차 유지를 확인했습니다. iPad 실기기는 확인하지 않았습니다.
