@@ -154,7 +154,7 @@ function fitImages(pane,key,selector){
  fit();
 }
 
-const showBelow=s=>s.mode==='study'&&uiSettings.below;
+const showBelow=s=>s.mode==='study'&&(uiSettings.below||(uiSettings.together&&!canSplit()));
 function setBelow(enabled){
  saveSettings(enabled?{below:true,quickStudy:false,together:false}:{below:false});
 }
@@ -415,8 +415,8 @@ function show(){
   let resCls=s.results[id]==='정답'?'exp-box res-ok':s.results[id]==='오답'?'exp-box res-bad':'exp-box';
   let exp=section(eScroll,'','section',resCls);
   let eBar=E('div','','exp-toolbar');
-  if(below)eBar.append(E('strong','해설 · '+s.results[id]));
-  if(together)eBar.append(E('strong','해설'));
+  if(below&&!preview)eBar.append(E('strong','해설 · '+s.results[id]));
+  if(preview)eBar.append(E('strong','해설'));
   eBar.append(zoomControls('expZoom','exp'));
   exp.append(eBar);
   let eStage=E('div','','exp-stage');
@@ -432,7 +432,7 @@ function show(){
  }
  if(!below)rightPane.append(eScroll);
  if(below){
-  if(revealed)qScroll.append(eScroll);
+  if(revealed||preview)qScroll.append(eScroll);
  }else if(together){
   reading.append(rightPane);
   const paper=E('div','','split-right study-paper');
