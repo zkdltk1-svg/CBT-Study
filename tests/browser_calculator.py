@@ -33,6 +33,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     def seq(labels):
         for name in labels.split():
             key(name)
+    for label in ["□/□","∫","√","xʸ","logₐ","÷"]:
+        expect(box.get_by_role("button",name=label,exact=True).locator("svg")).to_be_visible()
     seq("1 □/□ 2 ▶ + 1 □/□ 3 =")
     expect(out.locator(".calc-ratio span")).to_have_text(["5","6"])
     key("S⇔D")

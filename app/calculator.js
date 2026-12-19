@@ -157,7 +157,7 @@ function mountCalculator(){
  box.id='calculator';
  box.hidden=true;
  box.setAttribute('aria-label','공학용 계산기');
- box.innerHTML='<div class="calc-head"><strong>CBT　<em>fx-570ES PLUS</em></strong><button aria-label="계산기 닫기">×</button></div>'+
+ box.innerHTML='<div class="calc-head"><strong>CASIO<em>fx-570ES PLUS</em><small>NATURAL-V.P.A.M.</small></strong><button aria-label="계산기 닫기">×</button></div>'+
  '<div class="calc-display"><div class="calc-mode"></div><math-field aria-label="계산식" math-virtual-keyboard-policy="manual"></math-field><output aria-live="polite"></output></div>'+
  '<div class="calc-pad"><div class="calc-top"></div><div class="calc-fns"></div><div class="calc-nums"></div></div>'+
  '<div class="calc-log" hidden></div><div class="calc-foot"><button>계산 기록</button><span title="크기 조절">◢</span></div>';
@@ -168,7 +168,7 @@ function mountCalculator(){
  field.inlineShortcuts={};
  field.menuItems=[];
  let deg=true,polar=false,eng=false,fraction=true,ans=Complex.ZERO,memory=Complex.ZERO,finished=false,modifier='';
- let x,y,w=334,h=642;
+ let x,y,w=334,h=670;
  const history=[];
  function key(parent,label,act,note=''){
   const btn=document.createElement('button');
@@ -182,11 +182,12 @@ function mountCalculator(){
   return btn;
  }
  function status(){
-  find('.calc-mode').textContent=[modifier,memory.abs()?'M':'',deg?'DEG':'RAD',polar?'r∠θ':'',eng?'ENG':'','Math'].filter(Boolean).join('　');
+  find('.calc-mode').textContent=[modifier,memory.abs()?'M':'',deg?'DEG':'RAD',polar?'r∠θ':'',eng?'ENG':'','Math ▾▴'].filter(Boolean).join('　');
  }
  function render(){
   status();
   const text=calcText(ans,deg,polar,eng,fraction);
+  out.classList.toggle('long-value',text.length>9);
   out.setAttribute('aria-label',text);
   out.replaceChildren();
   for(const part of text.split(/(\d+\/\d+)/)){
@@ -223,7 +224,7 @@ function mountCalculator(){
     field.value=saved.value;deg=saved.deg;ans=saved.result;finished=true;render();
    }]);
    if(history.length>30)history.pop();
-  }catch(error){out.removeAttribute('aria-label');out.textContent=error.message;finished=false}
+  }catch(error){out.classList.add('long-value');out.removeAttribute('aria-label');out.textContent=error.message;finished=false}
  }
  function insert(s){
   if(finished){
@@ -293,11 +294,48 @@ function mountCalculator(){
    default:insert(simple[label]||label);
   }
  }
+ // Fixed vector legends keep the input slots distinct at small key sizes.
+ const legends={
+  '□/□':'<path d="M10 1h12v6H10z"/><path stroke="currentColor" stroke-width="1.7" d="M7 10h18"/><rect x="10.5" y="13.5" width="11" height="5" fill="none" stroke="currentColor"/>',
+  '√':'<path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 10h3l3 7 5-15h14"/><rect x="16" y="6" width="10" height="10"/>',
+  '∫':'<path fill="none" stroke="currentColor" stroke-width="1.5" d="M2 18c7 4 4-20 11-16"/><path stroke="currentColor" fill="none" d="M13 1h5v4h-5zM7 15h5v4H7z"/><rect x="17" y="7" width="13" height="6"/>',
+  'xʸ':'<text x="5" y="17" font-size="19" font-style="italic">x</text><rect x="17" y="2" width="8" height="7"/>',
+  'x²':'<text x="6" y="17" font-size="19" font-style="italic">x</text><text x="17" y="10" font-size="12">2</text>',
+  'x⁻¹':'<text x="3" y="17" font-size="19" font-style="italic">x</text><text x="13" y="10" font-size="12">−1</text>',
+  'logₐ':'<text x="0" y="14" font-family="Arial" font-size="12">log</text><path stroke="currentColor" fill="none" d="M17 13h4v5h-4zM24 3h7v12h-7z"/>',
+  '÷':'<circle cx="16" cy="3" r="2"/><path d="M6 8.7h20v2.6H6z"/><circle cx="16" cy="17" r="2"/>'
+ };
+ // Secondary markings reproduce the reference faceplate; only mapped
+ // operations in alt/alpha are interactive.
+ const print={
+  'CALC':'SOLVE =','∫':'d/dx :','logₐ':'Σ','□/□':'▯ ▰⁄▱','x²':'x³ DEC','xʸ':'ⁿ√ HEX','log':'10ˣ BIN','ln':'eˣ OCT',
+  '(−)':'∠ A','°′″':'← B','hyp':'Abs C','sin':'sin⁻¹ D','cos':'cos⁻¹ E','tan':'tan⁻¹ F',
+  RCL:'STO',ENG:'← i','(':'%',')':', X','S⇔D':'aᵇ⁄꜀ Y','M+':'M− M',
+  7:'CONST',8:'CONV',9:'CLR',DEL:'INS',4:'MATRIX',5:'VECTOR','×':'nPr','÷':'nCr',
+  1:'STAT',2:'CMPLX',3:'BASE','+':'Pol','−':'Rec',0:'Rnd','.':'Ran# RanInt','×10ˣ':'π e',Ans:'DRG▶'
+ };
  for(const [group,labels] of [['.calc-fns','CALC ∫ x⁻¹ logₐ □/□ √ x² xʸ log ln (−) °′″ hyp sin cos tan RCL ENG ( ) S⇔D M+'],['.calc-nums','7 8 9 DEL AC 4 5 6 × ÷ 1 2 3 + − 0 . ×10ˣ Ans =']]){
   for(const label of labels.split(' ')){
    const btn=key(find(group),label,()=>press(label),alt[label]?.[0]||'');
+   if(legends[label]){
+    btn.innerHTML='<svg class="key-symbol" aria-hidden="true" viewBox="0 0 32 20">'+legends[label]+'</svg>';
+   }
+   if(print[label]){
+    const [main,second]=print[label].split(' ');
+    btn.dataset.note=main;
+    if(second){
+     btn.dataset.secondary=second;
+     if(second.length===3)btn.classList.add('base-legend');
+    }
+    if(!alt[label]&&!alpha[label])btn.classList.add('reference-mark');
+   }
+   if(label==='□/□')btn.title='분수 입력 · 분자는 위, 분모는 아래';
    if(label==='DEL'||label==='AC')btn.className='calc-orange';
   }
+ }
+ for(const btn of top.querySelectorAll(':scope > button')){
+  btn.dataset.note=btn.textContent;
+  btn.textContent='';
  }
  find('.calc-foot button').onclick=()=>menu(history);
  find('.calc-head button').onclick=()=>toggle(false);

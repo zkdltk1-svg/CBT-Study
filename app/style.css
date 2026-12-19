@@ -1936,3 +1936,50 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 .calc-foot span {position:absolute;right:17px;bottom:4px;cursor:nwse-resize;touch-action:none;width:40px;text-align:center;font-size:18px}
 #calculator .calc-log {position:absolute;inset:33% 14px 42px;z-index:3;overflow:auto;border-radius:12px;background:#e4e9ec;color:#191938;padding:8px}
 #calculator .calc-log button {width:100%;padding:9px;margin-bottom:5px;border-radius:7px;white-space:normal;overflow-wrap:anywhere}
+
+/* Key shapes and printed legends on the silver faceplate. */
+#calculator .key-symbol { display:block; margin:auto; width:80%; height:74%; max-height:21px; fill:currentColor; font-family:Georgia,serif; pointer-events:none; }
+#calculator .calc-head strong { font:1000 17px Arial,sans-serif; letter-spacing:-.6px; padding:5px 4px 2px 12px; }
+#calculator .calc-head em { font:italic 14px Georgia,serif; margin:2px 0 0; }
+#calculator .calc-head small { display:block; font:italic 900 12px Arial; letter-spacing:1px; text-align:center; color:#17766d; margin:10px -25px 0 0; }
+#calculator .calc-head button { align-self:flex-start; color:#565469; }
+.calc-display { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; padding:3px 6px 5px; }
+.calc-display .calc-mode { grid-column:1/-1; }
+#calculator math-field { min-width:0; min-height:52px; align-self:center; }
+.calc-display output { max-width:39cqw; font:20px monospace; overflow:auto; padding:1px 3px; }
+.calc-display output.long-value { grid-column:1/-1; max-width:100%; }
+#calculator .calc-top { padding-top:16px; }
+#calculator .calc-top>button { margin:2px 1px 8px; border-radius:52% 52% 22% 68%; transform:rotate(6deg); }
+#calculator .calc-top>button:nth-child(n+4) { border-radius:52% 52% 68% 22%; transform:rotate(-6deg); }
+#calculator .calc-top>button:nth-child(2),#calculator .calc-top>button:nth-child(4) { top:5px; }
+#calculator .calc-top>button::before { font:700 10px Arial; color:#2e2d34; bottom:calc(100% + 4px); }
+#calculator .calc-top>button:first-child::before {color:#775211}
+#calculator .calc-top>button:nth-child(2)::before {color:#a33530}
+#calculator .calc-top>button:nth-child(4)::before {content:'MODE SETUP';font-size:8px;left:-20%;width:140%}
+.calc-arrows { position:relative; margin:0 0 -37px; border:2px solid #534e6a; box-shadow:inset 0 2px 5px #494465,0 2px 2px #fff; }
+.calc-arrows::after { content:'REPLAY'; position:absolute; top:50%;left:50%;transform:translate(-50%,-50%); font:700 9px Arial; color:#353145; pointer-events:none; }
+#calculator .calc-arrows button {color:#c1bbd4;font-size:11px}
+#calculator .calc-fns button { margin-top:15px; }
+#calculator .calc-nums button { margin-top:13px; border-radius:23% 23% 39% 39% / 26% 26% 58% 58%; }
+#calculator .calc-nums button:nth-child(14),#calculator .calc-nums button:nth-child(15),#calculator .calc-nums button:last-child { font-weight:700; }
+#calculator .calc-nums button:nth-child(18) {font-size:16px}
+#calculator .calc-foot button {font-size:11px;color:#444251}
+
+#calculator .calc-pad button[data-secondary]::before { width:65%; }
+#calculator .calc-pad button[data-secondary]::after {
+ content:attr(data-secondary); position:absolute; right:0; bottom:calc(100% + 2px);
+ font:700 clamp(7px,2.9cqw,10px) Arial; color:#ad4334;
+}
+#calculator .calc-pad button.base-legend::after { color:#14675f; }
+#calculator .calc-pad button.reference-mark::before { color:#806b43; }
+#calculator .calc-nums button::before { font-size:clamp(8px,3cqw,10px); }
+#calculator .calc-fns button::before { font-size:clamp(8px,3.1cqw,10px); }
+#calculator .calc-fns button[aria-label="□/□"]::before { width:100%; content:'▯ ▰⁄▱'; }
+#calculator .calc-fns button[aria-label="□/□"]::after {display:none}
+#calculator .calc-nums button:nth-child(17)::before {text-align:left}
+#calculator .calc-arrows button { color:transparent; }
+#calculator .calc-arrows button::after { content:''; display:block; width:6px; height:6px; margin:auto; border:solid #b0abc3; border-width:1.5px 1.5px 0 0; transform:rotate(-45deg); }
+#calculator .calc-arrows button {font-size:0}
+#calculator .calc-arrows button:nth-child(2)::after {transform:rotate(-135deg)}
+#calculator .calc-arrows button:nth-child(3)::after {transform:rotate(45deg)}
+#calculator .calc-arrows button:last-child::after {transform:rotate(135deg)}

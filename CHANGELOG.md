@@ -164,3 +164,7 @@
 - 정적분은 실수 구간의 매끄러운 함수를 위한 수치 근사입니다. 분수 표시는 근삿값에서 유리수를 추정합니다. 실물의 통계·행렬·방정식 모드와 모든 보조키를 구현하지는 않았습니다.
 - MathLive 0.104.2 및 동봉된 KaTeX 글꼴을 앱에 포함해 오프라인으로 제공합니다. 라이선스는 app/vendor에 있습니다.
 - `node tests/flows.mjs`, `python tests/browser_calculator.py`, `python tests/browser_fullscreen.py`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 라디안 sin(X) 적분(0~π/3), 분수 합산, 키 입력 격리, 이동, 크기 변경, 오프라인 재실행을 확인했습니다. 실기기 검증은 남았습니다.
+
+## 계산기 키 기호와 외형
+- 참고 사진에 맞춰 분수, 적분, 루트, 거듭제곱, 로그, 나눗셈 키를 벡터 도형으로 바꾸고 REPLAY 방향키와 키 위 표기, 결과 위치를 조정했습니다. 일부 보조 표기는 외형 재현용입니다. 실물의 모든 모드를 지원하지 않습니다.
+- `node tests/flows.mjs`, `python tests/browser_calculator.py` 통과. Chromium에서 키 기호, 분수, 정적분, 창 조절과 오프라인 실행을 확인했습니다. 실제 iPad 확인은 남았습니다.
