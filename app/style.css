@@ -323,6 +323,10 @@ label select,label input{
   overflow:auto;
 }
 .session-list button{
+  flex:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.45;
   margin:0;
   text-align:left;
   font-size:13.5px;
