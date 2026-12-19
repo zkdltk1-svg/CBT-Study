@@ -115,3 +115,7 @@
 ## 학습 기록 겹침 수정
 - 기록이 많아도 각 항목의 높이를 유지하고 긴 문제은행 이름은 줄바꿈합니다. 저장된 기록에는 변경이 없습니다.
 - `python tests/browser_history.py`로 360px에서 재현 후 360·549·960·1280px에서 합성 기록 20건을 검증했습니다. `python tests/browser_learning.py`, `node tests/flows.mjs` 통과. 휴대폰 실기기는 확인하지 않았습니다.
+
+## 필기 팔레트
+- 필기 옆에 테마 전환 펜(라이트 흰색, 다크 검정), 빨강, 파랑, 초록, 노랑, 획 지우개, 모두 지우기, 실행 취소, 다시 실행을 배치했습니다. 지우개는 한 번의 드래그를 한 작업으로 묶습니다. 문항별로 최근 100개 작업까지 취소할 수 있습니다.
+- `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 테마 전환, 지우개, 취소 및 다시 실행, 두 손가락 탭과 분할 배치를 확인했습니다. 실제 iPad와 Apple Pencil 확인은 남았습니다.

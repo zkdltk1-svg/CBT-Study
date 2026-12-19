@@ -3,6 +3,7 @@
 // Temporary scratch work belongs to the current study session, never to a bank.
 const scratchpad=(()=>{
  let observer, session, currentKey, open=false;
+ let tool='auto';
  const pages=new Map();
  const ns='http://www.w3.org/2000/svg';
  function mount(pane,explanation,s,id,revealed,splitBtn){
@@ -13,7 +14,7 @@ const scratchpad=(()=>{
    currentKey=key;
    open=dedicated||(!revealed&&uiSettings.scratchpad!==false);
   }
-  const page=pages.get(id)||{strokes:[],cleared:null};
+  const page=pages.get(id)||{strokes:[],past:[],future:[]};
   pages.set(id,page);
   const bar=E('div','','scratch-tools');
   const svg=document.createElementNS(ns,'svg');
@@ -25,28 +26,62 @@ const scratchpad=(()=>{
    if(!revealed)saveSettings({scratchpad:open});
    sync();
   },'sh-btn');
+  // Completed strokes are immutable. History only copies references.
+  function remember(){
+   page.past.push(page.strokes.slice());
+   if(page.past.length>100)page.past.shift();
+   page.future.length=0;
+  }
+  function restore(from,to){
+   if(!from.length)return;
+   to.push(page.strokes);
+   page.strokes=from.pop();
+   paint();
+  }
   const clear=button('모두 지우기',()=>{
    if(!page.strokes.length)return;
-   page.cleared=page.strokes;
+   remember();
    page.strokes=[];
    paint();
   },'ghost');
-  const undo=button('한 획 취소',()=>{
-   if(page.strokes.length)page.strokes.pop();
-   else if(page.cleared){
-    page.strokes=page.cleared;
-    page.cleared=null;
-   }
-   paint();
-  },'ghost');
+  function icon(label,path,action){
+   const btn=button('',action,'ink-icon');
+   btn.title=label;
+   btn.setAttribute('aria-label',label);
+   const glyph=document.createElementNS(ns,'svg');
+   glyph.setAttribute('viewBox','0 0 24 24');
+   const shape=document.createElementNS(ns,'path');
+   shape.setAttribute('d',path);
+   glyph.append(shape);
+   btn.append(glyph);
+   return btn;
+  }
+  const undo=icon('한 획 취소','M9 5 3 11l6 6M3 11h10q8 0 8 9',()=>restore(page.past,page.future));
+  const redo=icon('취소 되돌리기','M15 5l6 6-6 6M21 11h-10q-8 0-8 9',()=>restore(page.future,page.past));
+  const eraser=icon('지우개','M3 14 14 3l7 7-10 11H9zM8 9l7 7M10 21h11',()=>choose('erase'));
+  const pens=new Map();
+  function choose(value){
+   tool=value;
+   updateTools();
+  }
   function updateTools(){
    clear.disabled=!page.strokes.length;
-   undo.disabled=clear.disabled&&!page.cleared;
-   undo.textContent=clear.disabled&&page.cleared?'지우기 취소':'한 획 취소';
+   undo.disabled=!page.past.length;
+   redo.disabled=!page.future.length;
+   for(const [value,btn] of pens)btn.setAttribute('aria-pressed',String(tool===value));
+   eraser.setAttribute('aria-pressed',String(tool==='erase'));
   }
   if(dedicated)bar.append(E('strong','필기'));
   else splitBtn.after(toggle);
-  bar.append(clear,undo);
+  for(const [value,label] of [['auto','검정 · 라이트 모드 흰색'],['#ef334e','빨강'],['#2089ff','파랑'],['#0abb62','초록'],['#ffcf00','노랑']]){
+   const pen=button('',()=>choose(value),'ink-pen');
+   pen.title=label;
+   pen.setAttribute('aria-label',label);
+   pen.style.setProperty('--pen',value==='auto'?'var(--auto-pen)':value);
+   pens.set(value,pen);
+   bar.append(pen);
+  }
+  bar.append(eraser,clear,undo,redo);
   pane.prepend(bar);
   pane.append(svg);
   let active=null;
@@ -91,9 +126,11 @@ const scratchpad=(()=>{
     if(e.pointerType==='touch')contact('pointer',phase,e.pointerId,e,e.timeStamp);
    });
   }
-  function lineFor(points){
+  function lineFor({points,color}){
    const line=document.createElementNS(ns,'polyline');
    line.setAttribute('points',points.join(' '));
+   if(color==='auto')line.classList.add('auto-ink');
+   else line.style.stroke=color;
    svg.append(line);
    return line;
   }
@@ -101,8 +138,9 @@ const scratchpad=(()=>{
    active=null;
    svg.replaceChildren();
    let width=1,height=1;
-   for(const points of page.strokes){
-    lineFor(points);
+   for(const stroke of page.strokes){
+    const {points}=stroke;
+    lineFor(stroke);
     for(const [x,y] of points){width=Math.max(width,x+3);height=Math.max(height,y+3)}
    }
    // Keep handwriting proportions through rotation, only scaling down when needed.
@@ -121,14 +159,42 @@ const scratchpad=(()=>{
   // Store the stroke immediately. WebKit can interrupt capture before pointerup.
   function begin(e,pointerId){
    taps.clear();
-   const points=[];
-   active={id:pointerId,line:lineFor([]),points,inverse:svg.getScreenCTM().inverse()};
+   const stroke={points:[],color:tool};
+   active={id:pointerId,stroke,line:tool==='erase'?null:lineFor(stroke),inverse:svg.getScreenCTM().inverse()};
    sample(e);
+  }
+  // Erase whole strokes, grouping one continuous drag into one undo.
+  function erase(x,y){
+   const radius=9*active.inverse.a;
+   const [sx,sy]=active.last||[x,y];
+   active.last=[x,y];
+   const steps=Math.max(1,Math.ceil(Math.hypot(x-sx,y-sy)/radius));
+   for(let i=page.strokes.length-1;i>=0;i--){
+    const {points}=page.strokes[i];
+    const hit=points.some(([ax,ay],j)=>{
+     if(!j)return false;
+     const [bx,by]=points[j-1],dx=bx-ax,dy=by-ay;
+     if(Math.max(ax,bx)+radius<Math.min(x,sx)||Math.min(ax,bx)-radius>Math.max(x,sx)||
+        Math.max(ay,by)+radius<Math.min(y,sy)||Math.min(ay,by)-radius>Math.max(y,sy))return false;
+     for(let k=1;k<=steps;k++){
+      const u=sx+(x-sx)*k/steps-ax,v=sy+(y-sy)*k/steps-ay;
+      const t=Math.max(0,Math.min(1,(u*dx+v*dy)/(dx*dx+dy*dy||1)));
+      if(Math.hypot(u-t*dx,v-t*dy)<=radius)return true;
+     }
+     return false;
+    });
+    if(!hit)continue;
+    if(!active.changed){remember();active.changed=true}
+    page.strokes.splice(i,1);
+    svg.children[i].remove();
+    updateTools();
+   }
   }
   function sample(e){
    const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(active.inverse);
    if(x<0||y<0||x>svg.viewBox.baseVal.width||y>svg.viewBox.baseVal.height)return;
-   const points=active.points;
+   if(!active.line)return erase(x,y);
+   const points=active.stroke.points;
    const last=points.at(-1);
    if(last&&last[0]===x&&last[1]===y)return;
    function append(px,py){
@@ -138,7 +204,8 @@ const scratchpad=(()=>{
     active.line.points.appendItem(p);
    }
    if(!points.length){
-    page.strokes.push(points);
+    remember();
+    page.strokes.push(active.stroke);
     updateTools();
     // A one-point polyline is invisible. Give short taps a round cap.
     append(x+0.01,y);
@@ -146,7 +213,7 @@ const scratchpad=(()=>{
    append(x,y);
   }
   function finish(){
-   if(active&&!active.points.length)active.line.remove();
+   if(active?.line&&!active.stroke.points.length)active.line.remove();
    active=null;
   }
   svg.onpointerdown=e=>{

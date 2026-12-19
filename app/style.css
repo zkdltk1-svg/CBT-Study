@@ -1766,7 +1766,7 @@ details.tax-round > summary::-webkit-details-marker{display:none}
   .split-resizer::after { width:44px; height:4px; }
 }
 .scratch-tools {
-  display:flex; align-items:center; gap:6px; padding:5px 8px;
+  display:flex; align-items:center; gap:2px; padding:5px 6px; flex-wrap:wrap;
   overflow-x:auto; flex:none; border-bottom:1px solid var(--line);
 }
 .scratch-tools button { white-space:nowrap; min-height:36px; font-size:13px; padding:5px 9px; }
@@ -1800,7 +1800,7 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 .study-pair .split-right { border-left:1px solid var(--line); }
 .study-pair .exp-toolbar { justify-content:space-between; }
 .study-pair .pane-toolbar { flex-wrap:wrap; }
-.study-paper .scratch-tools strong { margin-right:auto; }
+.scratch-tools strong { margin-right:2px; font-size:14px; }
 .study-paper .scratch-tools { white-space:nowrap; }
 .study-paper .scratch-tools button { padding-inline:6px; }
 
@@ -1852,3 +1852,21 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 .mixed-counts:not([hidden]) { display:flex; flex-wrap:wrap; gap:6px; }
 .mixed-rounds small:empty { display:none; }
 .mixed-rounds .cta-row button { flex:1; }
+
+.scratch-tools,.scratch-paper { --auto-pen:#fff; --ink-edge:#30383e; }
+:root[data-theme="dark"] :is(.scratch-tools,.scratch-paper) { --auto-pen:#000; --ink-edge:#ddd; }
+.scratch-tools :is(.ink-pen,.ink-icon) {
+  display:grid; place-items:center; width:32px; height:36px;
+  padding:0; margin:0; box-shadow:none; border:1px solid transparent;
+  background:transparent; color:var(--ink);
+}
+.scratch-tools .ink-pen::before {
+  content:""; width:21px; height:21px; border-radius:50%; background:var(--pen);
+  box-shadow:0 0 0 1px #8888;
+}
+.scratch-tools button[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:-2px; }
+.scratch-tools .ink-icon svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.scratch-paper polyline.auto-ink {
+  stroke:var(--auto-pen);
+  filter:drop-shadow(0 0 0.8px var(--ink-edge)) drop-shadow(0 0 0.6px var(--ink-edge));
+}
