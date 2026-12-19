@@ -43,6 +43,34 @@ if(themeToggle)themeToggle.onclick=()=>{
  applyTheme();
 };
 applyTheme();
+const fullscreenButton=document.querySelector('#fullscreenToggle');
+if(fullscreenButton&&document.documentElement){
+ const root=document.documentElement;
+ const inFullscreen=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+ const syncFullscreen=()=>{
+  const enabled=inFullscreen();
+  fullscreenButton.title=enabled?'전체화면 종료':'전체화면';
+  fullscreenButton.setAttribute('aria-label',fullscreenButton.title);
+  fullscreenButton.setAttribute('aria-pressed',String(enabled));
+ };
+ document.addEventListener('fullscreenchange',syncFullscreen);
+ document.addEventListener('webkitfullscreenchange',syncFullscreen);
+ fullscreenButton.onclick=async()=>{
+  const exiting=inFullscreen();
+  const toggle=exiting?(document.exitFullscreen||document.webkitExitFullscreen)
+                      :(root.requestFullscreen||root.webkitRequestFullscreen);
+  if(!toggle){
+   alert('이 브라우저에서는 전체화면을 지원하지 않습니다. 공유 또는 브라우저 메뉴에서 홈 화면에 추가한 뒤 아이콘으로 실행하면 주소창 없이 사용할 수 있습니다.');
+   return;
+  }
+  try{
+   await toggle.call(exiting?document:root);
+   syncFullscreen();
+  }catch{
+   alert('전체화면 전환이 차단되었습니다. 브라우저의 전체화면 권한을 확인해 주세요.');
+  }
+ };
+}
 const canSplit=()=>typeof innerWidth!=='undefined'&&innerWidth>=720;
 const isSplitActive=()=>Boolean(canSplit()?uiSettings.splitView:uiSettings.narrowSplit);
 const isFocusMode=()=>{

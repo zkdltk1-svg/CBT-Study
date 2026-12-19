@@ -1860,3 +1860,15 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
   stroke:var(--auto-pen);
   filter:drop-shadow(0 0 0.8px var(--ink-edge)) drop-shadow(0 0 0.6px var(--ink-edge));
 }
+
+#fullscreenToggle { display:grid; place-items:center; padding:5px 7px; }
+#fullscreenToggle[aria-pressed=false] path:last-child,
+#fullscreenToggle[aria-pressed=true] path:first-child { display:none; }
+.sh-actions { min-width:0; max-width:100%; overflow-x:auto; }
+.sh-actions .sh-btn { flex:none; }
+@media(max-width:540px){
+  .topbar-inner { gap:4px; padding-inline:6px; }
+  .topbar-right { gap:3px; }
+  .brand { font-size:15px; padding-inline:4px; }
+  .theme-toggle { padding-inline:6px; }
+}

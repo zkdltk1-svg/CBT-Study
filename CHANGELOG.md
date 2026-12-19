@@ -131,3 +131,7 @@
 ## 분할 버튼 복원
 - 상단과 설정에서 항상 화면 분할을 선택할 수 있습니다. 좁은 화면은 별도로 설정을 저장합니다. 학습 중 분할을 켜면 빠른 문답과 채점 후 하단 해설을 해제합니다.
 - `node tests/flows.mjs`, `python tests/browser_inline.py`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. 실기기 테스트는 남아 있습니다.
+
+## 전체화면 전환
+- 서재와 풀이 화면 상단에 전체화면 전환 버튼을 추가했습니다. API가 없으면 홈 화면 실행 방법을 안내합니다.
+- `node tests/flows.mjs`, `python tests/browser_fullscreen.py`, `python tests/browser_learning.py`, `python tests/browser_together.py` 통과. 실제 iPad의 지원 여부는 브라우저에 따라 다릅니다.
