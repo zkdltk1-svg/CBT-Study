@@ -6,8 +6,7 @@ function recommendationHeader(bank,plan,launch) {
  const main=E('div','','today-plan');
  const caption=E('div','','today-caption');
  const {today,due,unseen,week,attempts,previous,yes}=plan;
- const size=[5,10,20,40].includes(uiSettings.dailySize) ? uiSettings.dailySize : 10;
- const count=Math.min(size,due.length||unseen.length);
+ const count=due.length||unseen.length;
  caption.append(E('span',dayLabel(today)+' · 오늘의 학습'),E('span',bank.title,'today-bank'));
  main.append(caption);
  const pending=due.length>0;
@@ -21,7 +20,7 @@ function recommendationHeader(bank,plan,launch) {
  main.append(E('p',reason,'today-caption'));
  const actions=E('div','','today-actions');
  if (count) {
-  const picked=(pending?due:unseen).slice(0,count);
+  const picked=pending?due:unseen;
   const go=button((pending?'복습':'새 문제')+' '+count+'문항 풀기',()=>launch(picked),'primary');
   go.dataset.action='start-daily';
   actions.append(go);
@@ -86,7 +85,7 @@ function reviewTools(parent,plan,launch) {
  } else box.append(E('p','채점한 문항에서 복습할 과목과 오답을 찾아 드립니다.','muted'));
  box.append(actions);
  const settings=E('details','','plan-settings');
- settings.append(E('summary','추천 분량과 복습 간격'));
+ settings.append(E('summary','복습 간격 설정'));
  const option=(title,values,key,initial)=>{
   const label=E('label','', 'plan-setting');
   const input=E('select');
@@ -97,11 +96,10 @@ function reviewTools(parent,plan,launch) {
    input.append(entry);
   }
   input.dataset.plan=key;
-  input.onchange=()=>run(()=>{saveSettings({[key]:key==='dailySize'?Number(input.value):input.value});home()});
+  input.onchange=()=>run(()=>{saveSettings({[key]:input.value});home()});
   label.append(E('span',title),input);
   settings.append(label);
  };
- option('한 번에 풀 분량',[5,10,20,40].map(n=>[n,n+'문항']),'dailySize',10);
  option('정답 복습 간격',[['normal','3 · 7 · 14 · 30일'],['short','1 · 3 · 7 · 14일']],'pace','normal');
  settings.append(E('p','모르는 문제는 오늘, 오답과 확신이 낮은 정답은 다음 날 추천합니다. 연속 정답 횟수에 따라 복습 간격을 늘립니다. 자기 채점도 같은 기준을 씁니다.','muted'));
  box.append(settings);

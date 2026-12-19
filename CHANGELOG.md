@@ -106,3 +106,8 @@
 ## 필기창을 끈 상태에서 문제와 해설 너비 조절
 - 구분선을 좌우로 끌어 문제 너비를 20~80%로 조절합니다. 마지막 비율은 필기창 배치와 별도로 저장됩니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py`, `python tests/browser_inline.py` 통과. Chromium에서 가로와 세로 드래그 및 비율 복원을 확인했습니다. iPad 실기기 확인은 남았습니다.
+
+## 회차 섞어 풀기와 전체 복습
+- 학습 서재에서 양 끝을 포함한 회차 범위를 지정해 모든 과목에서 최대 20문항씩 비복원 추출합니다. 일반 범위 설정과 독립적으로 학습과 모의시험을 시작합니다. 연도가 네 자리인 자료에서 사용할 수 있습니다.
+- 오늘의 학습 분량 제한을 없애 복습 대상 전체를 엽니다. 복습할 문항이 없으면 미풀이 전체를 엽니다.
+- `node tests/flows.mjs`, `python tests/browser_mixed.py`, `python tests/browser_learning.py` 통과. 합성 문항으로 범위, 중복, 과목별 개수, 86문항 복습을 확인했습니다. 실기기 확인은 남았습니다.

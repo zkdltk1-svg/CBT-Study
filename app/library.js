@@ -57,10 +57,12 @@ function home(){
  bankActions.append(button('문제은행 가져오기',()=>pick('.zip',loadZips,true),'primary'),button('예제 가져오기',async()=>loadZip(await(await fetch('sample.zip')).blob()),'ghost'));
  if(bank)bankActions.append(button('선택 문제은행 삭제',()=>deleteBank(bank),'ghost danger'));
  if(bank){
-  let panel=section(left,'문제 풀이');panel.id='scope-panel';const qs=bank.questions.filter(studyEligible);
+  const qs=bank.questions.filter(studyEligible);
   const tree=typeof buildTaxonomyTree==='function'?buildTaxonomyTree(bank,qs,hIdx):null;
   const allRounds=()=>new Set(tree.years.flatMap(y=>y.rounds.map(r=>y.year+'::'+r.roundKey)));
   const allSubjects=()=>new Set(tree.subjects.map(s=>s.subject));
+  if(tree)renderMixed(left,tree,qs,start);
+  let panel=section(left,'문제 풀이');panel.id='scope-panel';
   if(tree&&(scopeSel.bankId!==bank.id||!scopeSel.initialized)){
    scopeSel={
     bankId:bank.id,
@@ -299,4 +301,65 @@ function home(){
   sessList.append(entry);
  }
  recoveryPanel(left);
+}
+
+function renderMixed(parent,tree,questions,start){
+ const rounds=tree.years.filter(y=>/^\d{4}$/.test(y.year)).reverse().flatMap(y=>
+  y.rounds.map(r=>({key:y.year+'::'+r.roundKey,label:y.year+'년 '+r.roundKey})));
+ if(!rounds.length)return;
+ const box=section(parent,'회차 섞어 풀기','section','mixed-rounds');
+ box.append(E('p','선택한 기간의 모든 과목에서 20문항씩 무작위로 뽑습니다.','muted'));
+ const range=E('div','','mixed-range');
+ function picker(title,index){
+  const label=E('label'),select=E('select');
+  rounds.forEach((r,i)=>{
+   const opt=E('option',r.label);
+   opt.value=String(i);
+   opt.selected=i===index;
+   select.append(opt);
+  });
+  label.append(E('span',title),select);
+  range.append(label);
+  return select;
+ }
+ const from=picker('시작 회차',0);
+ range.append(E('span','~'));
+ const to=picker('종료 회차',rounds.length-1);
+ const summary=E('strong'),counts=E('div','','mixed-counts'),notice=E('small','','muted');
+ const actions=E('div','','cta-row');
+ box.append(range,summary,counts,notice,actions);
+ let pools;
+ function update(){
+  const keys=new Set(rounds.slice(Number(from.value),Number(to.value)+1).map(r=>r.key));
+  pools=new Map(tree.subjects.map(s=>[s.subject,[]]));
+  for(const q of questions){
+   if(keys.has(normalizeYear(q.year)+'::'+normalizeRound(q.round).key))pools.get(subjectFor(q)).push(q);
+  }
+  counts.replaceChildren();
+  let total=0;
+  for(const [name,pool] of pools){
+   const n=Math.min(20,pool.length);
+   total+=n;
+   counts.append(E('span',name+' '+n+'문항','chip'));
+  }
+  summary.textContent=keys.size?keys.size+'개 회차 · 총 '+total+'문항':'시작 회차를 종료 회차보다 앞서거나 같게 선택해 주세요.';
+  notice.textContent=total<20*pools.size&&keys.size?'20문항 미만인 과목은 보유 문항만 출제합니다.':'';
+  counts.hidden=!keys.size;
+  study.disabled=exam.disabled=!total;
+ }
+ function draw(mode){
+  const picked=[];
+  for(const pool of pools.values()){
+   const remaining=pool.slice();
+   for(let i=0;i<20&&remaining.length;i++){
+    picked.push(remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]);
+   }
+  }
+  return start(mode,picked);
+ }
+ const study=button('랜덤 학습 시작',()=>draw('study'),'primary');
+ const exam=button('랜덤 모의시험',()=>draw('exam'));
+ actions.append(study,exam);
+ from.onchange=to.onchange=update;
+ update();
 }

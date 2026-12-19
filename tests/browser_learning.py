@@ -1,4 +1,5 @@
 """Study recommendations, grading, memos and backup round-trip in isolated contexts."""
+import shutil
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright,expect
@@ -28,7 +29,7 @@ def run():
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),p.viewport_size
     try:
         with sync_playwright() as pw:
-            browser=pw.chromium.launch(channel='chrome',headless=True)
+            browser=pw.chromium.launch(executable_path=shutil.which('chromium'),headless=True)
             for width in [1366,344]:
                 p=open_page(width)
                 press(p,'예제 가져오기')
@@ -37,7 +38,7 @@ def run():
                 expect(p.locator('.week-bars button')).to_have_count(7)
                 fits(p)
                 p.locator('.plan-settings summary').click()
-                p.locator('[data-plan="dailySize"]').select_option('5')
+                expect(p.locator('[data-plan="dailySize"]')).to_have_count(0)
                 p.evaluate("async()=>await queue")
                 p.locator('[data-action="start-daily"]').click()
                 p.wait_for_function('active()?.ids.length===3')
