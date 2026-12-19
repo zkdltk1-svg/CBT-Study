@@ -160,7 +160,7 @@ function mountCalculator(){
  box.innerHTML='<div class="calc-head"><strong>CASIO<em>fx-570ES PLUS</em><small>NATURAL-V.P.A.M.</small></strong><button aria-label="계산기 닫기">×</button></div>'+
  '<div class="calc-display"><div class="calc-mode"></div><math-field aria-label="계산식" math-virtual-keyboard-policy="manual"></math-field><output aria-live="polite"></output></div>'+
  '<div class="calc-pad"><div class="calc-top"></div><div class="calc-fns"></div><div class="calc-nums"></div></div>'+
- '<div class="calc-log" hidden></div><div class="calc-foot"><select aria-label="계산기 선택"><option value="silver">은색 PLUS</option><option value="black">검정 2nd</option></select><button>계산 기록</button><span title="크기 조절">◢</span></div>';
+ '<div class="calc-log" hidden></div><div class="calc-foot"><button>계산 기록</button><span title="크기 조절">◢</span></div>';
  document.body.append(box);
  const find=s=>box.querySelector(s),field=find('math-field'),out=find('output'),panel=find('.calc-log');
  field.smartFence=false;
@@ -169,16 +169,6 @@ function mountCalculator(){
  field.menuItems=[];
  let deg=true,polar=false,eng=false,fraction=true,ans=Complex.ZERO,memory=Complex.ZERO,finished=false,modifier='';
  let x,y,w=334,h=670,compact,folded=false,moved=false;
- const model=find('.calc-foot select');
- try{if(localStorage.getItem('cbt.calc.model')==='black')model.value='black'}catch{}
- function applyModel(){
-  box.classList.toggle('second',model.value==='black');
- }
- applyModel();
- model.onchange=()=>{
-  applyModel();
-  try{localStorage.setItem('cbt.calc.model',model.value)}catch{}
- };
  // MathLive renders fractions and radicals asynchronously inside its shadow DOM.
  let frame;
  function scheduleFit(){
