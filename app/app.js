@@ -154,7 +154,8 @@ function fitImages(pane,key,selector){
  fit();
 }
 
-const showBelow=s=>s.mode==='study'&&(uiSettings.below||(uiSettings.together&&!canSplit()));
+const showBelow=s=>s.mode==='study'&&(uiSettings.below||(uiSettings.together&&!isSplitActive()));
+const showSplitControls=s=>!showBelow(s)||(uiSettings.together&&canSplit());
 function setBelow(enabled){
  saveSettings(enabled?{below:true,quickStudy:false,together:false}:{below:false});
 }
@@ -180,7 +181,7 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  setBtn.dataset.action='toggle-settings';
  if(quickChoice(s,q)){
   actions.append(button('빠른 문답 ON',()=>{saveSettings({quickStudy:false});show()},'sh-btn active'));
- }else if(!showBelow(s))actions.append(splitBtn);
+ }else if(showSplitControls(s))actions.append(splitBtn);
  if(s.mode==='study'&&q.type==='choice'){
   const key=s.snapshot?.[q.id]?.answer||q.answer;
   const label=key.kind==='all'?'모두 정답':key.kind==='none'||!key.ids?.length?'채점 제외':'정답 '+key.ids.join(', ')+'번';
@@ -215,7 +216,7 @@ function renderSettingsPanel(s){
   }
   row.append(grp);panel.append(row);
  };
- if(!showBelow(s))addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],uiSettings.splitView?'on':'off',v=>{saveSettings({splitView:v==='on'});show()});
+ if(showSplitControls(s))addSeg('화면 분할',[['on','화면분할 ON'],['off','화면분할 OFF']],uiSettings.splitView?'on':'off',v=>{saveSettings({splitView:v==='on'});show()});
  for(const [label,key] of [['문제 이미지 확대/축소','imageZoom'],['해설 이미지 확대/축소','expZoom']]){
   const row=E('div','','setting-row');
   row.append(E('small',label),zoomControls(key));
@@ -548,7 +549,7 @@ async function prepareOffline(){
  const badge=document.querySelector('#offline');
  if(!('serviceWorker' in navigator)||location.protocol==='file:'){badge.textContent='오프라인 설치에는 HTTPS 또는 localhost 필요';return}
  try{
-  await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   await navigator.serviceWorker.ready;
   badge.textContent='오프라인 앱 준비 완료';
   if(badge.dataset)badge.dataset.ready='1';

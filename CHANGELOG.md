@@ -94,3 +94,7 @@
 ## 좁은 화면 해설 같이 보기
 - 너비 720px 미만에서 해설 같이 보기를 선택하면 탭 없이 문제 아래에 해설을 즉시 표시합니다.
 - `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_inline.py` 통과. Chromium에서 너비 500px과 태블릿 전환을 확인했고 실기기 확인은 남았습니다.
+
+## 해설 같이 보기와 분할 OFF
+- 화면분할이 비활성인 모든 너비에서 문제 아래에 해설을 표시합니다. 업데이트 설치 시 파일을 다시 받고 앱 스크립트에 버전을 붙였습니다.
+- `node tests/flows.mjs`, `python tests/browser_together.py`, `python tests/browser_inline.py`로 분할 전환 및 40% 배율을 확인했습니다. 사용자 기기의 캐시 상태는 확인하지 못했습니다.
