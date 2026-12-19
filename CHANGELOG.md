@@ -158,3 +158,9 @@
 - 사칙연산, 괄호, 거듭제곱, 제곱근, 삼각함수·역함수, DEG/RAD, 상용·자연로그, 복소수, 극좌표, ENG, 분수 표시, Ans를 지원합니다. 분수 표시는 실수 근사에 기반하며 분모가 10만을 넘으면 소수로 표시합니다.
 - Complex.js 2.4.3을 MIT 라이선스와 함께 app/vendor에 포함합니다. 오프라인 캐시에 계산기와 라이브러리를 추가했습니다.
 - `node tests/flows.mjs`, `python tests/browser_calculator.py`, `python tests/browser_fullscreen.py`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 수식, 기록, 키보드 격리, 창 이동과 크기 조절 및 회전을 확인했습니다. 실제 iPad에서 터치 확인은 남았습니다.
+
+## 은색 수식 입력 계산기
+- 은색 fx-570ES PLUS를 참고한 CBT 계산기입니다. 키패드와 방향키로 분수, 지수, 제곱근, 정적분을 입력하며 S⇔D로 분수와 소수를 전환합니다. MODE에서 각도 및 직교형·극좌표를 선택합니다.
+- 정적분은 실수 구간의 매끄러운 함수를 위한 수치 근사입니다. 분수 표시는 근삿값에서 유리수를 추정합니다. 실물의 통계·행렬·방정식 모드와 모든 보조키를 구현하지는 않았습니다.
+- MathLive 0.104.2 및 동봉된 KaTeX 글꼴을 앱에 포함해 오프라인으로 제공합니다. 라이선스는 app/vendor에 있습니다.
+- `node tests/flows.mjs`, `python tests/browser_calculator.py`, `python tests/browser_fullscreen.py`, `python tests/browser_scratchpad.py`, `python tests/browser_together.py` 통과. Chromium에서 라디안 sin(X) 적분(0~π/3), 분수 합산, 키 입력 격리, 이동, 크기 변경, 오프라인 재실행을 확인했습니다. 실기기 검증은 남았습니다.

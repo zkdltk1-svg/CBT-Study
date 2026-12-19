@@ -1,13 +1,14 @@
 'use strict';
 
 // Parse only calculator notation. Values stay complex and unrounded until display.
-function calculate(text,degrees=true,ans=Complex.ZERO){
+function calculate(text,degrees=true,ans=Complex.ZERO,variable=null,memory=Complex.ZERO){
  const unit=degrees?Math.PI/180:1;
  const tokens=text.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-')
   .match(/(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?|[a-z]+|[^\s]/gi)||[];
  if(!tokens.length||tokens.length>256)throw Error('계산식을 확인하세요.');
  let pos=0;
- const constants=new Map([['π',Complex.PI],['pi',Complex.PI],['e',Complex.E],['i',Complex.I],['j',Complex.I],['ans',ans]]);
+ const constants=new Map([['m',memory],['π',Complex.PI],['pi',Complex.PI],['e',Complex.E],['i',Complex.I],['j',Complex.I],['ans',ans]]);
+ if(variable!==null)constants.set('x',new Complex(variable));
  const priority=new Map([['+',1],['-',1],['*',2],['/',2],['∠',3],['^',4]]);
  function close(){
   if(tokens[pos++]!==')')throw Error('닫는 괄호가 필요합니다.');
@@ -32,6 +33,7 @@ function calculate(text,degrees=true,ans=Complex.ZERO){
    return r[key]();
   }
   if(['asin','acos','atan'].includes(key))return x[key]().div(unit);
+  if(["sinh","cosh","tanh"].includes(key))return x[key]();
   if(key==='sqrt'||key==='√')return x.sqrt();
   if(key==='ln')return x.log();
   if(key==='log')return x.log().div(Math.LN10);
@@ -74,7 +76,7 @@ function asFraction(n){
   [a,c]=[c,a+k*c];
   [b,d]=[d,b+k*d];
   if(d>100000||!Number.isSafeInteger(c))break;
-  if(Math.abs(c/d-Math.abs(n))<=Math.abs(n)*1e-13)return (n<0?'-':'')+c+'/'+d;
+  if(Math.abs(c/d-Math.abs(n))<=Math.abs(n)*1e-13)return d===1?null:(n<0?'-':'')+c+'/'+d;
   x=1/(x-k);
  }
  return null;
@@ -99,112 +101,229 @@ function calcText(z,degrees,polar,eng,fraction=false){
  return (real?num(real)+(imag<0?' − ':' + '):imag<0?'−':'')+num(Math.abs(imag))+'i';
 }
 
+// MathLive supplies structured input; the numeric evaluator accepts only our grammar.
+function naturalValue(raw,deg,ans,memory){
+ let src=raw.replace(/\s/g,'').replaceAll('-:','/').replace(/(sin|cos|tan)\^\(-1\)/g,'a$1');
+ if(src.length>600||src.includes('⬚'))throw Error('빈칸을 채워 주세요.');
+ const run=(s,x)=>calculate(s,deg,ans,x,memory);
+ if(!src.startsWith('int_'))return run(src);
+ // Read one scalar or balanced group for each bound.
+ let at=4;
+ function bound(){
+  const start=at;
+  if(src[at]==='('){
+   let depth=0;
+   do{
+    if(src[at]==='(')depth++;
+    if(src[at]===')')depth--;
+    at++;
+   }while(depth&&at<src.length);
+  }else{
+   const token=src.slice(at).match(/^(?:pi|[\d.]+|e)/);
+   if(!token)throw Error('적분 범위를 확인하세요.');
+   at+=token[0].length;
+  }
+  const n=run(src.slice(start,at));
+  if(n.im)throw Error('실수 범위를 입력하세요.');
+  return n.re;
+ }
+ const a=bound();
+ if(src[at++]!=='^')throw Error('상한을 입력하세요.');
+ const b=bound();
+ if(!/dX$/i.test(src))throw Error('적분식을 확인하세요.');
+ const body=src.slice(at,-2);
+ // Composite Simpson refinement for smooth real integrands.
+ let prev;
+ for(let n=16;n<=2048;n*=2){
+  const step=(b-a)/n;
+  let sum=0;
+  for(let k=0;k<=n;k++){
+   const z=run(body,a+step*k);
+   if(z.im||!z.isFinite())throw Error('적분 범위를 확인하세요.');
+   sum+=z.re*(k===0||k===n?1:k%2?4:2);
+  }
+  const result=sum*step/3;
+  if(Math.abs(result-prev)<1e-12*Math.max(1,Math.abs(result)))return new Complex(result+(result-prev)/15);
+  prev=result;
+ }
+ throw Error('수렴하지 않습니다.');
+}
+
 function mountCalculator(){
+ if(typeof MathfieldElement==='undefined')return {toggle(on){if(on!==false)alert('계산기 파일을 불러오지 못했습니다. 연결 후 새로고침해 주세요.')}};
+ MathfieldElement.fontsDirectory=new URL('vendor/fonts',document.baseURI).href;
+ MathfieldElement.soundsDirectory=null;
  const box=document.createElement('section');
  box.id='calculator';
  box.hidden=true;
  box.setAttribute('aria-label','공학용 계산기');
- box.innerHTML=`
-  <div class="calc-head"><strong>⠿　공학용 계산기</strong><button type="button" aria-label="계산기 닫기">✕</button></div>
-  <div class="calc-screen"><input aria-label="계산식" placeholder="계산식 입력" inputmode="none" autocomplete="off" maxlength="512" spellcheck="false"><output aria-live="polite">0</output></div>
-  <div class="calc-options"></div>
-  <div class="calc-keys"></div>
-  <div class="calc-log" hidden></div>
-  <div class="calc-foot">복소수 3+4i　·　극좌표 5∠30<span title="크기 조절">◢</span></div>`;
+ box.innerHTML='<div class="calc-head"><strong>CBT　<em>fx-570ES PLUS</em></strong><button aria-label="계산기 닫기">×</button></div>'+
+ '<div class="calc-display"><div class="calc-mode"></div><math-field aria-label="계산식" math-virtual-keyboard-policy="manual"></math-field><output aria-live="polite"></output></div>'+
+ '<div class="calc-pad"><div class="calc-top"></div><div class="calc-fns"></div><div class="calc-nums"></div></div>'+
+ '<div class="calc-log" hidden></div><div class="calc-foot"><button>계산 기록</button><span title="크기 조절">◢</span></div>';
  document.body.append(box);
- const find=selector=>box.querySelector(selector);
- const input=find('input'),output=find('output'),keys=find('.calc-keys'),log=find('.calc-log');
- let degrees=true,polar=false,eng=false,fraction=false,ans=Complex.ZERO,finished=false;
- function render(){output.textContent=calcText(ans,degrees,polar,eng,fraction)}
- function key(parent,label,fn,kind=''){
-  const b=document.createElement('button');
-  b.type='button';
-  b.className=kind;
-  b.textContent=label;
-  b.onclick=fn;
-  parent.append(b);
-  return b;
+ const find=s=>box.querySelector(s),field=find('math-field'),out=find('output'),panel=find('.calc-log');
+ field.smartFence=false;
+ field.smartMode=false;
+ field.inlineShortcuts={};
+ field.menuItems=[];
+ let deg=true,polar=false,eng=false,fraction=true,ans=Complex.ZERO,memory=Complex.ZERO,finished=false,modifier='';
+ let x,y,w=334,h=642;
+ const history=[];
+ function key(parent,label,act,note=''){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.textContent=label;
+  btn.dataset.note=note;
+  btn.setAttribute('aria-label',label);
+  btn.onpointerdown=e=>e.preventDefault();
+  btn.onclick=act;
+  parent.append(btn);
+  return btn;
  }
- function history(on){
-  log.hidden=!on;
-  keys.hidden=on;
-  historyKey.textContent=on?'키패드':'기록';
+ function status(){
+  find('.calc-mode').textContent=[modifier,memory.abs()?'M':'',deg?'DEG':'RAD',polar?'r∠θ':'',eng?'ENG':'','Math'].filter(Boolean).join('　');
  }
- const options=find('.calc-options');
- const angle=key(options,'DEG',()=>{degrees=!degrees; angle.textContent=degrees?'DEG':'RAD';render()});
- const form=key(options,'a+bi',()=>{polar=!polar;fraction=false;form.textContent=polar?'r∠θ':'a+bi';format()});
- function format(){
-  notation.setAttribute('aria-pressed',String(eng));
-  ratio.setAttribute('aria-pressed',String(fraction));
-  render();
+ function render(){
+  status();
+  const text=calcText(ans,deg,polar,eng,fraction);
+  out.setAttribute('aria-label',text);
+  out.replaceChildren();
+  for(const part of text.split(/(\d+\/\d+)/)){
+   if(!part.includes('/')){out.append(part);continue}
+   const stack=document.createElement('span');
+   stack.className='calc-ratio';
+   for(const item of part.split('/')){
+    const row=document.createElement('span');
+    row.textContent=item;
+    stack.append(row);
+   }
+   stack.setAttribute('aria-label',part);
+   out.append(stack);
+  }
  }
- const notation=key(options,'ENG',()=>{eng=!eng;fraction=false;format()});
- const ratio=key(options,'분수',()=>{fraction=!fraction;eng=false;polar=false;form.textContent='a+bi';format()});
- const historyKey=key(options,'기록',()=>history(log.hidden));
- log.textContent='계산 결과를 누르면 다시 사용할 수 있습니다.';
+ function closePanel(){panel.hidden=true}
+ function menu(items){
+  if(!panel.hidden){closePanel();return}
+  panel.replaceChildren();
+  panel.hidden=false;
+  if(!items.length)panel.textContent='계산 기록이 없습니다.';
+  for(const [name,fn] of items)key(panel,name,()=>{closePanel();fn()});
+ }
  function solve(){
   try{
-   const source=input.value.trim();
-   ans=calculate(source,degrees,ans);
-   render();
+   const src=field.getValue('ascii-math');
+   if(field.value.includes('\\placeholder'))throw Error('빈칸을 채워 주세요.');
+   const result=naturalValue(src,deg,ans,memory);
+   ans=result;
    finished=true;
-   const value=ans;
-   if(!log.children.length)log.textContent='';
-   const row=key(log,source+' = '+output.textContent+' · '+angle.textContent,()=>{
-    ans=value;
-    input.value='Ans';
-    finished=true;
-    render();
-    history(false);
-   });
-   log.prepend(row);
-   if(log.children.length>30)log.lastElementChild.remove();
-  }catch(err){output.textContent=err.message;finished=false}
+   render();
+   const saved={value:field.value,deg,result};
+   history.unshift([src+' = '+calcText(result,deg,polar,eng,fraction)+' · '+(deg?'DEG':'RAD'),()=>{
+    field.value=saved.value;deg=saved.deg;ans=saved.result;finished=true;render();
+   }]);
+   if(history.length>30)history.pop();
+  }catch(error){out.removeAttribute('aria-label');out.textContent=error.message;finished=false}
  }
- function insert(text){
-  if(finished&&text!=='⌫'){
-   input.value=/^[+−×÷^∠*/-]/.test(text)?'Ans':'';
-   finished=false;
+ function insert(s){
+  if(finished){
+   field.value=/^(\+|-|\\times|\\div|\^|\\angle)/.test(s)?'\\mathrm{Ans}':'';
+   field.position=field.lastOffset;
   }
   finished=false;
-  const a=input.selectionStart,b=input.selectionEnd;
-  if(text==='⌫')input.setRangeText('',a===b?Math.max(0,a-1):a,b,'end');
-  else if(input.value.length<500)input.setRangeText(text,a,b,'end');
-  input.scrollLeft=input.scrollWidth;
+  field.focus({preventScroll:true});
+  field.insert(s,{format:'latex',selectionMode:'placeholder'});
  }
- const commands={'AC':()=>{input.value='';output.textContent='0';finished=false},'=':solve};
- const symbols={'x²':'^2','xʸ':'^','1/x':'1÷(','√':'√(','×10ⁿ':'×10^','a/b':'÷'};
- const layout=[
-  'sin cos tan log ln','asin acos atan √ x²','π e i ∠ xʸ',
-  '( ) 1/x a/b ×10ⁿ','7 8 9 ⌫ AC','4 5 6 × ÷','1 2 3 + −','0 . Ans ='
+ function move(cmd){
+  finished=false;
+  field.focus({preventScroll:true});
+  field.executeCommand(cmd);
+ }
+ const modes=[
+  ['DEG · 도',()=>{deg=true;render()}],['RAD · 라디안',()=>{deg=false;render()}],
+  ['a+bi · 직교형',()=>{polar=false;render()}],['r∠θ · 극좌표',()=>{polar=true;render()}],
+  ['∠ · 각도 입력',()=>insert('\\angle')],['i · 허수 단위',()=>insert('i')],
+  ['X · 적분 변수',()=>insert('X')],['M 지우기',()=>{memory=Complex.ZERO;status()}]
  ];
- for(const label of layout.join(' ').split(' ')){
-  const text=symbols[label]||(/^[a-z]+$/.test(label)&&label.length>1?label+'(':label);
-  key(keys,label,commands[label]||(()=>insert(text)),label==='='?'primary':/^[0-9.]$/.test(label)?'digit':'');
+ const top=find('.calc-top');
+ for(const label of ['SHIFT','ALPHA'])key(top,label,()=>{modifier=modifier===label?'':label;status()});
+ const arrows=document.createElement('div');
+ arrows.className='calc-arrows';
+ top.append(arrows);
+ for(const [label,cmd] of [['▲','moveUp'],['◀','moveToPreviousChar'],['▶','moveToNextChar'],['▼','moveDown']])
+  key(arrows,label,()=>move(cmd));
+ key(top,'MODE',()=>menu(modes),'SETUP');
+ key(top,'ON',()=>{field.value='';ans=Complex.ZERO;finished=false;modifier='';closePanel();render()});
+ const simple={
+  '□/□':'\\frac{#@}{#?}','√':'\\sqrt{#?}','x²':'^{2}','x⁻¹':'^{-1}','xʸ':'^{#?}',
+  'logₐ':'\\frac{\\ln(#?)}{\\ln(#?)}','×':'\\times','÷':'\\div','−':'-','(−)':'-',
+  '×10ˣ':'\\times10^{#?}','Ans':'\\mathrm{Ans}','∫':'\\int_{#?}^{#?}#?\\,\\mathrm{d}X',
+  'log':'\\log(','ln':'\\ln(','sin':'\\sin(','cos':'\\cos(','tan':'\\tan('
+ };
+ const alt={'sin':['sin⁻¹','\\sin^{-1}('],'cos':['cos⁻¹','\\cos^{-1}('],'tan':['tan⁻¹','\\tan^{-1}('],
+  'log':['10ˣ','10^{#?}'],'ln':['eˣ','e^{#?}'],'×10ˣ':['π','\\pi'],'(−)':['∠','\\angle'],
+  'x²':['x³','^{3}'],'xʸ':['ⁿ√','^{\\frac{1}{#?}}'],'x⁻¹':['x!','!'],'√':['³√','^{\\frac{1}{3}}'],
+  'hyp':['Abs','\\operatorname{abs}('],'ENG':['i','i'],')':['X','X'],'M+':['M−',''],'AC':['OFF','']};
+ const alpha={')':'X','ENG':'i','×10ˣ':'e','M+':'M'};
+ function press(label){
+  const mod=modifier;
+  modifier='';
+  status();
+  if(mod==='ALPHA'&&alpha[label])return insert(alpha[label]);
+  if(mod==='SHIFT'&&alt[label]){
+   if(label==='AC')return toggle(false);
+   if(label==='M+'){memory=memory.sub(ans);status();return}
+   return insert(alt[label][1]);
+  }
+  if(mod==='hyp'&&['sin','cos','tan'].includes(label))return insert('\\operatorname{'+label+'h}(');
+  switch(label){
+   case 'CALC':case '=':return solve();
+   case 'AC':field.value='';finished=false;out.removeAttribute('aria-label');out.textContent='0';return;
+   case 'DEL':return move('deleteBackward');
+   case 'hyp':modifier='hyp';status();return;
+   case 'M+':memory=memory.add(ans);status();return;
+   case 'RCL':return insert('M');
+   case 'S⇔D':fraction=!fraction;eng=false;render();return;
+   case 'ENG':eng=!eng;fraction=false;render();return;
+   case '°′″':{
+    const n=Math.abs(ans.re),sec=Math.round(n*3600000)/1000;
+    out.textContent=(ans.re<0?'-':'')+Math.floor(sec/3600)+'° '+Math.floor(sec%3600/60)+'′ '+ +(sec%60).toFixed(3)+'″';
+    return;
+   }
+   default:insert(simple[label]||label);
+  }
  }
- input.oninput=()=>{finished=false};
- input.onclick=()=>{finished=false};
+ for(const [group,labels] of [['.calc-fns','CALC ∫ x⁻¹ logₐ □/□ √ x² xʸ log ln (−) °′″ hyp sin cos tan RCL ENG ( ) S⇔D M+'],['.calc-nums','7 8 9 DEL AC 4 5 6 × ÷ 1 2 3 + − 0 . ×10ˣ Ans =']]){
+  for(const label of labels.split(' ')){
+   const btn=key(find(group),label,()=>press(label),alt[label]?.[0]||'');
+   if(label==='DEL'||label==='AC')btn.className='calc-orange';
+  }
+ }
+ find('.calc-foot button').onclick=()=>menu(history);
+ find('.calc-head button').onclick=()=>toggle(false);
  function toggle(force){
   box.hidden=force===undefined?!box.hidden:!force;
-  if(!box.hidden){fit();input.focus({preventScroll:true})}
+  if(!box.hidden){fit();field.focus({preventScroll:true})}
+  else field.blur();
  }
- find('.calc-head button').onclick=()=>toggle(false);
+ field.addEventListener('input',()=>{finished=false});
+ field.addEventListener('pointerdown',()=>{finished=false});
  document.addEventListener('keydown',e=>{
   if(box.hidden)return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();toggle(false);return}
-  if(e.target.closest('textarea,input,select')&&e.target!==input)return;
-  e.stopImmediatePropagation();
-  if(e.ctrlKey||e.altKey||e.metaKey)return;
-  if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
-  if(e.key==='Enter'||e.key==='='){e.preventDefault();solve()}
-  else if(e.target!==input&&(/^[0-9.+*/^()iπ-]$/i.test(e.key)||e.key==='Backspace')){
-   e.preventDefault();insert(e.key==='Backspace'?'⌫':e.key);
-  }else if(e.target===input&&finished&&e.key.length===1){
-   input.value=/^[+*/^-]$/.test(e.key)?'Ans':'';
+  if(e.target.closest('input,textarea,select'))return;
+  if(e.key==='Enter'||e.key==='='){e.preventDefault();e.stopImmediatePropagation();solve();return}
+  if(e.target===field&&finished&&e.key.length===1&&!e.ctrlKey&&!e.metaKey){
+   field.value=/^[+*/^-]$/.test(e.key)?'\\mathrm{Ans}':'';
+   field.position=field.lastOffset;
    finished=false;
   }
+  if(e.target!==field&&/^[0-9.+*/^()iX-]$/.test(e.key)){
+   e.preventDefault();e.stopImmediatePropagation();insert(e.key);
+  }
  },true);
- let x,y,w=344,h=554;
+ box.addEventListener('keydown',e=>e.stopPropagation());
+ render();
  function fit(){
   const width=Math.min(w,innerWidth-12),height=Math.min(h,innerHeight-12);
   x=Math.max(6,Math.min(x??innerWidth-width-16,innerWidth-width-6));
