@@ -123,3 +123,7 @@
 ## 태블릿 학습 기록 및 문항 출처
 - 기록 목록을 일반 블록으로 쌓고 버튼 높이를 내용에 맞췄습니다. 섞어풀기와 기존 학습 기록 모두 연도와 회차가 있는 문제는 상단에 출처를 표시하며 원문 번호는 상세에 유지합니다.
 - `node tests/flows.mjs`, `python tests/browser_history.py`, `python tests/browser_mixed.py`, `python tests/browser_together.py` 통과. Chromium에서 기록 20건의 간격과 문항별 출처 변경을 확인했습니다. iPad 실기기는 확인하지 않았습니다.
+
+## 풀이 화면 간소화
+- 상세 버튼과 펼침 영역을 제거하고 출제 연도와 회차는 유지했습니다.
+- `node tests/flows.mjs`, `python tests/browser_mixed.py`, `python tests/browser_scratchpad.py` 통과. Chromium에서 확인했으며 iPad 실기기는 확인하지 않았습니다.

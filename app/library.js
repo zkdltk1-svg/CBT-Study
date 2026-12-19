@@ -5,7 +5,7 @@ let studyOrder='ordered';
 function home(){
  attention=null;
  releaseImages();
- homeShown=true;current=null;lastShown='';settingsOpen=false;metaOpen=false;syncHeaderMode(false,false);view.replaceChildren(E('h1','학습 서재'));
+ homeShown=true;current=null;lastShown='';settingsOpen=false;syncHeaderMode(false,false);view.replaceChildren(E('h1','학습 서재'));
  let beginDaily,plan;
  let bs=banks();let bank=bs.find(b=>b.id===selected)||bs[0];
  const hIdx = bank ? historyFor(bank) : new Map();

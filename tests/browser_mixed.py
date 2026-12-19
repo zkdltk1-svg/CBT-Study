@@ -42,6 +42,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     expect(box.locator('button').first).to_be_disabled()
     last.select_option('8')
     click("랜덤 학습 시작")
+    expect(page.locator('[data-action="toggle-meta"], .study-meta-details')).to_have_count(0)
     ids=page.evaluate("active()?.ids")
     assert ids, page.evaluate("statusEl.textContent")
     for n in range(2):

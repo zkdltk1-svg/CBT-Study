@@ -54,7 +54,7 @@ const isFocusMode=()=>{
 };
 const isOmrOverlay=()=>true;
 const isOmrOpen=()=>Boolean(uiSettings.omrOpen);
-let db,records=new Map(),current=null,selected='',busy=false,scopeSel={bankId:'',roundKeys:new Set(),subjects:new Set(),expandedYears:new Set(),initialized:false},homeShown=true,bankFilter='all',bankQuery='',lastShown='',settingsOpen=false,metaOpen=false,omrPage=0,activeTab='question',savedPaneScroll={q:0,e:0};
+let db,records=new Map(),current=null,selected='',busy=false,scopeSel={bankId:'',roundKeys:new Set(),subjects:new Set(),expandedYears:new Set(),initialized:false},homeShown=true,bankFilter='all',bankQuery='',lastShown='',settingsOpen=false,omrPage=0,activeTab='question',savedPaneScroll={q:0,e:0};
 let queue=Promise.resolve();
 function run(fn){queue=queue.then(async()=>{try{await fn();await Promise.all(screenImages)}catch(e){msg('처리 실패 · '+(e.name==='QuotaExceededError'?'저장 공간 부족':e.message))}});return queue}
 const date=t=>new Date(t).toLocaleString('ko-KR');
@@ -133,7 +133,7 @@ function fitImages(pane,key,selector){
    (stage.parentElement===pane?0:parseFloat(getComputedStyle(stage.parentElement).paddingBottom));
   const gaps=parseFloat(getComputedStyle(stage).rowGap)*(images.length-1);
   const available=pane.clientHeight-top-bottom-gaps;
-  // A score summary or expanded metadata can occupy the entire first screen.
+  // A score summary can occupy the entire first screen.
   const height=available>0?available:pane.clientHeight-bottom-gaps;
   const ratio=images.reduce((sum,im)=>sum+im.naturalHeight/im.naturalWidth,0);
   const width=Math.min(stage.clientWidth,Math.max(1,Math.floor(height/ratio)));
@@ -175,8 +175,6 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  if(!s.done&&s.deadline){let tm=E('span','','sh-timer');tm.id='timer';left.append(tm)}
  const splitBtn=button(uiSettings.splitView?'화면분할 ON':'화면분할 OFF',()=>{saveSettings({splitView:!uiSettings.splitView});show()},'sh-btn'+(splitActive?' active':''));
  splitBtn.dataset.action='toggle-split';
- const infoBtn=button('상세',()=>{metaOpen=!metaOpen;show()},'sh-btn'+(metaOpen?' active':''));
- infoBtn.dataset.action='toggle-meta';
  const setBtn=button('설정',()=>{settingsOpen=!settingsOpen;show()},'sh-btn'+(settingsOpen?' active':''));
  setBtn.dataset.action='toggle-settings';
  if(quickChoice(s,q)){
@@ -202,7 +200,7 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
   peek.setAttribute('aria-pressed','false');
   actions.append(peek);
  }
- actions.append(infoBtn,setBtn);
+ actions.append(setBtn);
  slot.replaceChildren(left,actions);
  return splitBtn;
 }
@@ -360,14 +358,6 @@ function show(){
  qBar.append(zoomControls('imageZoom','question'));
  qScroll.append(qBar);
 
- let metaDetails=E('div','','study-meta-details');metaDetails.hidden=!metaOpen;
- metaDetails.append(
-  E('span',b.title,'chip neutral'),
-  E('span',q.year+'년 '+q.round,'chip'),
-  E('span',subjectFor(q),'chip neutral'),
-  E('span','원문 '+q.number+'번 · 원본 '+q.page+'쪽 · 책 '+(q.bookPage||'미확인'),'chip neutral')
- );
- qScroll.append(metaDetails);
  let stage=E('div','','question-stage fit-'+uiSettings.imageFit);qScroll.append(stage);
  for(let path of q.images)picture(stage,b,path,q.text||'문제 원본 이미지 · 확대 가능',uiSettings.imageZoom,q.images);
  leftPane.append(qScroll);
@@ -535,8 +525,8 @@ function show(){
 }
 document.querySelector('#home').onclick=()=>run(async()=>{await commit([['active',null]]);home()});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!homeShown&&!zoom.open&&(isOmrOpen()||settingsOpen||metaOpen)){
-  settingsOpen=false;metaOpen=false;saveSettings({omrOpen:false});show();return;
+ if(e.key==='Escape'&&!homeShown&&!zoom.open&&(isOmrOpen()||settingsOpen)){
+  settingsOpen=false;saveSettings({omrOpen:false});show();return;
  }
  if(homeShown||zoom.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
  if(isOmrOpen()||settingsOpen)return;
