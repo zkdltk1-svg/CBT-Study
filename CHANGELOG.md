@@ -82,3 +82,7 @@
 - 학습 서재의 채점 방식과 풀이 중 설정에서 켤 수 있습니다. 채점 전에는 문제만 표시하고 채점 후 같은 스크롤 영역에 해설을 이어 붙입니다. 문제 크기와 하단 답안 버튼은 유지됩니다.
 - 이 옵션을 쓰는 동안 화면 분할과 다음 문항 자동 이동은 일시 중지합니다. 빠른 문답 및 해설 같이 보기와는 별도로 선택하며 모의시험은 제출 전 해설을 숨깁니다.
 - `node tests/flows.mjs`, `python tests/browser_inline.py`, `python tests/browser_together.py`, `python tests/browser_scratchpad.py` 통과. Chromium 549×940에서 즉시·수동 채점과 다음 문항 전환을 확인했습니다. 휴대폰 실기기 확인은 남았습니다.
+
+## 화면분할 노트 버튼 이동
+- 노트 전환 버튼을 상단 화면분할과 정답 보기 사이로 이동했습니다. 해설을 보는 동안에는 필기 도구 줄 전체를 숨깁니다.
+- `node tests/flows.mjs`, `python tests/browser_scratchpad.py`, `python tests/browser_inline.py`, `python tests/browser_together.py` 통과. Chromium에서 버튼 순서와 필기 보존을 확인했으며 실기기에서는 확인하지 않았습니다.

@@ -197,6 +197,7 @@ function renderStudyHeader(s,b,q,focus,omrShown,splitActive){
  }
  actions.append(infoBtn,setBtn);
  slot.replaceChildren(left,actions);
+ return splitBtn;
 }
 function renderSettingsPanel(s){
  const panel=E('div','','settings-panel');panel.id='studySettings';panel.hidden=!settingsOpen;
@@ -301,7 +302,7 @@ function show(){
  trackQuestion(s,id);
  beginQuestion(b,s);
  if(shouldScroll){omrPage=Math.floor(s.index/100)}
- renderStudyHeader(s,b,q,focus,omrShown,splitActive);
+ const splitBtn=renderStudyHeader(s,b,q,focus,omrShown,splitActive);
  view.replaceChildren();
  const nav=async i=>{await clock();await change(t=>t.index=Math.max(0,Math.min(t.ids.length-1,i)))};
  const answer=async value=>{
@@ -439,7 +440,7 @@ function show(){
   scratchpad.mount(paper,null,s,id,revealed);
  }else{
   if(!quick)workspace.append(rightPane);
-  if(splitActive)scratchpad.mount(rightPane,eScroll,s,id,revealed);
+  if(splitActive)scratchpad.mount(rightPane,eScroll,s,id,revealed,splitBtn);
  }
 
  // Global fixed bottom footer bar

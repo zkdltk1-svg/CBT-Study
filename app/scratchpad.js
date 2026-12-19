@@ -5,7 +5,7 @@ const scratchpad=(()=>{
  let observer, session, currentKey, open=false;
  const pages=new Map();
  const ns='http://www.w3.org/2000/svg';
- function mount(pane,explanation,s,id,revealed){
+ function mount(pane,explanation,s,id,revealed,splitBtn){
   if(session!==s.id){pages.clear();session=s.id;currentKey=null}
   const dedicated=!explanation;
   const key=JSON.stringify([id,revealed,dedicated]);
@@ -24,7 +24,7 @@ const scratchpad=(()=>{
    open=!open;
    if(!revealed)saveSettings({scratchpad:open});
    sync();
-  },'ghost');
+  },'sh-btn');
   const clear=button('모두 지우기',()=>{
    if(!page.strokes.length)return;
    page.cleared=page.strokes;
@@ -44,7 +44,9 @@ const scratchpad=(()=>{
    undo.disabled=clear.disabled&&!page.cleared;
    undo.textContent=clear.disabled&&page.cleared?'지우기 취소':'한 획 취소';
   }
-  bar.append(dedicated?E('strong','필기'):toggle,clear,undo);
+  if(dedicated)bar.append(E('strong','필기'));
+  else splitBtn.after(toggle);
+  bar.append(clear,undo);
   pane.prepend(bar);
   pane.append(svg);
   let active=null;
@@ -110,7 +112,9 @@ const scratchpad=(()=>{
   function sync(){
    toggle.textContent=open?(revealed?'해설 보기':'노트 끄기'):'노트 켜기';
    toggle.setAttribute('aria-pressed',String(open));
-   for(const el of [clear,undo,svg])el.toggleAttribute('hidden',!open);
+   toggle.classList.toggle('active',open);
+   bar.hidden=!open;
+   svg.toggleAttribute('hidden',!open);
    if(!dedicated)explanation.hidden=open;
    if(open)paint();
   }
