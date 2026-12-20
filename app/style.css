@@ -2027,13 +2027,8 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 #calculator .calc-pad button[data-note]::before {color:#ffda84}
 #calculator .calc-pad button[data-note]::after {color:#ff9999}
 
-/* Keep the display first and share the bottom row with the window controls. */
-#calculator:not(.folded) {border-top-left-radius:14px;border-top-right-radius:14px}
-#calculator:not(.folded) .calc-head {
- position:absolute;left:4%;right:16%;bottom:4px;height:30px;
-}
-#calculator:not(.folded) .calc-head strong {flex:none;width:27%;padding:0;text-align:center;font:22px/30px sans-serif;margin-right:auto}
-#calculator:not(.folded) .calc-head button {width:32px;height:30px;padding:0;align-self:center}
-#calculator:not(.folded) .calc-foot {height:30px;flex:none;justify-content:flex-start;padding-left:25%;pointer-events:none}
-#calculator:not(.folded) .calc-foot button {position:relative;pointer-events:auto;padding:0 4px;height:28px}
-#calculator:not(.folded) .calc-foot span {pointer-events:auto;right:1%;width:15%;line-height:30px}
+#calculator:not(.folded) {border-top-left-radius:14px;border-top-right-radius:14px;padding-top:2px}
+#calculator:not(.folded) .calc-head {flex:none;height:28px}
+#calculator:not(.folded) .calc-head strong {padding:0 8px;font:22px/28px sans-serif;text-align:left}
+#calculator:not(.folded) .calc-head button {width:36px;height:28px;padding:0;align-self:center}
+#calculator:not(.folded) .calc-foot span {right:1%;width:15%}
