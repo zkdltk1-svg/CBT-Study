@@ -1905,7 +1905,6 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 }
 #calculator .calc-head,#calculator .calc-foot {display:flex;align-items:center;justify-content:space-between}
 .calc-head strong {flex:1;cursor:move;touch-action:none;letter-spacing:1px;font-size:19px;padding:3px 6px}
-.calc-head em {float:right;font:italic 13px Georgia;letter-spacing:0;margin:5px 8px 0 0}
 #calculator .calc-head button,#calculator .calc-foot button {background:none;border:0;box-shadow:none;color:#313343;padding:3px 6px}
 #calculator .calc-head button {font-size:21px}
 .calc-display {position:relative;background:#d5e5e3;border:2px solid #848989;border-radius:9px;box-shadow:inset 0 2px 5px #32444944,0 2px 3px #fff;padding:3px 7px;color:#141e42}
@@ -1940,8 +1939,6 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 /* Key shapes and printed legends on the silver faceplate. */
 #calculator .key-symbol { display:block; margin:auto; width:80%; height:74%; max-height:21px; fill:currentColor; font-family:Georgia,serif; pointer-events:none; }
 #calculator .calc-head strong { font:1000 17px Arial,sans-serif; letter-spacing:-.6px; padding:5px 4px 2px 12px; }
-#calculator .calc-head em { font:italic 14px Georgia,serif; margin:2px 0 0; }
-#calculator .calc-head small { display:block; font:italic 900 12px Arial; letter-spacing:1px; text-align:center; color:#17766d; margin:10px -25px 0 0; }
 #calculator .calc-head button { align-self:flex-start; color:#565469; }
 .calc-display { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; padding:3px 6px 5px; }
 .calc-display .calc-mode { grid-column:1/-1; }
@@ -1988,7 +1985,6 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 #calculator.compact { padding:2px 6px; gap:2px; border-width:2px; border-radius:16px; }
 #calculator.compact .calc-head strong { font-size:12px; padding:4px; }
 #calculator.compact .calc-head em { font-size:10px; }
-#calculator.compact .calc-head small,
 #calculator.compact :is(.calc-fns,.calc-nums) button::before,
 #calculator.compact .calc-pad button::after { display:none; }
 #calculator.compact .calc-arrows button::after { display:block; }
@@ -2021,7 +2017,6 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 #calculator .calc-display output {max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #calculator {background:linear-gradient(90deg,#161616,#353535 6%,#222 48%,#303030 94%,#121212);border-color:#101010;border-radius:24px;color:#fff}
 #calculator :is(.calc-head,.calc-foot) :is(button,strong,em,small,span) {color:#fafafa}
-#calculator .calc-head small::after {content:'  2nd edition';font:10px Arial}
 #calculator .calc-display {border:3px solid #101010;box-shadow:0 1px 1px #666;border-radius:5px}
 #calculator .calc-pad :is(.calc-fns,.calc-nums) button {border-radius:6px;background:linear-gradient(#444,#212121);border-color:#111;color:white;box-shadow:inset 0 1px #777,0 2px 2px #111}
 #calculator .calc-pad .calc-nums button {background:linear-gradient(#666,#414141)}
@@ -2031,3 +2026,14 @@ body.in-study .pane-answer-bar textarea { -webkit-user-select:text; user-select:
 #calculator .calc-arrows::after {color:white}
 #calculator .calc-pad button[data-note]::before {color:#ffda84}
 #calculator .calc-pad button[data-note]::after {color:#ff9999}
+
+/* Keep the display first and share the bottom row with the window controls. */
+#calculator:not(.folded) {border-top-left-radius:14px;border-top-right-radius:14px}
+#calculator:not(.folded) .calc-head {
+ position:absolute;left:4%;right:16%;bottom:4px;height:30px;
+}
+#calculator:not(.folded) .calc-head strong {flex:none;width:27%;padding:0;text-align:center;font:22px/30px sans-serif;margin-right:auto}
+#calculator:not(.folded) .calc-head button {width:32px;height:30px;padding:0;align-self:center}
+#calculator:not(.folded) .calc-foot {height:30px;flex:none;justify-content:flex-start;padding-left:25%;pointer-events:none}
+#calculator:not(.folded) .calc-foot button {position:relative;pointer-events:auto;padding:0 4px;height:28px}
+#calculator:not(.folded) .calc-foot span {pointer-events:auto;right:1%;width:15%;line-height:30px}

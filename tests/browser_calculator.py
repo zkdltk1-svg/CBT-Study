@@ -87,6 +87,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     drag(".calc-foot span",-80,-100)
     page.wait_for_timeout(200)
     rect=box.bounding_box()
+    assert box.locator(".calc-display").bounding_box()["y"]-rect["y"]<10
     assert abs(rect["width"]-176)<0.1 and abs(rect["height"]-280)<0.1
     assert box.locator(".calc-pad").evaluate("p=>p.scrollHeight<=p.clientHeight+1")
     seq("AC ENG")

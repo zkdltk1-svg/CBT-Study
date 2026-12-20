@@ -157,7 +157,7 @@ function mountCalculator(){
  box.id='calculator';
  box.hidden=true;
  box.setAttribute('aria-label','공학용 계산기');
- box.innerHTML='<div class="calc-head"><strong>CASIO<em>fx-570ES PLUS</em><small>NATURAL-V.P.A.M.</small></strong><button aria-label="계산기 닫기">×</button></div>'+
+ box.innerHTML='<div class="calc-head"><strong title="계산기 이동">⠿</strong><button aria-label="계산기 닫기">×</button></div>'+
  '<div class="calc-display"><div class="calc-mode"></div><math-field aria-label="계산식" math-virtual-keyboard-policy="manual"></math-field><output aria-live="polite"></output></div>'+
  '<div class="calc-pad"><div class="calc-top"></div><div class="calc-fns"></div><div class="calc-nums"></div></div>'+
  '<div class="calc-log" hidden></div><div class="calc-foot"><button>계산 기록</button><span title="크기 조절">◢</span></div>';
