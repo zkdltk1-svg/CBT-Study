@@ -168,7 +168,7 @@ function mountCalculator(){
  field.inlineShortcuts={};
  field.menuItems=[];
  let deg=true,polar=false,eng=false,fraction=true,ans=Complex.ZERO,memory=Complex.ZERO,finished=false,modifier='';
- let x,y,w=334,h=670,compact,folded=false,moved=false;
+ let x,y,w,h,phoneLayout,compact,folded=false,moved=false;
  // MathLive renders fractions and radicals asynchronously inside its shadow DOM.
  let frame;
  function scheduleFit(){
@@ -401,11 +401,10 @@ function mountCalculator(){
  render();
  function fit(){
   const phone=innerWidth<720||innerHeight<500;
-  if(phone!==compact){
-   compact=phone;
-   box.classList.toggle('compact',phone);
-   w=phone?248:334;
-   h=phone?390:670;
+  if(phone!==phoneLayout){
+   phoneLayout=phone;
+   w=phone?216:280;
+   h=phone?340:550;
    moved=false;
   }
   const width=Math.min(folded?154:w,innerWidth-12);
@@ -418,21 +417,28 @@ function mountCalculator(){
   }
   x=Math.max(6,Math.min(x,innerWidth-width-6));
   y=Math.max(6,Math.min(y,innerHeight-height-6));
-  Object.assign(box.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
+  compact=phone||width<260||height<490;
+  box.classList.toggle('compact',compact);
+  // Keep the keypad's layout intact while resizing its visible footprint.
+  const scale=folded?1:Math.min(1,width/(compact?248:334),height/(compact?410:670));
+  Object.assign(box.style,{
+   left:x+'px',top:y+'px',width:width/scale+'px',height:height/scale+'px',
+   transformOrigin:'top left',transform:'scale('+scale+')'
+  });
  }
  function drag(handle,resize){
   handle.onpointerdown=e=>{
    if(e.button!==0)return;
    e.preventDefault();
    handle.setPointerCapture(e.pointerId);
-   const ox=x,oy=y,ow=box.offsetWidth,oh=box.offsetHeight;
+   const ox=x,oy=y,{width:ow,height:oh}=box.getBoundingClientRect();
    handle.onpointermove=m=>{
     if(m.pointerId!==e.pointerId)return;
     const dx=m.clientX-e.clientX,dy=m.clientY-e.clientY;
     moved=true;
     if(resize){
-     w=Math.max(compact?216:280,Math.min(innerWidth-12,ow+dx));
-     h=Math.max(compact?360:390,Math.min(innerHeight-12,oh+dy));
+     w=Math.max(176,Math.min(innerWidth-12,ow+dx));
+     h=Math.max(280,Math.min(innerHeight-12,oh+dy));
      x=ox;y=oy;
     }else{x=ox+dx;y=oy+dy}
     fit();

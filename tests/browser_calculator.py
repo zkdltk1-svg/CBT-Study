@@ -79,11 +79,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     drag(".calc-head strong",-120,10)
     assert box.bounding_box()["x"]==before["x"]-120
     drag(".calc-foot span",45,30)
-    assert box.bounding_box()["width"]==before["width"]+45
+    assert abs(box.bounding_box()["width"]-before["width"]-45)<0.1
     page.set_viewport_size(dict(width=360,height=760))
     page.wait_for_timeout(350)
     expect(box).to_be_in_viewport(ratio=0.99)
-    assert box.bounding_box()["width"] <= 250
+    assert box.bounding_box()["width"] <= 217
+    drag(".calc-foot span",-80,-100)
+    page.wait_for_timeout(200)
+    rect=box.bounding_box()
+    assert abs(rect["width"]-176)<0.1 and abs(rect["height"]-280)<0.1
+    assert box.locator(".calc-pad").evaluate("p=>p.scrollHeight<=p.clientHeight+1")
     seq("AC ENG")
     field.evaluate("(f,s)=>f.value=s",r"\sqrt{3}\times200\times10\sqrt{3}\times\sqrt{1-0.8^2}")
     key("=")
